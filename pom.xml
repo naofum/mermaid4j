@@ -6,7 +6,7 @@
 
     <groupId>io.github.naofum.mermaid4j</groupId>
     <artifactId>mermaid4j-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
 
     <name>mermaid4j</name>
@@ -27,6 +27,13 @@
             <url>https://github.com/naofum</url>
         </developer>
     </developers>
+
+    <scm>
+        <url>https://github.com/naofum/mermaid4j</url>
+        <connection>scm:git:https://github.com/naofum/mermaid4j.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/naofum/mermaid4j.git</developerConnection>
+        <tag>HEAD</tag>
+    </scm>
 
     <modules>
         <module>mermaid4j-core</module>
@@ -183,4 +190,42 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Maven Central への公開: mvn -B -P release clean deploy。署名に gpg、認証に settings.xml の server "central" を使う -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <!-- 検証後、Central Portal の画面で内容を確認してから Publish する -->
+                            <autoPublish>false</autoPublish>
+                            <waitUntil>validated</waitUntil>
+                            <deploymentName>mermaid4j ${project.version}</deploymentName>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

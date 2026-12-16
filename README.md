@@ -112,6 +112,8 @@ Java 17 以上と Maven Wrapper を使います。
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | モジュール、パッケージ、パイプライン、レイアウト、テスト設計 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 設計判断の記録 |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | 計測した描画性能と jar サイズ |
+| [docs/RELEASE.md](docs/RELEASE.md) | Maven Central へのリリース手順 |
+| [CHANGELOG.md](CHANGELOG.md) | 変更履歴 |
 | [docs/TODO.md](docs/TODO.md) | マイルストーン別タスク一覧と完了条件 |
 
 ## ライセンス

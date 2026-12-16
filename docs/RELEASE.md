@@ -95,7 +95,7 @@ git push origin main
 
 ## 6. リリース後チェックリスト
 
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.1.0` を空のローカルリポジトリから取得できる
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.1.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
-- [ ] `docs/TODO.md` の M2-16 / M2-17 を更新し、進捗メモを最新にする
-- [ ] タグ `0.1.0` を push し、GitHub Release を作成する
+- [x] `io.github.naofum.mermaid4j:mermaid4j-core:0.1.0` を空のローカルリポジトリから取得できる
+- [x] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.1.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
+- [x] `docs/TODO.md` の M2-16 / M2-17 を更新し、進捗メモを最新にする
+- [x] タグ `0.1.0` を push し、GitHub Release を作成する

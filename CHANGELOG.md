@@ -4,6 +4,9 @@
 
 最初の公開版です。Pure Java で Mermaid 図を解析・レイアウトし、SVG と PNG を生成します。
 
+- Maven Central: `io.github.naofum.mermaid4j:mermaid4j-core:0.1.0` / `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.1.0`
+- リポジトリ: https://github.com/naofum/mermaid4j
+
 ### 追加
 
 - `mermaid4j-core`

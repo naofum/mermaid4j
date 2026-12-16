@@ -72,8 +72,8 @@
 | [x] | M2-13 | README と利用方法を更新する | M2-12 | core とアダプターの使い方、`--diagram-renderer mermaid4j` などの明示指定、`graaljs` / `mmdc` との共存と優先度、制限事項が記載されている |
 | [x] | M2-14 | Sequence / Pie の目視レビューと調整を行う | M2-06, M2-08 | ギャラリーを確認し、列間隔、枠、ラベル、凡例、余白を調整してスナップショットを更新する |
 | [x] | M2-15 | v0.1 受入確認と性能・サイズ計測を行う | M1-18, M2-13, M2-14 | [SPEC.md](SPEC.md) §13.2 の全項目を確認し、`docs/PERFORMANCE.md` に性能と jar サイズ（`mermaid4j-core`、`mermaid4j-md2doc4j`、比較として GraalJS 版）を記録する |
-| [ ] | M2-16 | v0.1.0 のリリース準備をする | M2-15 | バージョン、POM メタデータ、リリースプロファイル、sources/javadoc、ライセンス監査、変更履歴、タグ付け手順が整い、空のローカルリポジトリからのビルド確認ができる |
-| [ ] | M2-17 | v0.1.0 を公開する | M2-16 | Maven Central に `mermaid4j-core` と `mermaid4j-md2doc4j` の `0.1.0` を公開し、GitHub Release とタグを作成する（認証情報とリポジトリの準備が必要） |
+| [x] | M2-16 | v0.1.0 のリリース準備をする | M2-15 | バージョン、POM メタデータ、リリースプロファイル、sources/javadoc、ライセンス監査、変更履歴、タグ付け手順が整い、空のローカルリポジトリからのビルド確認ができる |
+| [x] | M2-17 | v0.1.0 を公開する | M2-16 | Maven Central に `mermaid4j-core` と `mermaid4j-md2doc4j` の `0.1.0` を公開し、GitHub Release とタグを作成する（認証情報とリポジトリの準備が必要） |
 
 ### 進捗メモ（2026-12-16）
 
@@ -83,8 +83,8 @@
 - **CI 確認**: GitHub Actions の `test (windows-latest)` と `test (ubuntu-latest)`（Java 17、ヘッドレス）で `./mvnw -B verify` が成功した（run 49707447942）。初回の Linux 失敗は `mvnw` に実行ビットがなかったためで、`git update-index --chmod=+x mvnw` で修正した。
 - **性能・サイズ**: [PERFORMANCE.md](PERFORMANCE.md) に記録済み（core jar 約 301 KB、10 ノード flowchart の描画 約 1.2 ms など）。
 - **M2-15 完了**: ユーザーによる Word での目視確認 OK。Batik 1.20 でのラスタライズ確認済み。`docs/PERFORMANCE.md` に性能・サイズを記録済み。GitHub Actions の Windows / Linux（Java 17）で CI 成功を確認した。
-- **M2-16 準備済み**: バージョンを `0.1.0` に昇格し、POM に `scm` と `release` プロファイル（`maven-gpg-plugin` + `central-publishing-maven-plugin`、`autoPublish=false`）、jar に `META-INF/LICENSE` / `NOTICE` を追加した。`CHANGELOG.md`、`docs/RELEASE.md`、手動実行の `.github/workflows/release.yml`（GPG 秘密鍵・パスフレーズ・Central トークンを GitHub Secrets から注入）を追加済み。署名スキップのドライランで全 100 テストと Central バンドル生成を確認した。
-- **M2-17 未実施**: GitHub リポジトリの Secrets 登録と release ワークフロー実行による署名・アップロード、Central Portal での Publish、タグ `0.1.0`、`0.2.0-SNAPSHOT` への昇格が残っている。
+- **M2-16 完了**: バージョン `0.1.0`、POM の `scm` と `release` プロファイル（`maven-gpg-plugin` + `central-publishing-maven-plugin`、`autoPublish=false`）、jar の `META-INF/LICENSE` / `NOTICE`、`CHANGELOG.md`、`docs/RELEASE.md`、`.github/workflows/release.yml` を整備した。手動実行のドライラン（署名スキップ）で全 100 テストと Central バンドル生成を確認した。
+- **M2-17 完了**: GitHub Secrets と release ワークフローで `0.1.0` に署名・アップロードし、Central Portal から Publish した。Maven Central の `mermaid4j-core` / `mermaid4j-md2doc4j` の `.pom` / `.jar` / `-sources.jar` / `-javadoc.jar` / `.asc` が取得可能であること、空のローカルリポジトリから取得した `0.1.0` で 3 図種の描画と md2doc4j による PNG + SVG 入り docx 生成ができることを確認した。タグ `0.1.0` と GitHub Release を作成し、次の開発版を `0.2.0-SNAPSHOT` にした。
 
 ## M3 Class / State / ER（v0.2）
 

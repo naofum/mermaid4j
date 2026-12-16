@@ -1,0 +1,39 @@
+name: github-release
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create GitHub Release from CHANGELOG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - "$TAG" <<'PY' > release-notes.md
+          import pathlib
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(
+              rf"^## {re.escape(tag)}[^\n]*\n(.*?)(?=^## |\Z)",
+              text,
+              flags=re.M | re.S,
+          )
+          body = match.group(1).strip() if match else ""
+          print(body if body else f"mermaid4j {tag}")
+          PY
+          gh release create "$TAG" --title "mermaid4j $TAG" --notes-file release-notes.md --verify-tag

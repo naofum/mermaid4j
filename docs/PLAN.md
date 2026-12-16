@@ -2,7 +2,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
-> **進捗（2026-12-16）**: M0〜M2-15（3 図種、SVG/PNG、md2doc4j アダプター、テスト、性能計測、受入・CI 確認）まで完了しています。残タスクはバージョン `0.1.0` のリリース準備と公開（[TODO.md](TODO.md) の M2-16 / M2-17）です。
+> **進捗（2026-12-16）**: v0.1.0 を Maven Central に公開しました。M0〜M2 の全タスクが完了しています。次は M3（v0.2.0: `classDiagram` / `stateDiagram-v2` / `erDiagram`）です。
 
 ## 1. 目的
 

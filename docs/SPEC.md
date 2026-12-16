@@ -527,7 +527,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 以下をすべて満たしたとき `0.1.0` をリリースします。
 
-- [ ] `mvn verify` が Windows / Linux の Java 17（ヘッドレス）で成功する（現状: Windows + JDK 21 の `--release 17` ビルドで確認。Linux CI と実 Java 17 での実行は未確認）
+- [x] `mvn verify` が Windows / Linux の Java 17（ヘッドレス）で成功する（GitHub Actions の Windows / Linux・Java 17 で成功）
 - [x] `mermaid4j-core` にコンパイル・実行時依存がない
 - [x] ソースのライセンスヘッダー検査、Javadoc 生成、sources jar 生成が成功する
 - [x] §3 の公開 API と §12 の例外・警告が実装され、Javadoc がある

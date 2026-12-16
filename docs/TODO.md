@@ -80,8 +80,9 @@
 - **実装済み**: M0-01〜M0-15、M1-01〜M1-18、M2-01〜M2-14。`mvn verify` が成功し、core 94 テスト・アダプター 6 テストが通過している。
 - **確認済み**: 3 図種の SVG/PNG 生成、スタイル・テーマ・CJK・絵文字、XML 互換性検査、4 件の固定メトリクス SVG スナップショット、並列描画の決定性、md2doc4j による 3 図種入り docx 生成（PNG 3 + SVG 3）。
 - **Batik 確認**: 別途用意した Batik 1.20 の `PNGTranscoder` で、flowchart / sequence / pie の出力 SVG 10 件がすべてエラーなく PNG 化できることを確認した（Batik は実行時・テスト依存には含めていない）。
+- **CI 確認**: GitHub Actions の `test (windows-latest)` と `test (ubuntu-latest)`（Java 17、ヘッドレス）で `./mvnw -B verify` が成功した（run 49707447942）。初回の Linux 失敗は `mvnw` に実行ビットがなかったためで、`git update-index --chmod=+x mvnw` で修正した。
 - **性能・サイズ**: [PERFORMANCE.md](PERFORMANCE.md) に記録済み（core jar 約 301 KB、10 ノード flowchart の描画 約 1.2 ms など）。
-- **M2-15 完了**: ユーザーによる Word での目視確認 OK。Batik 1.20 でのラスタライズ確認済み。`docs/PERFORMANCE.md` に性能・サイズを記録済み。Linux CI（Java 17）は push 後に確認する。
+- **M2-15 完了**: ユーザーによる Word での目視確認 OK。Batik 1.20 でのラスタライズ確認済み。`docs/PERFORMANCE.md` に性能・サイズを記録済み。GitHub Actions の Windows / Linux（Java 17）で CI 成功を確認した。
 - **M2-16 / M2-17**: バージョン `0.1.0` への昇格、リリースプロファイル、変更履歴、Maven Central への公開は未実施。
 
 ## M3 Class / State / ER（v0.2）

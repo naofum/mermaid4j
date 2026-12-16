@@ -2,7 +2,7 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.1.0 の実装と受入テストまで完了しています（開発版 `0.1.0-SNAPSHOT`、Maven Central には未公開）。
+> **状態**: v0.1.0 の実装・受入確認・CI（Windows / Linux、Java 17）まで完了しています（開発版 `0.1.0-SNAPSHOT`、Maven Central には未公開）。
 
 ## 特徴（v0.1）
 

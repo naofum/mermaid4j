@@ -25,7 +25,10 @@ import java.awt.Font;
 /**
  * 環境に依存しない固定幅のテキスト計測器（テスト専用）。
  */
-final class StubTextMeasurer implements TextMeasurer {
+public final class StubTextMeasurer implements TextMeasurer {
+
+    public StubTextMeasurer() {
+    }
 
     @Override
     public TextMetrics measure(FontSpec font, String text) {

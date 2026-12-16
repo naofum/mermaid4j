@@ -88,6 +88,56 @@ class SvgSnapshotTest {
                   "B" : 45
                   "C" : 25
                 """);
+        map.put("class-basic", """
+                ---
+                title: クラス図サンプル
+                ---
+                classDiagram
+                  direction LR
+                  class Animal {
+                    +String name
+                    +eat() void
+                  }
+                  <<abstract>> Animal
+                  class Duck {
+                    +swim()
+                  }
+                  Animal <|-- Duck
+                  Order "1" --> "*" LineItem : contains
+                """);
+        map.put("state-basic", """
+                ---
+                title: 状態図サンプル
+                ---
+                stateDiagram-v2
+                  [*] --> Idle
+                  Idle --> Running : start
+                  Running --> Running : tick
+                  state Processing {
+                    direction LR
+                    [*] --> Work
+                    Work --> [*]
+                  }
+                  Running --> Processing : submit
+                  Processing --> [*]
+                  note right of Running : memo
+                """);
+        map.put("er-basic", """
+                ---
+                title: ER サンプル
+                ---
+                erDiagram
+                  CUSTOMER ||--o{ ORDER : places
+                  CUSTOMER {
+                    string name PK
+                    string email UK
+                  }
+                  ORDER {
+                    int id PK
+                    int customerId FK
+                    string note "memo"
+                  }
+                """);
         return map;
     }
 

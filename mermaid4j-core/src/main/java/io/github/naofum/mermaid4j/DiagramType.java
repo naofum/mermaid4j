@@ -26,5 +26,11 @@ public enum DiagramType {
     /** {@code sequenceDiagram}。 */
     SEQUENCE,
     /** {@code pie}。 */
-    PIE
+    PIE,
+    /** {@code classDiagram} / {@code classDiagram-v2}。 */
+    CLASS,
+    /** {@code stateDiagram-v2} / {@code stateDiagram}。 */
+    STATE,
+    /** {@code erDiagram}。 */
+    ER
 }

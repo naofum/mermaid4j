@@ -1,10 +1,12 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 では次の 3 図種を P0 として実装します。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）に加え、v0.2 では次の 3 図種を P0 として実装します。
 
-- `flowchart` / `graph`
-- `sequenceDiagram`
-- `pie`
+- `classDiagram`（`classDiagram-v2` を含む）
+- `stateDiagram-v2`（`stateDiagram` を含む）
+- `erDiagram`
+
+v0.1 の 3 図種の P0 構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -455,11 +457,260 @@ pie title 担当割合
 
 P1 以降: `textPosition` などの pie 設定、スライス個別の色。
 
-## 5. v0.1 で未対応の図種
+## 5. Class Diagram
 
-次の図種は、v0.1 では `UnsupportedDiagramException` になります。
+### 5.1 基本構文
 
-`classDiagram`、`classDiagram-v2`、`stateDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+```mermaid
+classDiagram
+  direction LR
+  class Animal {
+    +String name
+    #int age
+    +eat() void
+  }
+  class Duck {
+    +swim()
+    +quack()
+  }
+  Animal <|-- Duck
+  Animal : +mate()
+```
+
+- ヘッダーは `classDiagram` または `classDiagram-v2`（大文字小文字を無視）。
+- `direction TB` / `BT` / `LR` / `RL`（省略時は `TB`）。
+- クラスは `class Name`、`class Name { ... }`、`Name : メンバー`、関係やメンバーの暗黙参照で宣言します。
+- ジェネリクス表記 `Square~Shape~` や `List~int~` は文字列としてそのまま扱います。
+- クラスが 1 つもない図はエラーです。
+
+### 5.2 メンバーと可視性
+
+| 先頭記号 | 可視性 |
+|---|---|
+| `+` | public |
+| `-` | private |
+| `#` | protected |
+| `~` | package |
+
+- `(` を含む行はメソッド、それ以外は属性として区別し、別々の区画に表示します。
+- 先頭の可視性記号より後ろ（型、名前、引数、戻り値、分類子 `*` / `$`、ジェネリクスなど）は文字列として表示します。
+- クラス本体は複数行の `{ ... }` と、単一行の `{ メンバー }` に対応します。`Name : メンバー` 形式も同じ規則で追加します。
+
+```mermaid
+classDiagram
+  class BankAccount {
+    +String owner
+    -BigDecimal balance
+    +deposit(amount) bool
+    +withdrawal(amount) int
+  }
+  BankAccount : +String accountNumber
+```
+
+### 5.3 注釈
+
+```mermaid
+classDiagram
+  class Shape
+  <<interface>> Shape
+  class Shape2 {
+    <<interface>>
+    +area() double
+  }
+```
+
+- トップレベルでは `<<注釈>> クラス名`、クラス本体内では `<<注釈>>` の行。
+- 任意の `<<...>>` を受け付け、クラス枠の上部に `«...»` として表示します。
+
+### 5.4 関係
+
+関係は `左クラス [左マーカー] ("--" | "..") [右マーカー] 右クラス` の形です。
+
+| マーカー | 意味 |
+|---|---|
+| `<|` / `|>` | 空心三角（継承・実現） |
+| `*` | 塗りつぶし菱形（コンポジション） |
+| `o` | 空心菱形（集約） |
+| `<` / `>` | 開いた矢印（関連・依存） |
+
+- 線は `--`（実線）または `..`（破線）。左右にマーカーを組み合わせられます。
+- 主な記法: `<|--`、`*--`、`o--`、`-->`、`--`、`..>`、`..|>`、`..`、`--|>`、`--*`、`--o`、`<--`、`<..`、`<|..`、`<|--|>`、`<-->`。
+- 多重度は左クラスの後ろ（`"1"` など）と、関係演算子の後ろ・右クラスの前（`"*"` など）に任意で書けます。
+- ラベルは `: ラベル`。追加の `:` もラベルに含まれます。
+
+```mermaid
+classDiagram
+  Customer "1" --> "*" Order : places
+  Order "1" *-- "*" LineItem : contains
+  Order --> Payment : settled by
+  Vehicle <|-- Car
+```
+
+- 関係は宣言順に保持し、同じクラス対の複数関係も別々に描きます。
+- クラス名・メンバー・ラベルはプレーンテキストとして扱い、`<` や `>` を HTML タグとして除去しません。
+
+### 5.5 classDiagram の P1 / P2 構文
+
+| 区分 | 構文 |
+|---|---|
+| P1 | `namespace`、クラスエイリアス `class A["Label"]`、`note`、ロリポップ `()--`、`cssClass` / `style` / `classDef`、自己関係 |
+| P2 | 関係ラベルの Markdown 書式、`click` / `link` / `callback` などのインタラクティブ指定 |
+
+## 6. State Diagram
+
+### 6.1 状態と遷移
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Idle
+  Idle --> Running : start
+  Running --> Running : tick
+  Running --> Idle : stop
+  Idle --> [*]
+  state "待機中" as Idle
+```
+
+- ヘッダーは `stateDiagram-v2` または `stateDiagram`（大文字小文字を無視）。
+- `direction TB` / `BT` / `LR` / `RL`（省略時は `TB`）。トップレベルと複合状態の内部で指定できます。
+- 状態の宣言方法:
+  - 遷移に現れた ID は暗黙に宣言されます。
+  - `state Id`
+  - `state "説明" as Id`（表示名付き）
+  - `Id : 説明`（表示名を説明に更新。宣言前でも可）
+- 状態 ID は図全体で一意です。重複はエラーです。
+- 遷移は `送信元 --> 送信先 [: ラベル]`。ラベルは最初の `:` 以降の残り全体です。
+- 遷移は同じスコープ（トップレベルまたは同じ複合状態の内部）の状態間でのみ結べます。別スコープの状態を参照した場合は P1 の未対応構文エラーです。
+- 自己遷移 `Running --> Running : tick` と、同じ状態対への複数遷移に対応します。
+
+### 6.2 開始・終了
+
+- `[*] --> 状態` は、そのスコープの開始疑似状態（塗りつぶし円）を作ります。
+- `状態 --> [*]` は、そのスコープの終了疑似状態（二重円）を作ります。
+- 同じスコープの複数の `[*]` は、開始・終了それぞれ 1 つの疑似状態を共有します。
+
+### 6.3 複合状態と入れ子
+
+```mermaid
+stateDiagram-v2
+  [*] --> First
+  First --> Second
+  state First {
+    direction LR
+    [*] --> fir
+    fir --> [*]
+  }
+  state Second {
+    [*] --> sec
+    sec --> [*]
+  }
+  state NamedComposite : 名前付き複合状態
+  state NamedComposite {
+    [*] --> child
+  }
+```
+
+- `state Id { ... }` で内部に状態・遷移・入れ子の複合状態・`direction` を書けます。`}` で閉じます。
+- 事前に `Id : 説明` や `state "説明" as Id` を書いて表示名を付けてから複合状態を宣言できます。
+- 入れ子は任意の深さに対応します。
+- 親スコープでは複合状態を 1 つのノードとして扱い、親スコープの遷移は複合状態の境界に接続します。
+- 内部状態と外部状態を直接結ぶ遷移は P1 です。
+
+### 6.4 ノート
+
+```mermaid
+stateDiagram-v2
+  State1: ノート付きの状態
+  note right of State1
+    重要な情報です。
+    複数行書けます。
+  end note
+  State1 --> State2
+  note left of State2 : 左側のノート
+```
+
+- `note right of 状態ID : テキスト` と `note left of 状態ID : テキスト` のインライン形式。
+- `note right of 状態ID` または `note left of 状態ID` の後に本文行を書き、`end note` で閉じるブロック形式。
+- 対象の状態は現在のスコープに存在しなければ暗黙に宣言します。
+- ノートは対象状態の右または左に 14 px の間隔で置き、状態と重ならないよう占有幅を確保します。
+- テキストの `<br>` とブロック内の改行は複数行として描画します。
+
+### 6.5 stateDiagram の P1 / P2 構文
+
+| 区分 | 構文 |
+|---|---|
+| P1 | 複合状態の境界をまたぐ遷移、`<<choice>>` / `<<fork>>` / `<<join>>`、並行状態（`--` 区切り）、`note over`、状態のスタイル指定、行末コメント |
+
+## 7. ER Diagram
+
+### 7.1 エンティティと属性
+
+```mermaid
+erDiagram
+  direction TB
+  CUSTOMER ||--o{ ORDER : places
+  CUSTOMER {
+    string name
+    string custNumber UK
+  }
+  ORDER {
+    int id PK
+    int customerId FK
+    string note "任意のメモ"
+  }
+  "LINE ITEM" {
+    string productCode PK, FK
+    int quantity
+  }
+  ORDER ||--|{ "LINE ITEM" : contains
+```
+
+- ヘッダーは `erDiagram`。
+- `direction TB` / `BT` / `LR` / `RL`（省略時は `TB`）。
+- エンティティ名は英数字・Unicode・`_`・`-` を含む裸の名前、または空白や記号を含められる二重引用符付きの名前です。
+- 単独行 `Entity` または属性ブロック `Entity { ... }` で宣言し、関係に現れた名前も暗黙に宣言します。
+- 属性は 1 行に `型 名前 [キー] ["コメント"]` を書きます。
+  - 型は英字で始まり、英数字・`_`・`-`・`()`・`[]`・末尾の `?` を含められます。名前も同様です。
+  - キーは `PK` / `FK` / `UK` をカンマ区切りで複数指定できます。
+  - コメントは行末の二重引用符付き文字列で、内部に二重引用符は書けません。
+  - 型と名前が 2 つ未満の行、不正なキー、閉じられていないコメントはエラーです。
+- エンティティが 1 つもない図はエラーです。
+
+### 7.2 関係と基数
+
+```mermaid
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE_ITEM : contains
+  CUSTOMER }|..|{ DELIVERY_ADDRESS : uses
+```
+
+関係は `左エンティティ <左基数><線><右基数> 右エンティティ [: ラベル]` の形です。
+
+| 意味 | 左側の表記 | 右側の表記 |
+|---|---|---|
+| 0 または 1 | `|o` | `o|` |
+| ちょうど 1 | `||` | `||` |
+| 0 以上 | `}o` | `o{` |
+| 1 以上 | `}|` | `|{` |
+
+- 線は `--`（識別、実線）または `..`（非識別、破線）。
+- ラベルは省略可能。`:` 以降の残り全体をラベルとし、前後を二重引用符で囲んだ場合は外側の引用符を除いて表示します。追加の `:` は保持します。
+- 同じエンティティ対の複数関係は別々に描きます。
+- 自己関係（左右が同じエンティティ）は P1 として未対応エラーになります。
+- 属性行は「型」「名前」「キー」「コメント」を列として整列して表示します。キーはカンマと空白で区切って指定順に表示します。
+
+### 7.3 erDiagram の P1 / P2 構文
+
+| 区分 | 構文 |
+|---|---|
+| P1 | エンティティエイリアス `p[Person]` / `a["Customer Account"]`、基数の単語別名（`only one`、`zero or more`、`many(0)`、`1+` など）、`to` / `optionally to` の識別・非識別キーワード、Markdown 書式、`:::class` によるスタイル、自己関係 |
+
+## 8. v0.2 で未対応の図種
+
+次の図種は `UnsupportedDiagramException` になります。
+
+`gantt`、`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
 ## 6. 対応構文の更新ルール
 

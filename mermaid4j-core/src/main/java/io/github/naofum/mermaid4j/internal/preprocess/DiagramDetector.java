@@ -31,7 +31,6 @@ public final class DiagramDetector {
 
     private static final Pattern KEYWORD = Pattern.compile("^\\s*([A-Za-z][A-Za-z0-9_-]*)");
     private static final Set<String> UNSUPPORTED = Set.of(
-            "classdiagram", "classdiagram-v2", "statediagram", "statediagram-v2", "erdiagram",
             "gantt", "journey", "gitgraph", "mindmap", "timeline", "quadrantchart", "requirementdiagram",
             "c4context", "c4container", "c4component", "c4dynamic", "c4deployment",
             "sankey-beta", "xychart-beta", "block-beta", "architecture-beta", "packet-beta",
@@ -63,6 +62,12 @@ public final class DiagramDetector {
                 return DiagramType.SEQUENCE;
             case "pie":
                 return DiagramType.PIE;
+            case "classdiagram", "classdiagram-v2":
+                return DiagramType.CLASS;
+            case "statediagram", "statediagram-v2":
+                return DiagramType.STATE;
+            case "erdiagram":
+                return DiagramType.ER;
             default:
                 break;
         }

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="246" viewBox="0 0 360 246">
+  <title>クラス図サンプル</title>
+  <g>
+    <rect x="0" y="0" width="360" height="246" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="140" y="31">クラス図サンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="16" y="48" width="130" height="102" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 16 96 L 146 96" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M 16 123 L 146 123" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="14" font-style="italic" fill="#333333">
+          <tspan x="46" y="66.5">«abstract»</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="57" y="84">Animal</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="113.25">+String name</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="140.25">+eat() void</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="214" y="69.5" width="130" height="59" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 214 101.5 L 344 101.5" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="263" y="89.5">Duck</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="228" y="118.75">+swim()</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="16" y="184" width="130" height="32" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="61" y="204">Order</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="214" y="184" width="130" height="32" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="247" y="204">LineItem</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <path d="M 158 99 C 161.67 99 160.33 99 168 99 C 175.67 99 184.33 99 192 99 C 199.67 99 210.33 99 214 99" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 146 99 L 158 93 L 158 105 Z" fill="#ffffff" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 146 200 C 149.67 200 160.33 200 168 200 C 175.67 200 184.33 200 192 200 C 199.67 200 202.33 200 206 200" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 205 204.5 L 214 200 L 205 195.5" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-8">
+        <rect x="153.46" y="191" width="15" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="157.46" y="203.5">1</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <rect x="191.54" y="191" width="15" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="195.54" y="203.5">*</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="148" y="212" width="64" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="152" y="224.5">contains</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

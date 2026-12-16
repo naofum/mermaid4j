@@ -19,7 +19,13 @@ import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.ApiOptions;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
+import io.github.naofum.mermaid4j.internal.classdiagram.ClassLayout;
+import io.github.naofum.mermaid4j.internal.classdiagram.ClassModel;
+import io.github.naofum.mermaid4j.internal.classdiagram.ClassParser;
 import io.github.naofum.mermaid4j.internal.config.RenderContext;
+import io.github.naofum.mermaid4j.internal.er.ErLayout;
+import io.github.naofum.mermaid4j.internal.er.ErModel;
+import io.github.naofum.mermaid4j.internal.er.ErParser;
 import io.github.naofum.mermaid4j.internal.flowchart.FlowchartLayout;
 import io.github.naofum.mermaid4j.internal.flowchart.FlowchartModel;
 import io.github.naofum.mermaid4j.internal.flowchart.FlowchartParser;
@@ -34,6 +40,9 @@ import io.github.naofum.mermaid4j.internal.scene.SceneComposer;
 import io.github.naofum.mermaid4j.internal.sequence.SequenceLayout;
 import io.github.naofum.mermaid4j.internal.sequence.SequenceModel;
 import io.github.naofum.mermaid4j.internal.sequence.SequenceParser;
+import io.github.naofum.mermaid4j.internal.state.StateLayout;
+import io.github.naofum.mermaid4j.internal.state.StateModel;
+import io.github.naofum.mermaid4j.internal.state.StateParser;
 import io.github.naofum.mermaid4j.internal.svg.SvgWriter;
 import io.github.naofum.mermaid4j.internal.text.AwtTextMeasurer;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
@@ -95,6 +104,21 @@ final class MermaidPipeline {
                     PieModel model = PieParser.parse(pre, ctx);
                     layout = PieLayout.layout(model, ctx);
                     title = model.title() != null ? model.title() : pre.title();
+                }
+                case CLASS -> {
+                    ClassModel model = ClassParser.parse(pre, ctx);
+                    layout = ClassLayout.layout(model, ctx);
+                    title = pre.title();
+                }
+                case STATE -> {
+                    StateModel model = StateParser.parse(pre, ctx);
+                    layout = StateLayout.layout(model, ctx);
+                    title = pre.title();
+                }
+                case ER -> {
+                    ErModel model = ErParser.parse(pre, ctx);
+                    layout = ErLayout.layout(model, ctx);
+                    title = pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

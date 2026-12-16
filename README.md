@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.1.0 は Maven Central で公開中です（2026-12-16 公開）。Windows / Linux・Java 17 の CI と受入確認済みです。
+> **状態**: v0.1.0 は Maven Central で公開中です（2026-12-16 公開）。現在の開発版 `0.2.0-SNAPSHOT` では `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しています（`0.2.0` の公開準備中）。
 
-## 特徴（v0.1）
+## 特徴（v0.2 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -13,15 +13,18 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - `flowchart` / `graph`（14 図形、P0 エッジ一式、フラットなサブグラフ、`classDef` / `style` / `linkStyle`）
   - `sequenceDiagram`（参加者、8 種の矢印、アクティベーション、ノート、`loop` / `alt` / `opt` / `par`、自動採番）
   - `pie`（`showData`、タイトル、最大剰余法のパーセント、凡例、小さいスライスの外側ラベル）
+  - `classDiagram` / `classDiagram-v2`（クラス・注釈・属性／メソッド・可視性・関係マーカー・多重度・ラベル）
+  - `stateDiagram-v2` / `stateDiagram`（状態説明・開始／終了・遷移・自己遷移・入れ子複合状態・方向・ノート）
+  - `erDiagram`（エンティティ・属性の型／PK・FK・UK／コメント・識別／非識別関係・カーディナリティ記号）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は約 300 KB。暖機後の描画は 10 ノードのフローチャートで約 1 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.2.0-SNAPSHOT で約 409 KiB（v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜2 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
-Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。v0.1 で未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
+Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
 ## Maven 座標
 
-Maven Central から取得できます（`0.1.0`）。
+Maven Central から取得できる公開版は `0.1.0` です（`0.2.0` は `0.2.0-SNAPSHOT` として開発中で、公開後に `0.2.0` へ更新予定です）。
 
 ```xml
 <dependency>
@@ -77,7 +80,7 @@ List<RenderWarning> warnings = diagram.warnings();
 - Maven プラグイン: `-Dmd2doc4j.diagramRenderer=mermaid4j`（または `<diagramRenderer>mermaid4j</diagramRenderer>`）
 - Java API: `Md2Docx.builder().diagramRenderer("mermaid4j").build()`
 
-v0.1 のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
+現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
 
 ## ビルド
 
@@ -95,12 +98,13 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.1）
+## 既知の制限（v0.2 開発版）
 
-- 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie` のみです。`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt` などは `UnsupportedDiagramException` になります。
-- 入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID を端点とするエッジ、`click` リンク、HTML ラベル、Markdown 書式付きラベルは未対応です（`click` は警告して無視）。
+- 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram` です。`gantt`、`journey`、`gitGraph`、`mindmap`、`timeline` などは `UnsupportedDiagramException` になります。
+- フローチャートの入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID を端点とするエッジ、`click` リンク、HTML ラベル、Markdown 書式付きラベルは未対応です（`click` は警告して無視）。
+- クラス図の `namespace`・クラスエイリアス・`note`・ロリポップ関係・`cssClass` / `style` / `classDef`・自己関係、状態図の別スコープ間の遷移・`<<choice>>` / `<<fork>>` / `<<join>>`・並行状態・`note over`・状態スタイル・行末コメント、ER 図のエンティティエイリアス・基数の単語別名・`to` / `optionally to`・Markdown 書式・`:::class`・自己関係は未対応です（v0.2 では明示的な構文エラーになります）。
 - フォントは同梱しません。SVG の見た目は閲覧環境のフォントに依存し、レイアウトの座標は Java2D が利用できるフォントに依存します。
-- 資源上限（入力 1,048,576 文字、ノード 2,000 など）とタイムアウト（既定 30 秒）があります。詳細は [docs/SPEC.md](docs/SPEC.md) §11 を参照してください。
+- 資源上限（入力 1,048,576 文字、ノード 2,000、クラス 1,000・関係 5,000、状態 1,000・遷移 5,000、エンティティ 1,000・関係 5,000 など）とタイムアウト（既定 30 秒）があります。詳細は [docs/SPEC.md](docs/SPEC.md) §11 を参照してください。
 
 ## ドキュメント
 

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="261" height="335" viewBox="0 0 261 335">
+  <title>ER サンプル</title>
+  <g>
+    <rect x="0" y="0" width="261" height="335" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="95.5" y="31">ER サンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="55.5" y="48" width="150" height="82" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 55.5 80 L 205.5 80" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="98.5" y="68">CUSTOMER</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="69.5" y="99.25">string</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="126.5" y="99.25">name</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="176" y="99.25">PK</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="69.5" y="118.25">string</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="126.5" y="118.25">email</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="176" y="118.25">UK</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="16" y="218" width="229" height="101" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 16 250 L 245 250" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="110.5" y="238">ORDER</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="269.25">int</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="87" y="269.25">id</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="174" y="269.25">PK</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="288.25">int</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="87" y="288.25">customerId</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="174" y="288.25">FK</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="307.25">string</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="87" y="307.25">note</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="201" y="307.25">memo</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <path d="M 130.5 144 C 130.5 150.33 130.5 159.67 130.5 168 C 130.5 176.33 130.5 171.67 130.5 180 C 130.5 188.33 130.5 182.67 130.5 189" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 135.5 138 L 125.5 138" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 135.5 144 L 125.5 144" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 122.5 218 L 130.5 200" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 130.5 200 L 138.5 218" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 130.5 200 L 130.5 218" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="130.5" cy="193" rx="4" ry="4" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-5">
+        <rect x="105.5" y="165" width="50" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="109.5" y="177.5">places</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

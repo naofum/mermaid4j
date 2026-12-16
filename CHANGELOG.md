@@ -1,5 +1,32 @@
 # 変更履歴
 
+## 0.2.0（開発中・未公開）
+
+`0.2.0-SNAPSHOT` で `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しました。正式な公開日と公開確認はリリース作業時に更新します。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `CLASS` / `STATE` / `ER` を追加し、`classDiagram` / `classDiagram-v2`、`stateDiagram` / `stateDiagram-v2`、`erDiagram` を検出・描画
+  - `classDiagram`: クラス・注釈（`<<interface>>` / `<<abstract>>` など）・属性／メソッド区画・可視性・ジェネリクス表記・関係マーカー（継承・実現・集約・コンポジション・関連・依存）・多重度・ラベル・4 方向
+  - `stateDiagram-v2`: 状態と表示名・遷移ラベル・自己遷移・開始／終了疑似状態・入れ子複合状態・スコープごとの方向・左右ノート（インライン／ブロック、`<br>`）・4 方向
+  - `erDiagram`: 裸／引用符付きエンティティ・属性（型・名前・PK／FK／UK・コメント）・識別／非識別関係・左右どちらの表記も受理する基数・ラベル・4 方向
+  - 共通レイアウト基盤: `LayeredLayout` の図種別間隔指定、`EdgeGeometry`（ポート・法線・スタブ経路・滑らかなベジェ）、`PortSide`、`PlainText`、3 図種の資源上限
+  - 3 図種の P1/P2 構文は行・列付き `MermaidParseException` で明示的に失敗
+- `mermaid4j-md2doc4j`
+  - 6 図種すべてを 2 倍 PNG + SVG で docx に埋め込めることを統合テストで確認（アダプターの優先度は 50 のまま）
+- テスト・ドキュメント
+  - core 118 テスト、アダプター 6 テスト。クラス図・状態図・ER 図の構文・描画・不変条件・上限テストを追加
+  - 固定メトリクスの SVG スナップショットを 3 件追加（計 7 件）。4 テーマ・6 図種の並列描画決定性も検証
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- `gantt`、`journey`、`gitGraph`、`mindmap`、`timeline` などの図種は引き続き `UnsupportedDiagramException` になります。
+- クラス図・状態図・ER 図の P1/P2 構文（各図種の仕様書を参照）は未対応です。
+- Mermaid.js とのピクセル単位の一致は保証しません。
+- フォントは同梱しません。SVG の表示とレイアウト座標は利用環境のフォントに依存します。
+
 ## 0.1.0（2026-12-16）
 
 最初の公開版です。Pure Java で Mermaid 図を解析・レイアウトし、SVG と PNG を生成します。

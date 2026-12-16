@@ -1,6 +1,6 @@
 # 性能とサイズ
 
-計測日: 2026-12-16
+計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0-SNAPSHOT の追加図種）
 
 ## 計測環境
 
@@ -24,6 +24,17 @@
 | sequenceDiagram 10 メッセージ（論理 699×553、PNG 1398×1106）の `png(2.0)` | 41.5 ms | — |
 | flowchart 10 ノード（論理 232×915、PNG 464×1830）の `png(2.0)` | 93.3 ms | — |
 
+### v0.2.0-SNAPSHOT 追加図種（2026-12-17、同じ環境・フォント指定）
+
+| 処理 | 計測値 | 論理サイズ | PNG 2 倍 |
+|---|---|---|---|
+| `classDiagram` 10 クラス・12 関係（属性・メソッド付き）の `render` | 1.25 ms | 215×1614 | 45.9 ms |
+| `stateDiagram-v2` 10 状態・15 遷移（自己遷移・開始／終了付き）の `render` | 1.03 ms | 199×1170 | 33.1 ms |
+| `erDiagram` 10 エンティティ・12 関係（属性付き）の `render` | 1.05 ms | 235×1764 | 76.4 ms |
+| 参考: `flowchart TD` 10 ノード・13 エッジの `render` | 1.73 ms | 152×915 | 26.2 ms |
+
+これらは追加図種の回帰確認用の簡易チェックであり、v0.1.0 の計測値とは入力形状が異なるため直接比較しません。v0.2 でも `render` は 10 要素規模で 1〜2 ms 台、PNG 化は 2 倍解像度で数十 ms 台に収まっています。
+
 補足:
 
 - JVM で最初の 1 回だけ、インストール済みフォントの列挙に約 200 ms かかります（`AwtTextMeasurer` が静的にキャッシュ）。2 回目以降の `MermaidRenderer` 生成・描画では発生しません。
@@ -37,13 +48,15 @@
 |---|---|---|
 | `mermaid4j-core-0.1.0.jar` | 305,553 バイト（約 298 KiB） | 実行時依存なし。`META-INF/LICENSE` / `NOTICE` を含む |
 | `mermaid4j-md2doc4j-0.1.0.jar` | 10,294 バイト（約 10 KiB） | 依存は core と `md2doc4j-core` のみ。`META-INF/LICENSE` / `NOTICE` を含む |
+| `mermaid4j-core-0.2.0-SNAPSHOT.jar` | 419,226 バイト（約 409 KiB） | クラス図・状態図・ER 図の追加による増加。実行時依存は引き続きゼロ |
+| `mermaid4j-md2doc4j-0.2.0-SNAPSHOT.jar` | 10,322 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | 参考: `md2doc4j-mermaid-graaljs-0.3.1.jar` | 1,362,596 バイト | 別途 GraalJS / Truffle / ICU / Batik などの依存が必要 |
 
 ## テスト実行時間
 
 `mvn verify`（Windows、Corretto 21、ヘッドレス）での目安:
 
-- `mermaid4j-core`: 94 テスト、約 10〜15 秒（初回フォント列挙と PNG 生成を含む）
+- `mermaid4j-core`: 94 テスト（v0.1.0）、118 テスト（v0.2.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
 - `mermaid4j-md2doc4j`: 6 テスト、約 5〜11 秒（docx 生成を含む）
 
 ## 再計測の目安

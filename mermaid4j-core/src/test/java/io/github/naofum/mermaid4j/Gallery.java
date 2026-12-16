@@ -83,6 +83,48 @@ public final class Gallery {
                   "B" : 45
                   "C" : 25
                 """);
+        samples.put("class", """
+                classDiagram
+                  direction LR
+                  class Animal {
+                    +String name
+                    #int age
+                    +eat() void
+                  }
+                  <<abstract>> Animal
+                  class Duck {
+                    +swim()
+                  }
+                  Animal <|-- Duck
+                  Order "1" --> "*" LineItem : contains
+                """);
+        samples.put("state", """
+                stateDiagram-v2
+                  [*] --> Idle
+                  Idle --> Running : start
+                  Running --> Running : tick
+                  state Processing {
+                    direction LR
+                    [*] --> Work
+                    Work --> [*]
+                  }
+                  Running --> Processing : submit
+                  Processing --> [*]
+                  note right of Running : メモ
+                """);
+        samples.put("er", """
+                erDiagram
+                  CUSTOMER ||--o{ ORDER : places
+                  CUSTOMER {
+                    string name PK
+                    string email UK
+                  }
+                  ORDER {
+                    int id PK
+                    int customerId FK
+                    string note "任意のメモ"
+                  }
+                """);
         StringBuilder html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>mermaid4j gallery</title><body>");
         for (Map.Entry<String, String> e : samples.entrySet()) {
             MermaidDiagram d = renderer.render(e.getValue());

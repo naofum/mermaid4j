@@ -70,6 +70,17 @@ public final class LayeredLayout {
      * レイアウトを実行する。
      */
     public static Result layout(List<LNode> nodes, List<LEdge> edges, LayoutDirection direction, RenderContext ctx) {
+        return layout(nodes, edges, direction, ctx, NODE_GAP_U, RANK_GAP_V);
+    }
+
+    /**
+     * ノード間隔と層間隔を指定してレイアウトを実行する。
+     */
+    public static Result layout(List<LNode> nodes, List<LEdge> edges, LayoutDirection direction, RenderContext ctx,
+                                double nodeGapU, double rankGapV) {
+        if (!Double.isFinite(nodeGapU) || nodeGapU < 0 || !Double.isFinite(rankGapV) || rankGapV < 0) {
+            throw new IllegalArgumentException("Invalid layout gap");
+        }
         if (nodes.isEmpty()) {
             return new Result(Map.of(), Map.of());
         }
@@ -331,7 +342,7 @@ public final class LayeredLayout {
             double cursor = 0;
             for (int item : orders.get(r)) {
                 center[item] = cursor + itemSu[item] / 2.0;
-                cursor += itemSu[item] + NODE_GAP_U;
+                cursor += itemSu[item] + nodeGapU;
             }
         }
         for (int cycle = 0; cycle < 4; cycle++) {
@@ -348,7 +359,7 @@ public final class LayeredLayout {
                         center[item] = sum / nbs.size();
                     }
                 }
-                relaxLayer(layer, center, itemSu);
+                relaxLayer(layer, center, itemSu, nodeGapU);
             }
             for (int r = maxRank - 1; r >= 0; r--) {
                 List<Integer> layer = orders.get(r);
@@ -362,11 +373,11 @@ public final class LayeredLayout {
                         center[item] = sum / nbs.size();
                     }
                 }
-                relaxLayer(layer, center, itemSu);
+                relaxLayer(layer, center, itemSu, nodeGapU);
             }
         }
         for (int r = 0; r <= maxRank; r++) {
-            relaxLayer(orders.get(r), center, itemSu);
+            relaxLayer(orders.get(r), center, itemSu, nodeGapU);
         }
         double minLeft = Double.POSITIVE_INFINITY;
         for (int i = 0; i < itemCount; i++) {
@@ -389,9 +400,9 @@ public final class LayeredLayout {
         double cursorV = 0;
         for (int r = 0; r <= maxRank; r++) {
             layerTopV[r] = cursorV;
-            cursorV += layerThickness[r] + RANK_GAP_V;
+            cursorV += layerThickness[r] + rankGapV;
         }
-        double totalV = Math.max(0, cursorV - RANK_GAP_V);
+        double totalV = Math.max(0, cursorV - rankGapV);
 
         double[] itemV = new double[itemCount];
         for (int i = 0; i < itemCount; i++) {
@@ -482,13 +493,13 @@ public final class LayeredLayout {
                 .thenComparingInt(x -> x));
     }
 
-    private static void relaxLayer(List<Integer> layer, double[] center, double[] itemSu) {
+    private static void relaxLayer(List<Integer> layer, double[] center, double[] itemSu, double nodeGapU) {
         int size = layer.size();
         for (int iter = 0; iter < RELAX_ITERATIONS; iter++) {
             for (int i = 0; i + 1 < size; i++) {
                 int a = layer.get(i);
                 int b = layer.get(i + 1);
-                double required = center[a] + itemSu[a] / 2.0 + NODE_GAP_U + itemSu[b] / 2.0;
+                double required = center[a] + itemSu[a] / 2.0 + nodeGapU + itemSu[b] / 2.0;
                 double overlap = required - center[b];
                 if (overlap > 0) {
                     center[a] -= overlap / 2.0;

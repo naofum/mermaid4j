@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="518" viewBox="0 0 312 518">
+  <title>状態図サンプル</title>
+  <g>
+    <rect x="0" y="0" width="312" height="518" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="121" y="31">状態図サンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <ellipse cx="156" cy="55" rx="7" ry="7" fill="#9370db"/>
+      </g>
+      <g id="m4j-3">
+        <rect x="111" y="126" width="90" height="40" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="140" y="150">Idle</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="81" y="230" width="90" height="40" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="98" y="254">Running</tspan>
+        </text>
+        <g id="m4j-5">
+          <rect x="185" y="237.5" width="46" height="25" rx="4" ry="4" fill="#fff5ad" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text font-family="sans-serif" font-size="15" fill="#333333">
+            <tspan x="193" y="253.75">memo</tspan>
+          </text>
+        </g>
+      </g>
+      <g id="m4j-6">
+        <rect x="16" y="334" width="280" height="84" rx="6" ry="6" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 16 360 L 296 360" fill="none" stroke="#aaaa33" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="30" y="351">Processing</tspan>
+        </text>
+        <g id="m4j-7">
+          <ellipse cx="37" cy="388" rx="7" ry="7" fill="#9370db"/>
+        </g>
+        <g id="m4j-8">
+          <rect x="108" y="368" width="90" height="40" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text font-family="sans-serif" font-size="16" fill="#333333">
+            <tspan x="137" y="392">Work</tspan>
+          </text>
+        </g>
+        <g id="m4j-9">
+          <ellipse cx="272" cy="388" rx="10" ry="10" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="272" cy="388" rx="5.5" ry="5.5" fill="#9370db"/>
+        </g>
+        <g id="m4j-10">
+          <path d="M 44 388 C 47 388 54.33 388 62 388 C 69.67 388 82.33 388 90 388 C 97.67 388 96 388 99 388" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 108 388 L 99 392.5 L 99 383.5 Z" fill="#333333"/>
+        </g>
+        <g id="m4j-11">
+          <path d="M 198 388 C 201 388 208.33 388 216 388 C 223.67 388 236.33 388 244 388 C 251.67 388 250 388 253 388" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 262 388 L 253 392.5 L 253 383.5 Z" fill="#333333"/>
+        </g>
+      </g>
+      <g id="m4j-12">
+        <ellipse cx="156" cy="492" rx="10" ry="10" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="156" cy="492" rx="5.5" ry="5.5" fill="#9370db"/>
+      </g>
+      <g id="m4j-13">
+        <path d="M 156 62 C 156 65 156 72.33 156 80 C 156 87.67 156 100.33 156 108 C 156 115.67 156 114 156 117" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 156 126 L 151.5 117 L 160.5 117 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-14">
+        <path d="M 156 166 C 156 169 161 176.33 156 184 C 151 191.67 131 204.33 126 212 C 121 219.67 126 218 126 221" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 126 230 L 121.5 221 L 130.5 221 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-15">
+        <path d="M 171 233 C 261 207 269.65 295.5 179.65 269.5" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 171 267 L 180.9 265.17 L 178.4 273.82 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-16">
+        <path d="M 126 270 C 126 273 121 280.33 126 288 C 131 295.67 151 308.33 156 316 C 161 323.67 156 322 156 325" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 156 334 L 151.5 325 L 160.5 325 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-17">
+        <path d="M 156 418 C 156 421 156 428.33 156 436 C 156 443.67 156 456.33 156 464 C 156 471.67 156 470 156 473" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 156 482 L 151.5 473 L 160.5 473 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-18">
+        <rect x="119.5" y="189" width="43" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="123.5" y="201.5">start</tspan>
+        </text>
+      </g>
+      <g id="m4j-19">
+        <rect x="258.5" y="241" width="36" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="262.5" y="253.5">tick</tspan>
+        </text>
+      </g>
+      <g id="m4j-20">
+        <rect x="116" y="293" width="50" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="120" y="305.5">submit</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

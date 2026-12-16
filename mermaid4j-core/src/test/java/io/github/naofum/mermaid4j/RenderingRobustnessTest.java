@@ -1,0 +1,162 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j;
+
+import io.github.naofum.mermaid4j.internal.common.WarningCodes;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class RenderingRobustnessTest {
+
+    private static final String FLOW = "flowchart LR\n  A[開始] --> B{判定}\n  B -->|Yes| C((完了))\n  B -.->|No| A\n";
+    private static final String SEQ = "sequenceDiagram\n  autonumber\n  participant A as Alice\n  actor B as Bob\n  A->>+B: こんにちは\n  Note over A,B: メモ<br>2行目\n  alt ok\n    B-->>-A: 了解\n  else ng\n    B--xA: 失敗\n  end\n";
+    private static final String PIE = "pie showData\n  title 割合\n  \"A\" : 30\n  \"B\" : 45\n  \"C\" : 25\n";
+
+    @Test
+    void repeatedAndConcurrentRenderingIsDeterministic() throws Exception {
+        MermaidRenderer renderer = MermaidRenderer.builder().fontFamily("sans-serif").build();
+        String expectedFlow = renderer.render(FLOW).svg();
+        String expectedSeq = renderer.render(SEQ).svg();
+        String expectedPie = renderer.render(PIE).svg();
+        ExecutorService pool = Executors.newFixedThreadPool(6);
+        try {
+            List<Callable<String>> tasks = new ArrayList<>();
+            for (int i = 0; i < 30; i++) {
+                final int k = i % 3;
+                tasks.add(() -> {
+                    String source = k == 0 ? FLOW : k == 1 ? SEQ : PIE;
+                    return renderer.render(source).svg();
+                });
+            }
+            List<Future<String>> futures = pool.invokeAll(tasks);
+            for (int i = 0; i < futures.size(); i++) {
+                String expected = i % 3 == 0 ? expectedFlow : i % 3 == 1 ? expectedSeq : expectedPie;
+                assertThat(futures.get(i).get()).isEqualTo(expected);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        for (int i = 0; i < 5; i++) {
+            assertThat(renderer.render(FLOW).svg()).isEqualTo(expectedFlow);
+        }
+    }
+
+    @Test
+    void allThemesRenderAllThreeDiagrams() throws Exception {
+        for (Theme theme : Theme.values()) {
+            MermaidRenderer r = MermaidRenderer.builder().theme(theme).build();
+            for (String src : List.of(FLOW, SEQ, PIE)) {
+                MermaidDiagram d = r.render(src);
+                TestSupport.assertCompatibleSvg(d);
+                TestSupport.assertPng(d.png(1.0), d.width(), d.height());
+            }
+        }
+        MermaidDiagram dark = MermaidRenderer.builder().theme(Theme.DARK).build().render(FLOW);
+        assertThat(dark.svg()).contains("fill=\"#1f2020\"");
+        BufferedImage img = ImageIO.read(new ByteArrayInputStream(dark.png(1.0)));
+        assertThat(new Color(img.getRGB(0, 0))).isEqualTo(Color.decode("#1f2020"));
+    }
+
+    @Test
+    void pngScalesAndDimensionsAreCorrect() throws Exception {
+        MermaidDiagram d = MermaidRenderer.create().render(FLOW);
+        for (double scale : new double[] {0.25, 0.5, 1.0, 1.5, 2.0, 4.0}) {
+            int w = Math.max(1, (int) Math.ceil(d.width() * scale));
+            int h = Math.max(1, (int) Math.ceil(d.height() * scale));
+            BufferedImage img = TestSupport.assertPng(d.png(scale), w, h);
+            assertThat(img.getWidth()).isEqualTo(w);
+        }
+    }
+
+    @Test
+    void pngBackgroundOpaqueForDefaultTheme() throws Exception {
+        MermaidDiagram d = MermaidRenderer.create().render(PIE);
+        BufferedImage img = ImageIO.read(new ByteArrayInputStream(d.png(1.0)));
+        Color corner = new Color(img.getRGB(0, 0), true);
+        assertThat(corner.getAlpha()).isEqualTo(255);
+        assertThat(corner.getRGB() & 0xffffff).isEqualTo(0xffffff);
+    }
+
+    @Test
+    void xmlSpecialCharactersControlCharactersAndEmojiAreHandledSafely() throws Exception {
+        String source = "flowchart LR\n  A[\"<b>& ' \\\" テスト😀\"] --> B[通常]\n";
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        TestSupport.assertCompatibleSvg(d);
+        String text = TestSupport.allText(TestSupport.parse(d.svg()));
+        assertThat(text).contains("& '", "テスト😀").doesNotContain("<b>");
+
+        String control = "flowchart LR\n  A[改行\u0001制御] --> B\n";
+        MermaidDiagram d2 = MermaidRenderer.create().render(control);
+        TestSupport.assertCompatibleSvg(d2);
+        assertThat(d2.svg()).doesNotContain("\u0001");
+
+        String cjk = "sequenceDiagram\n  participant 日本 as 東京<br>本社\n  東京->>大阪: テスト😀\n";
+        MermaidDiagram d3 = MermaidRenderer.create().render(cjk);
+        TestSupport.assertCompatibleSvg(d3);
+        TestSupport.assertPng(d3.png(1.0), d3.width(), d3.height());
+    }
+
+    @Test
+    void missingFontFallsBackWithWarningButKeepsFontFamilyInSvg() throws Exception {
+        MermaidDiagram d = MermaidRenderer.builder().fontFamily("DefinitelyNotInstalledFontXYZ123").build().render(FLOW);
+        assertThat(d.warnings()).extracting(RenderWarning::code).contains(WarningCodes.FONT_FALLBACK);
+        assertThat(d.svg()).contains("font-family=\"DefinitelyNotInstalledFontXYZ123\"");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(1.0), d.width(), d.height());
+    }
+
+    @Test
+    void genericSansSerifHasNoFallbackWarning() {
+        MermaidDiagram d = MermaidRenderer.builder().fontFamily("sans-serif").build().render(FLOW);
+        assertThat(d.warnings()).isEmpty();
+    }
+
+    @Test
+    void largeFlowchartWithinLimitsRendersQuickly() {
+        StringBuilder sb = new StringBuilder("flowchart LR\n");
+        for (int i = 0; i < 60; i++) {
+            sb.append("  N").append(i).append("[ノード").append(i).append("] --> N").append(i + 1).append('\n');
+        }
+        long start = System.nanoTime();
+        MermaidDiagram d = MermaidRenderer.create().render(sb.toString());
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        assertThat(d.width()).isPositive();
+        assertThat(ms).as("render took %d ms", ms).isLessThan(5000);
+    }
+
+    @Test
+    void oversizedSourceIsRejectedAsRenderException() {
+        String huge = "flowchart LR\n" + "A".repeat(1_100_000);
+        assertThatThrownBy(() -> MermaidRenderer.create().render(huge))
+                .isInstanceOf(MermaidRenderException.class)
+                .hasMessageContaining("maximum length");
+    }
+}

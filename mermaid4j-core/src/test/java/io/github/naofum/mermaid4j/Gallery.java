@@ -1,0 +1,97 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * 開発用の目視確認ギャラリー。テストからは実行せず、必要に応じて main から実行する。
+ *
+ * <pre>{@code
+ * java -cp target/test-classes;target/classes io.github.naofum.mermaid4j.Gallery [outputDir]
+ * }</pre>
+ */
+public final class Gallery {
+
+    private Gallery() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path outDir = Path.of(args.length > 0 ? args[0] : "target/gallery");
+        Files.createDirectories(outDir);
+        MermaidRenderer renderer = MermaidRenderer.builder().fontFamily("Meiryo, Yu Gothic, sans-serif").build();
+        Map<String, String> samples = new LinkedHashMap<>();
+        samples.put("flowchart", """
+                flowchart TD
+                  A[開始] --> B{判定}
+                  B -->|Yes| C[処理1]
+                  B -->|No| D[処理2]
+                  C --> E([終了])
+                  D --> E
+                """);
+        samples.put("flowchart-subgraph", """
+                flowchart TB
+                  Start([開始]) --> A
+                  subgraph front [フロントエンド]
+                    A[画面] --> B[状態管理]
+                  end
+                  subgraph back [バックエンド]
+                    C[API] --> D[(DB)]
+                  end
+                  B -->|HTTP| C
+                  D --> End([終了])
+                """);
+        samples.put("sequence", """
+                sequenceDiagram
+                  autonumber
+                  actor U as ユーザー
+                  participant W as Web
+                  participant A as API
+                  U->>W: 注文
+                  activate W
+                  W->>+A: POST /orders
+                  alt 在庫あり
+                    A-->>W: 201 Created
+                  else 在庫なし
+                    A-->>W: 409 Conflict
+                  end
+                  deactivate A
+                  Note right of U: 再試行する
+                  deactivate W
+                """);
+        samples.put("pie", """
+                pie showData
+                  title 割合
+                  "A" : 30
+                  "B" : 45
+                  "C" : 25
+                """);
+        StringBuilder html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>mermaid4j gallery</title><body>");
+        for (Map.Entry<String, String> e : samples.entrySet()) {
+            MermaidDiagram d = renderer.render(e.getValue());
+            Files.writeString(outDir.resolve(e.getKey() + ".svg"), d.svg(), StandardCharsets.UTF_8);
+            Files.write(outDir.resolve(e.getKey() + ".png"), d.png(2.0));
+            html.append("<h2>").append(e.getKey()).append("</h2><img src=\"").append(e.getKey()).append(".svg\">");
+            System.out.println(e.getKey() + ": " + d.width() + "x" + d.height() + " warnings=" + d.warnings());
+        }
+        Files.writeString(outDir.resolve("index.html"), html.append("</body>").toString(), StandardCharsets.UTF_8);
+        System.out.println("wrote " + outDir.toAbsolutePath());
+    }
+}

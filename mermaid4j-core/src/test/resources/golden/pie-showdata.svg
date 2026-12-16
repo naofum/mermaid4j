@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="242" viewBox="0 0 352 242">
+  <title>割合</title>
+  <g>
+    <rect x="0" y="0" width="352" height="242" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="166" y="31">割合</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <path d="M 102 134 L 102 48 C 129.53 48 155.39 61.18 171.58 83.45 C 187.76 105.72 192.3 134.39 183.79 160.58 Z" fill="#4e79a7" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">
+          <tspan x="131.85" y="108.18">30%</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <path d="M 102 134 L 183.79 160.58 C 170.72 200.81 130.33 225.56 88.55 218.94 C 46.76 212.32 16 176.3 16 134 Z" fill="#f28e2b" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" font-weight="bold" fill="#1a1a1a">
+          <tspan x="83.7" y="186.77">45%</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <path d="M 102 134 L 16 134 C 16 86.5 54.5 48 102 48 Z" fill="#e15759" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">
+          <tspan x="56.23" y="102.23">25%</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="268" y="104" width="12" height="12" rx="2" ry="2" fill="#4e79a7"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="288" y="114">A [30]</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <rect x="268" y="128" width="12" height="12" rx="2" ry="2" fill="#f28e2b"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="288" y="138">B [45]</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <rect x="268" y="152" width="12" height="12" rx="2" ry="2" fill="#e15759"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="288" y="162">C [25]</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

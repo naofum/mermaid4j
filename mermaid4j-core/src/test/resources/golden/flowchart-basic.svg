@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="215" height="374" viewBox="0 0 215 374">
+  <g>
+    <rect x="0" y="0" width="215" height="374" fill="#ffffff"/>
+    <g>
+      <g id="m4j-1">
+        <rect x="94.67" y="16" width="48" height="36" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="110.67" y="38">開始</tspan>
+        </text>
+      </g>
+      <g id="m4j-2">
+        <path d="M 118.67 106 L 158.67 142 L 118.67 178 L 78.67 142 Z" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="102.67" y="146">条件は?</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="16" y="232" width="56" height="36" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="32" y="254">処理1</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="100" y="232" width="56" height="36" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="116" y="254">処理2</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="94.67" y="322" width="48" height="36" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="110.67" y="344">終了</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <path d="M 118.67 52 C 118.67 61 118.67 97 118.67 106" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 118.67 106 L 114.47 97 L 122.87 97 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 98.67 160 C 89.56 172 53.11 220 44 232" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 44 232 L 46.1 222.29 L 52.79 227.37 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-8">
+        <path d="M 138.67 160 C 136.89 172 129.78 220 128 232" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 128 232 L 125.16 222.48 L 133.47 223.71 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-9">
+        <path d="M 44 268 C 54.44 277 96.22 313 106.67 322" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 106.67 322 L 97.11 319.31 L 102.59 312.94 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-10">
+        <path d="M 128 268 C 128.44 277 130.22 313 130.67 322" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 130.67 322 L 126.03 313.22 L 134.42 312.8 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-11">
+        <path d="M 118.67 322 C 129.56 310 184 274 184 250 C 184 226 129.56 190 118.67 178" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 118.67 178 L 127.82 181.84 L 121.6 187.49 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-12">
+        <rect x="56.83" y="187" width="29" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="60.83" y="199.5">Yes</tspan>
+        </text>
+      </g>
+      <g id="m4j-13">
+        <rect x="122.33" y="187" width="22" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="126.33" y="199.5">No</tspan>
+        </text>
+      </g>
+      <g id="m4j-14">
+        <rect x="169.5" y="241" width="29" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="173.5" y="253.5">再試行</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

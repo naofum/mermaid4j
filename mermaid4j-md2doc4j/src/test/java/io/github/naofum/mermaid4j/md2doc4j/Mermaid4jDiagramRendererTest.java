@@ -1,0 +1,190 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j.md2doc4j;
+
+import io.github.naofum.md2doc4j.Md2Docx;
+import io.github.naofum.md2doc4j.spi.DiagramRenderException;
+import io.github.naofum.md2doc4j.spi.DiagramRenderer;
+import io.github.naofum.md2doc4j.spi.DiagramRequest;
+import io.github.naofum.md2doc4j.spi.RenderedDiagram;
+import io.github.naofum.mermaid4j.MermaidParseException;
+import io.github.naofum.mermaid4j.UnsupportedDiagramException;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.ServiceLoader;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class Mermaid4jDiagramRendererTest {
+
+    private static final String FLOW = "flowchart LR\n  A[開始] --> B[終了]\n";
+    private static final String SEQ = "sequenceDiagram\n  A->>B: こんにちは\n  B-->>A: 応答\n";
+    private static final String PIE = "pie showData\n  title 割合\n  \"A\" : 30\n  \"B\" : 70\n";
+
+    @Test
+    void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
+        assertThat(ServiceLoader.load(DiagramRenderer.class))
+                .anyMatch(r -> r instanceof Mermaid4jDiagramRenderer && r.name().equals("mermaid4j"));
+        Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
+        assertThat(r.name()).isEqualTo("mermaid4j");
+        assertThat(r.supports("mermaid")).isTrue();
+        assertThat(r.supports("MERMAID")).isTrue();
+        assertThat(r.supports("plantuml")).isFalse();
+        assertThat(r.supports(null)).isFalse();
+        assertThat(r.isAvailable()).isTrue();
+        assertThat(r.priority()).isEqualTo(50);
+        assertThat(r.cacheKey()).startsWith("mermaid4j/").endsWith("/" + Mermaid4jDiagramRenderer.RENDERER_REVISION + "/png@2");
+        r.prepare();
+    }
+
+    @Test
+    void rendersAllThreeDiagramTypesWithPngAndSvg() throws Exception {
+        Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
+        for (String source : new String[] {FLOW, SEQ, PIE}) {
+            RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
+            assertThat(out.png()).isNotEmpty();
+            assertThat(out.svg()).contains("<svg").contains("</svg>");
+            assertThat(out.width()).isPositive();
+            assertThat(out.height()).isPositive();
+            BufferedImage img = ImageIO.read(new ByteArrayInputStream(out.png()));
+            assertThat(img.getWidth()).isEqualTo(out.width() * 2);
+            assertThat(img.getHeight()).isEqualTo(out.height() * 2);
+            assertThat(out.svg()).contains("width=\"" + out.width() + "\" height=\"" + out.height() + "\"");
+            assertThat(out.svg()).contains("viewBox=\"0 0 " + out.width() + " " + out.height() + "\"");
+        }
+    }
+
+    @Test
+    void mapsThemeFontAndSizeOptionsAndFallsBackForInvalidValues() throws Exception {
+        Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
+        Map<String, String> options = new HashMap<>();
+        options.put(DiagramRequest.THEME, "FOREST");
+        options.put(DiagramRequest.FONT_FAMILY, "Meiryo, sans-serif");
+        options.put(DiagramRequest.FONT_SIZE, "20");
+        RenderedDiagram forest = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), options));
+        assertThat(forest.svg()).contains("fill=\"#cde498\"").contains("font-family=\"Meiryo, sans-serif\"")
+                .contains("font-size=\"20\"");
+
+        Map<String, String> bad = new HashMap<>();
+        bad.put(DiagramRequest.THEME, "not-a-theme");
+        bad.put(DiagramRequest.FONT_FAMILY, "bad\u0001font");
+        bad.put(DiagramRequest.FONT_SIZE, "999");
+        RenderedDiagram fallback = r.render(new DiagramRequest("mermaid", FLOW, Duration.ZERO, bad));
+        assertThat(fallback.svg()).contains("fill=\"#ececff\"").contains("font-family=\"sans-serif\"");
+
+        Map<String, String> dark = Map.of(DiagramRequest.THEME, "dark");
+        RenderedDiagram darkOut = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), dark));
+        assertThat(darkOut.svg()).contains("fill=\"#1f2020\"");
+    }
+
+    @Test
+    void parseAndUnsupportedDiagramErrorsAreWrappedInDiagramRenderException() {
+        Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "flowchart LR\n  A[unterminated --> B\n")))
+                .isInstanceOf(DiagramRenderException.class)
+                .hasMessageContaining("line 2")
+                .hasCauseInstanceOf(MermaidParseException.class);
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "classDiagram\n  class A\n")))
+                .isInstanceOf(DiagramRenderException.class)
+                .hasMessageContaining("classDiagram")
+                .hasCauseInstanceOf(UnsupportedDiagramException.class);
+        assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
+    }
+
+    @Test
+    void concurrentRenderingIsSafe() throws Exception {
+        Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
+        RenderedDiagram expected = r.render(new DiagramRequest("mermaid", SEQ));
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
+            java.util.List<java.util.concurrent.Callable<String>> tasks = new java.util.ArrayList<>();
+            for (int i = 0; i < 12; i++) {
+                tasks.add(() -> r.render(new DiagramRequest("mermaid", SEQ)).svg());
+            }
+            for (java.util.concurrent.Future<String> f : pool.invokeAll(tasks)) {
+                assertThat(f.get()).isEqualTo(expected.svg());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void md2doc4jConvertsMarkdownWithAllThreeDiagramsToDocx() throws Exception {
+        String markdown = """
+                # mermaid4j テスト
+
+                ```mermaid
+                flowchart LR
+                  A[開始] --> B[終了]
+                ```
+
+                ```mermaid
+                sequenceDiagram
+                  A->>B: こんにちは
+                  B-->>A: 応答
+                ```
+
+                ```mermaid
+                pie title 割合
+                  "A" : 30
+                  "B" : 70
+                ```
+                """;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
+        byte[] docx = out.toByteArray();
+        int pngCount = 0;
+        int svgCount = 0;
+        String allSvg = "";
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(docx))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.getName().equals("word/document.xml")) {
+                    String documentXml = new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+                    assertThat(documentXml).contains("svgBlip")
+                            .contains("{96DAC541-7B7A-43D3-8B79-37D633B846F1}");
+                }
+                if (entry.getName().startsWith("word/media/") && entry.getName().endsWith(".png")) {
+                    byte[] png = zip.readAllBytes();
+                    assertThat(png[0] & 0xff).isEqualTo(0x89);
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(png));
+                    assertThat(img).isNotNull();
+                    pngCount++;
+                } else if (entry.getName().startsWith("word/media/") && entry.getName().endsWith(".svg")) {
+                    String svg = new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+                    assertThat(svg).contains("<svg").doesNotContain("<foreignObject").doesNotContain("<script");
+                    svgCount++;
+                    allSvg += svg;
+                }
+            }
+        }
+        assertThat(pngCount).isEqualTo(3);
+        assertThat(svgCount).isEqualTo(3);
+        assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合");
+    }
+}

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="138" viewBox="0 0 576 138">
+  <title>スタイルとサブグラフ</title>
+  <g>
+    <rect x="0" y="0" width="576" height="138" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="238" y="31">スタイルとサブグラフ</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="140" y="48" width="194" height="74" rx="8" ry="8" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="154" y="64">フロントエンド</tspan>
+        </text>
+        <g id="m4j-3">
+          <rect x="154" y="74" width="48" height="36" fill="#ffe0b2" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text font-family="sans-serif" font-size="16" fill="#000000">
+            <tspan x="170" y="96">画面</tspan>
+          </text>
+        </g>
+        <g id="m4j-4">
+          <rect x="256" y="74" width="64" height="36" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text font-family="sans-serif" font-size="16" fill="#333333">
+            <tspan x="272" y="96">状態管理</tspan>
+          </text>
+        </g>
+        <g id="m4j-5">
+          <path d="M 202 92 L 256 92" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 256 92 L 247 96.2 L 247 87.8 Z" fill="#333333"/>
+        </g>
+      </g>
+      <g id="m4j-6">
+        <rect x="16" y="66" width="70" height="38" rx="19" ry="19" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="43" y="89">開始</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <path d="M 388 69.16 C 388 60.95 436 60.95 436 69.16 L 436 100.84 C 436 109.05 388 109.05 388 100.84 Z" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="412" cy="69.16" rx="24" ry="6.16" fill="none" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="404" y="95.16">DB</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="490" y="66" width="70" height="38" rx="19" ry="19" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="517" y="89">終了</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <path d="M 86 85 L 140 85" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 140 85 L 154 92" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 154 92 L 144.07 91.73 L 147.83 84.22 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-10">
+        <path d="M 320 92 L 334 85" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 334 85 L 388 85" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 388 85 L 379 89.2 L 379 80.8 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-11">
+        <path d="M 436 85 L 490 85" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 490 85 L 481 89.2 L 481 80.8 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-12">
+        <rect x="343" y="76" width="36" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="347" y="88.5">HTTP</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

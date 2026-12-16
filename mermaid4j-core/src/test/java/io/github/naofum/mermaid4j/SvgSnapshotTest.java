@@ -1,0 +1,115 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j;
+
+import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 固定幅のダミー計測器を使った SVG ゴールデンテスト。
+ * 更新は {@code -Dmermaid4j.snapshot.update=true}。
+ */
+class SvgSnapshotTest {
+
+    private static final boolean UPDATE = Boolean.getBoolean("mermaid4j.snapshot.update");
+
+    private static Map<String, String> fixtures() {
+        Map<String, String> map = new LinkedHashMap<>();
+        map.put("flowchart-basic", """
+                flowchart TD
+                  A[開始] --> B{条件は?}
+                  B -->|Yes| C[処理1]
+                  B -->|No| D[処理2]
+                  C --> E[終了]
+                  D --> E
+                  E -.->|再試行| B
+                """);
+        map.put("flowchart-subgraph-style", """
+                ---
+                title: スタイルとサブグラフ
+                config:
+                  flowchart:
+                    curve: linear
+                ---
+                flowchart LR
+                  Start([開始]) --> A
+                  subgraph front [フロントエンド]
+                    A[画面]:::important --> B[状態管理]
+                  end
+                  classDef important fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000000
+                  B -->|HTTP| C[(DB)]
+                  C --> End([終了])
+                """);
+        map.put("sequence-advanced", """
+                sequenceDiagram
+                  autonumber
+                  actor U as ユーザー
+                  participant W as Web
+                  participant A as API
+                  U->>W: 注文
+                  activate W
+                  W->>+A: POST /orders
+                  alt OK
+                    A-->>W: 201
+                  else NG
+                    A--xW: 409
+                  end
+                  deactivate A
+                  Note right of U: 再試行する
+                  loop 最大3回
+                    W->>W: リトライ判定
+                  end
+                  deactivate W
+                """);
+        map.put("pie-showdata", """
+                pie showData
+                  title 割合
+                  "A" : 30
+                  "B" : 45
+                  "C" : 25
+                """);
+        return map;
+    }
+
+    @Test
+    void matchesGoldenSvgFilesWithFixedMetrics() throws Exception {
+        MermaidRenderer renderer = MermaidRenderer.builder().fontFamily("sans-serif").idPrefix("m4j").build();
+        Path dir = Path.of("src", "test", "resources", "golden");
+        if (UPDATE) {
+            Files.createDirectories(dir);
+        }
+        for (Map.Entry<String, String> e : fixtures().entrySet()) {
+            MermaidDiagram diagram = MermaidPipeline.render(renderer, e.getValue(), new StubTextMeasurer());
+            String actual = diagram.svg();
+            assertThat(diagram.warnings()).isEmpty();
+            Path file = dir.resolve(e.getKey() + ".svg");
+            if (UPDATE) {
+                Files.writeString(file, actual, StandardCharsets.UTF_8);
+            }
+            assertThat(Files.exists(file)).as("golden file %s (run with -Dmermaid4j.snapshot.update=true)", file).isTrue();
+            String expected = Files.readString(file, StandardCharsets.UTF_8);
+            assertThat(actual).as("golden SVG %s", e.getKey()).isEqualTo(expected);
+            TestSupport.assertCompatibleSvg(diagram);
+        }
+    }
+}

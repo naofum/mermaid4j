@@ -2,6 +2,8 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
+> **進捗（2026-12-16）**: M0〜M2-14（3 図種、SVG/PNG、md2doc4j アダプター、テスト、性能計測）を実装済みです。残タスクは [TODO.md](TODO.md) を参照してください。
+
 ## 1. 目的
 
 `md2doc4j-mermaid-graaljs` は GraalJS と mermaid.js を同梱するため、配布サイズが大きく、初回ロードに数秒かかり、Java 21 以降が必要です。これを置き換えられる Pure Java 実装を作ります。
@@ -105,4 +107,5 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 - 構文対応表: [SYNTAX.md](SYNTAX.md)
 - アーキテクチャ: [ARCHITECTURE.md](ARCHITECTURE.md)
 - 設計判断: [DECISIONS.md](DECISIONS.md)
+- 性能・サイズ: [PERFORMANCE.md](PERFORMANCE.md)
 - タスク: [TODO.md](TODO.md)

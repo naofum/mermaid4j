@@ -6,7 +6,7 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を出力す
 
 - 座標: `io.github.naofum.mermaid4j`。モジュールは `mermaid4j-core` と `mermaid4j-md2doc4j`
 - Java 17。`mermaid4j-core` のコンパイル・実行時依存はゼロ（JDK の `java.desktop` のみ）
-- 現在は仕様・設計文書のみ。実装は [docs/TODO.md](docs/TODO.md) の M0 から始める
+- v0.1 の実装・テスト済み（M0〜M2-14）。残タスクと進捗は [docs/TODO.md](docs/TODO.md) を参照する
 
 ## 必ず読む文書
 
@@ -32,10 +32,12 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を出力す
 
 ## 検証
 
-Maven 雛形の追加後は、変更ごとに次を実行します。
+変更ごとに次を実行します。
 
 - Windows: `.\mvnw.cmd verify`
 - Linux / macOS: `./mvnw verify`
 - テスト JVM は `-Djava.awt.headless=true` で動かす。
-- ゴールデン SVG の更新は `-Dmermaid4j.snapshot.update=true`。差分を目視確認してからコミットする。
-- M0 完了までは `mvnw` が存在しないため、文書の整合性（リンク切れ、表、用語、仕様との矛盾）を確認する。
+- ゴールデン SVG の更新は `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（または `-Dmermaid4j.snapshot.update=true` を付けて `verify`）。差分を目視確認してからコミットする。
+- ライセンスヘッダーの整形は `.\mvnw.cmd license:format`。
+- 目視用ギャラリーはテストクラスの `io.github.naofum.mermaid4j.Gallery` を main として実行すると `target/gallery` に出力できる。
+- Batik や Word での確認は手動で行い、Batik / GraalJS / Node.js を POM の依存に追加しない。

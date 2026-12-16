@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="362" height="513" viewBox="0 0 362 513">
+  <g>
+    <rect x="0" y="0" width="362" height="513" fill="#ffffff"/>
+    <g>
+      <g>
+        <rect x="16" y="160" width="330" height="146" rx="4" ry="4" fill="#ffffff" stroke="#666666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 16 252 L 346 252" fill="none" stroke="#666666" stroke-width="1" stroke-dasharray="5 4" stroke-linecap="butt" stroke-linejoin="miter"/>
+      </g>
+      <g>
+        <rect x="16" y="350" width="330" height="77" rx="4" ry="4" fill="#ffffff" stroke="#666666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g>
+        <path d="M 50 66 L 50 445" fill="none" stroke="#666666" stroke-width="1.2" stroke-opacity="0.85" stroke-dasharray="5 5" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M 164 66 L 164 445" fill="none" stroke="#666666" stroke-width="1.2" stroke-opacity="0.85" stroke-dasharray="5 5" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <path d="M 312 66 L 312 445" fill="none" stroke="#666666" stroke-width="1.2" stroke-opacity="0.85" stroke-dasharray="5 5" stroke-linecap="butt" stroke-linejoin="miter"/>
+      </g>
+      <g id="m4j-1">
+        <rect x="159" y="122" width="10" height="305" fill="#f4f4f4" stroke="#666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-2">
+        <rect x="307" y="150" width="10" height="156" fill="#f4f4f4" stroke="#666666" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-3">
+        <path d="M 50 112 L 164 112" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 164 112 L 155 116.2 L 155 107.8 Z" fill="#333333"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="87" y="100">1. 注文</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <path d="M 164 150 L 312 150" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 312 150 L 303 154.2 L 303 145.8 Z" fill="#333333"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="178" y="138">2. POST /orders</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <path d="M 312 217 L 164 217" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 164 217 L 173 212.8 L 173 221.2 Z" fill="#333333"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="214" y="205">3. 201</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <path d="M 312 288 L 169 288" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 172.18 291.18 L 165.82 284.82 M 172.18 284.82 L 165.82 291.18" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="214" y="276">4. 409</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <path d="M 164 385 C 188 385 188 411 164 411" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 164 411 L 173 406.8 L 173 415.2 Z" fill="#333333"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="196" y="402">5. リトライ判定</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="62" y="312" width="60" height="28" rx="4" ry="4" fill="#fff5ad" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="72" y="330">再試行する</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="26" y="176.25">alt OK</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="26" y="244.25">else NG</tspan>
+        </text>
+      </g>
+      <g id="m4j-11">
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="26" y="366.25">loop 最大3回</tspan>
+        </text>
+      </g>
+      <g id="m4j-12">
+        <ellipse cx="50" cy="21" rx="5" ry="5" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 50 26 L 50 36" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 42 30 L 58 30" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 50 36 L 43 46 M 50 36 L 57 46" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="34" y="62">ユーザー</tspan>
+        </text>
+      </g>
+      <g id="m4j-13">
+        <rect x="134" y="24" width="60" height="34" rx="4" ry="4" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="152" y="45">Web</tspan>
+        </text>
+      </g>
+      <g id="m4j-14">
+        <rect x="282" y="24" width="60" height="34" rx="4" ry="4" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="300" y="45">API</tspan>
+        </text>
+      </g>
+      <g id="m4j-15">
+        <ellipse cx="50" cy="450" rx="5" ry="5" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 50 455 L 50 465" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 42 459 L 58 459" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 50 465 L 43 475 M 50 465 L 57 475" fill="none" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="34" y="491">ユーザー</tspan>
+        </text>
+      </g>
+      <g id="m4j-16">
+        <rect x="134" y="453" width="60" height="34" rx="4" ry="4" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="152" y="474">Web</tspan>
+        </text>
+      </g>
+      <g id="m4j-17">
+        <rect x="282" y="453" width="60" height="34" rx="4" ry="4" fill="#eaeaff" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="300" y="474">API</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

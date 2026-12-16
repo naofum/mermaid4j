@@ -1,0 +1,122 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j;
+
+import io.github.naofum.mermaid4j.internal.common.InternalParseException;
+import io.github.naofum.mermaid4j.internal.common.WarningCodes;
+import io.github.naofum.mermaid4j.internal.config.ApiOptions;
+import io.github.naofum.mermaid4j.internal.config.RenderConfig;
+import io.github.naofum.mermaid4j.internal.config.RenderContext;
+import io.github.naofum.mermaid4j.internal.flowchart.FlowchartLayout;
+import io.github.naofum.mermaid4j.internal.flowchart.FlowchartModel;
+import io.github.naofum.mermaid4j.internal.flowchart.FlowchartParser;
+import io.github.naofum.mermaid4j.internal.pie.PieLayout;
+import io.github.naofum.mermaid4j.internal.pie.PieModel;
+import io.github.naofum.mermaid4j.internal.pie.PieParser;
+import io.github.naofum.mermaid4j.internal.preprocess.DiagramDetector;
+import io.github.naofum.mermaid4j.internal.preprocess.PreprocessedSource;
+import io.github.naofum.mermaid4j.internal.preprocess.SourcePreprocessor;
+import io.github.naofum.mermaid4j.internal.scene.DiagramLayout;
+import io.github.naofum.mermaid4j.internal.scene.SceneComposer;
+import io.github.naofum.mermaid4j.internal.sequence.SequenceLayout;
+import io.github.naofum.mermaid4j.internal.sequence.SequenceModel;
+import io.github.naofum.mermaid4j.internal.sequence.SequenceParser;
+import io.github.naofum.mermaid4j.internal.svg.SvgWriter;
+import io.github.naofum.mermaid4j.internal.text.AwtTextMeasurer;
+import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 公開ファサードから内部パイプラインへの橋渡し。
+ */
+final class MermaidPipeline {
+
+    private MermaidPipeline() {
+    }
+
+    static MermaidDiagram render(MermaidRenderer renderer, String source) {
+        return render(renderer, source, null);
+    }
+
+    /**
+     * テスト用にテキスト計測器を差し替えられる描画。
+     *
+     * @param renderer         レンダラー
+     * @param source           ソース
+     * @param measurerOverride 計測器（null なら AWT 実装）
+     * @return 描画結果
+     */
+    static MermaidDiagram render(MermaidRenderer renderer, String source, TextMeasurer measurerOverride) {
+        long start = System.nanoTime();
+        long deadline = deadline(start, renderer.timeout());
+        try {
+            PreprocessedSource pre = SourcePreprocessor.process(source);
+            List<RenderWarning> warnings = new ArrayList<>(pre.warnings());
+            ApiOptions api = new ApiOptions(renderer.apiTheme(), renderer.apiFontFamily(), renderer.apiFontSize(),
+                    renderer.apiBackgroundColor(), renderer.idPrefix(), renderer.timeout());
+            RenderConfig config = RenderConfig.resolve(pre, api, warnings);
+            TextMeasurer measurer = measurerOverride != null ? measurerOverride : new AwtTextMeasurer(config.fontFamily());
+            if (measurerOverride == null && measurer instanceof AwtTextMeasurer awt && awt.fallback()) {
+                warnings.add(new RenderWarning(WarningCodes.FONT_FALLBACK, 0, 0,
+                        "No requested font family is available; using SansSerif for measurement and PNG: "
+                                + awt.requestedFamilyList()));
+            }
+            RenderContext ctx = new RenderContext(config, measurer, warnings, deadline);
+            DiagramType type = DiagramDetector.detect(pre);
+            DiagramLayout layout;
+            String title;
+            switch (type) {
+                case FLOWCHART -> {
+                    FlowchartModel model = FlowchartParser.parse(pre, ctx);
+                    layout = FlowchartLayout.layout(model, ctx);
+                    title = pre.title();
+                }
+                case SEQUENCE -> {
+                    SequenceModel model = SequenceParser.parse(pre, ctx);
+                    layout = SequenceLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title() : pre.title();
+                }
+                case PIE -> {
+                    PieModel model = PieParser.parse(pre, ctx);
+                    layout = PieLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title() : pre.title();
+                }
+                default -> throw new UnsupportedDiagramException(type.name());
+            }
+            SceneComposer.Composed composed = SceneComposer.compose(layout, title, config, ctx.palette(), measurer, warnings);
+            ctx.checkDeadline();
+            String svg = SvgWriter.write(composed.scene(), composed.documentTitle(), config.idPrefix());
+            return new MermaidDiagram(svg, composed.scene().width(), composed.scene().height(), type,
+                    List.copyOf(warnings), composed.scene(), measurer);
+        } catch (InternalParseException e) {
+            throw new MermaidParseException(e.line(), e.column(), e.getMessage());
+        }
+    }
+
+    private static long deadline(long startNanos, java.time.Duration timeout) {
+        try {
+            long delta = timeout.toNanos();
+            if (delta > 0 && delta <= Long.MAX_VALUE - startNanos) {
+                return startNanos + delta;
+            }
+        } catch (ArithmeticException ignored) {
+            return Long.MAX_VALUE;
+        }
+        return Long.MAX_VALUE;
+    }
+}

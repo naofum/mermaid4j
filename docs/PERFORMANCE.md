@@ -35,8 +35,8 @@
 
 | 成果物 | サイズ | 備考 |
 |---|---|---|
-| `mermaid4j-core-0.1.0-SNAPSHOT.jar` | 301,334 バイト（約 294 KiB） | 実行時依存なし |
-| `mermaid4j-md2doc4j-0.1.0-SNAPSHOT.jar` | 6,075 バイト（約 6 KiB） | 依存は core と `md2doc4j-core` のみ |
+| `mermaid4j-core-0.1.0.jar` | 305,553 バイト（約 298 KiB） | 実行時依存なし。`META-INF/LICENSE` / `NOTICE` を含む |
+| `mermaid4j-md2doc4j-0.1.0.jar` | 10,294 バイト（約 10 KiB） | 依存は core と `md2doc4j-core` のみ。`META-INF/LICENSE` / `NOTICE` を含む |
 | 参考: `md2doc4j-mermaid-graaljs-0.3.1.jar` | 1,362,596 バイト | 別途 GraalJS / Truffle / ICU / Batik などの依存が必要 |
 
 ## テスト実行時間

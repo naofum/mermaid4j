@@ -83,7 +83,8 @@
 - **CI 確認**: GitHub Actions の `test (windows-latest)` と `test (ubuntu-latest)`（Java 17、ヘッドレス）で `./mvnw -B verify` が成功した（run 49707447942）。初回の Linux 失敗は `mvnw` に実行ビットがなかったためで、`git update-index --chmod=+x mvnw` で修正した。
 - **性能・サイズ**: [PERFORMANCE.md](PERFORMANCE.md) に記録済み（core jar 約 301 KB、10 ノード flowchart の描画 約 1.2 ms など）。
 - **M2-15 完了**: ユーザーによる Word での目視確認 OK。Batik 1.20 でのラスタライズ確認済み。`docs/PERFORMANCE.md` に性能・サイズを記録済み。GitHub Actions の Windows / Linux（Java 17）で CI 成功を確認した。
-- **M2-16 / M2-17**: バージョン `0.1.0` への昇格、リリースプロファイル、変更履歴、Maven Central への公開は未実施。
+- **M2-16 準備済み**: バージョンを `0.1.0` に昇格し、POM に `scm` と `release` プロファイル（`maven-gpg-plugin` + `central-publishing-maven-plugin`、`autoPublish=false`）、jar に `META-INF/LICENSE` / `NOTICE` を追加した。`CHANGELOG.md`、`docs/RELEASE.md`、手動実行の `.github/workflows/release.yml`（GPG 秘密鍵・パスフレーズ・Central トークンを GitHub Secrets から注入）を追加済み。署名スキップのドライランで全 100 テストと Central バンドル生成を確認した。
+- **M2-17 未実施**: GitHub リポジトリの Secrets 登録と release ワークフロー実行による署名・アップロード、Central Portal での Publish、タグ `0.1.0`、`0.2.0-SNAPSHOT` への昇格が残っている。
 
 ## M3 Class / State / ER（v0.2）
 

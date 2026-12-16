@@ -16,9 +16,44 @@ $env:PATH = "C:\Program Files\Git\usr\bin;$env:PATH"
 gpg --list-secret-keys --keyid-format LONG
 ```
 
-## 2. リリースビルドとアップロード
+## 2. GitHub Actions でリリースする（推奨）
 
-作業ツリーがクリーンで、`main` が最新であることを確認してから実行します。`release` プロファイルは GPG 署名と Central Portal へのアップロードを行います。`autoPublish=false` のため、アップロード後は `validated` で止まり、Central Portal の画面で明示的に Publish するまで公開されません。
+`.github/workflows/release.yml` は手動実行（`workflow_dispatch`）専用のリリースワークフローです。署名鍵とパスフレーズ、Central Portal のトークンを GitHub のリポジトリ Secrets に置き、GitHub 上で署名・テスト・アップロードまで実行します。
+
+### 2.1 登録する Secrets
+
+リポジトリの **Settings → Secrets and variables → Actions → New repository secret** に次を登録します。
+
+| Secret 名 | 内容 |
+|---|---|
+| `MAVEN_GPG_PRIVATE_KEY` | GPG 秘密鍵の ASCII armor テキスト（`-----BEGIN PGP PRIVATE KEY BLOCK-----` で始まる全体） |
+| `MAVEN_GPG_PASSPHRASE` | 秘密鍵のパスフレーズ |
+| `MAVEN_CENTRAL_USERNAME` | Central Portal のユーザートークンのユーザー名（`~/.m2/settings.xml` の server `central` の username） |
+| `MAVEN_CENTRAL_PASSWORD` | Central Portal のユーザートークンのパスワード（同じく server `central` の password） |
+
+秘密鍵を画面やログに出さずにクリップボードへコピーする例（Windows、Git 同梱の gpg）:
+
+```powershell
+& 'C:\Program Files\Git\usr\bin\gpg.exe' --armor --export-secret-keys 0B605497D7E98F67 | Set-Clipboard
+# GitHub の Secret 欄に貼り付けたら、クリップボードを消す
+Set-Clipboard -Value ' '
+```
+
+- Secret の値はログにマスクされますが、ワークフローファイルやリポジトリに書き込まないでください。
+- ワークフローは `workflow_dispatch` のみで起動し、プルリクエストや通常の push では Secrets を使いません。
+- 外部 Action はメジャーバージョン固定（`actions/checkout@v4`、`actions/setup-java@v4`、`actions/upload-artifact@v4`）です。
+
+### 2.2 実行
+
+1. GitHub の **Actions → release → Run workflow** を開く。
+2. 最初は `dry_run` を `true` のまま実行する。テスト、GPG 署名、Central バンドルの組み立て（`-DskipUpload=true`）が行われ、`central-bundle-<version>` がワークフロー成果物に保存される。アップロードはされない。
+3. 成功したら、`dry_run` を `false`、`confirm_version` に POM のバージョン（例: `0.1.0`）を入力して実行する。`confirm_version` が一致しない場合や `-SNAPSHOT` の場合はアップロード前に停止する。
+4. ワークフローは `-P release clean deploy` を実行し、`autoPublish=false`・`waitUntil=validated` で Central Portal へのアップロードと検証待ちまで行う。**公開はまだされない。**
+5. [Central Portal](https://central.sonatype.com) の **Deployments** で deployment 名 `mermaid4j <version>` の内容を確認し、**Publish** を押す。
+
+## 3. ローカルのターミナルからリリースする
+
+GitHub Actions を使わず、手元で署名・アップロードする場合の手順です。作業ツリーがクリーンで、`main` が最新であることを確認してから実行します。`release` プロファイルは GPG 署名と Central Portal へのアップロードを行います。`autoPublish=false` のため、アップロード後は `validated` で止まり、Central Portal の画面で明示的に Publish するまで公開されません。
 
 ```powershell
 $env:PATH = "C:\Program Files\Git\usr\bin;$env:PATH"
@@ -32,16 +67,16 @@ Remove-Item Env:MAVEN_GPG_PASSPHRASE
 - `gpg: signing failed: No pinentry` になった場合は、`MAVEN_GPG_PASSPHRASE` が渡っていないか、gpg-agent にパスフレーズがキャッシュされていません。上の手順で環境変数を設定してから実行してください。
 - Maven は Maven Wrapper の 3.9.x を使います（`central-publishing-maven-plugin` は Maven 4 では動作しません）。
 
-## 3. Central Portal での公開
+## 4. Central Portal での公開
 
 1. https://central.sonatype.com の **Deployments** を開く。
-2. deployment 名 `mermaid4j 0.1.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。
+2. deployment 名 `mermaid4j 0.1.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
 3. 問題がなければ **Publish** を押す。内容に誤りがあれば **Drop** して修正版を再アップロードする（Maven Central では公開後の削除・上書きはできない）。
 4. 数分〜数十分後に Maven Central の下記 URL で成果物が見えることを確認する。
    - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.1.0/
    - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-md2doc4j/0.1.0/
 
-## 4. タグと次の開発版
+## 5. タグと次の開発版
 
 公開を確認したら、タグを付けて次の開発版に進みます。
 
@@ -58,7 +93,7 @@ git push origin main
 - タグは公開したコミット（`0.1.0` のバージョンでビルド・公開したコミット）に付ける。
 - README の「状態」と Maven 座標のバージョンを公開版に合わせ、GitHub Release（タグ `0.1.0`）に変更履歴を添える。
 
-## 5. リリース後チェックリスト
+## 6. リリース後チェックリスト
 
 - [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.1.0` を空のローカルリポジトリから取得できる
 - [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.1.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める

@@ -4,7 +4,7 @@
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.1.0`（開発版 `0.1.0-SNAPSHOT`）
+- 対象バージョン: `0.1.0`
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
 - 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`
 - 将来の図種（`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt` など）は §14 で概要のみ示す

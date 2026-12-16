@@ -1,0 +1,130 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: sign and assemble the Central bundle without uploading"
+        type: boolean
+        required: false
+        default: true
+      confirm_version:
+        description: "For upload: type the POM version to confirm (for example 0.1.0). Ignored for dry run."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Check required secrets
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          missing=0
+          for name in GPG_PRIVATE_KEY GPG_PASSPHRASE CENTRAL_USERNAME CENTRAL_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret for $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Resolve version and validate confirmation
+        id: version
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          CONFIRM_VERSION: ${{ inputs.confirm_version }}
+        run: |
+          version=$(grep -m1 '<version>' pom.xml | sed -E 's:.*<version>([^<]+)</version>.*:\1:')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Project version: $version"
+          if [ "$DRY_RUN" != "true" ]; then
+            case "$version" in
+              *-SNAPSHOT)
+                echo "::error::Refusing to upload a SNAPSHOT version: $version"
+                exit 1
+                ;;
+            esac
+            if [ "$CONFIRM_VERSION" != "$version" ]; then
+              echo "::error::confirm_version ('$CONFIRM_VERSION') does not match the POM version ('$version')"
+              exit 1
+            fi
+          fi
+
+      - name: Configure Maven Central credentials
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import xml.sax.saxutils as xml
+
+          home = pathlib.Path.home()
+          m2 = home / ".m2"
+          m2.mkdir(exist_ok=True)
+          settings = m2 / "settings.xml"
+          user = xml.escape(os.environ["CENTRAL_USERNAME"])
+          password = xml.escape(os.environ["CENTRAL_PASSWORD"])
+          settings.write_text(
+              '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">\n'
+              '  <servers>\n'
+              '    <server>\n'
+              '      <id>central</id>\n'
+              f'      <username>{user}</username>\n'
+              f'      <password>{password}</password>\n'
+              '    </server>\n'
+              '  </servers>\n'
+              '</settings>\n',
+              encoding="utf-8",
+          )
+          settings.chmod(0o600)
+          PY
+
+      - name: Import GPG signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format LONG
+
+      - name: Dry run (sign and assemble bundle, no upload)
+        if: ${{ inputs.dry_run }}
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: ./mvnw -B -P release clean deploy -DskipUpload=true
+
+      - name: Deploy to Maven Central (validated, publish manually in Central Portal)
+        if: ${{ !inputs.dry_run }}
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: ./mvnw -B -P release clean deploy
+
+      - name: Upload Central bundle as workflow artifact
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-bundle-${{ steps.version.outputs.version }}
+          path: target/central-publishing/central-bundle.zip
+          retention-days: 7

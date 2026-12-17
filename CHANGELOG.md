@@ -1,5 +1,30 @@
 # 変更履歴
 
+## 0.9.0-SNAPSHOT（開発中・未公開）
+
+`0.9.0-SNAPSHOT` で `timeline` を追加し、主要 11 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `TIMELINE` を追加し、`timeline` を検出・描画
+  - `timeline`: `timeline [LR|TD]` ヘッダー（既定 `LR`）、`title` / `title:`、`section`、既定セクション、空セクションのヘッダー帯
+  - 期間行 `{期間} : {イベント} [: {イベント} ...]` と継続行 `: {イベント}`、複数イベント・複数行イベント、`: ` 区切り
+  - 共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - 折り返し（期間 160 px、イベント 200 px、セクション名 240 px）と内容に応じたカード寸法
+  - 期間カード・イベントカード・セクション帯、`pieColors` 循環による色分け（セクション宣言時はセクション順、未宣言時は期間順）、相対輝度によるコントラスト文字色、テーマ色との混色
+  - LR / TD のレイアウトと非重複・キャンバス内包
+  - 資源上限: Timeline 期間 500、イベント 1,000、セクション 100
+- テスト・ドキュメント
+  - core 219 テスト、アダプター 6 テスト。`TimelineRenderingTest`、`TimelineParserTest`、`TimelineLayoutTest` と 11 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `timeline-basic` を追加（計 14 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- Timeline の `config.timeline.disableMulticolor`（未知設定として警告）、`themeVariables` の `cScale0`〜`cScale11` / `cScaleLabel0`〜`cScaleLabel11` 上書き、`click` / リンクは未対応です。向きは `LR` / `TD` のみで、未知の向きはエラーです。
+- 未対応図種（`quadrantChart` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.8.0（2026-12-17）
 
 `gitGraph` を追加し、主要 10 図種に対応しました。

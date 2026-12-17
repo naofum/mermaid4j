@@ -232,6 +232,19 @@ class SvgSnapshotTest {
                   merge develop id: "merge-1" tag: "v0.2"
                   cherry-pick id: "dev-1"
                 """);
+        map.put("timeline-basic", """
+                ---
+                title: タイムラインサンプル
+                ---
+                timeline LR
+                  title 技術の歩み
+                  section 2000年代
+                    2002 : ブログ : RSS
+                    2004 : SNS
+                         : 動画共有
+                  section 2010年代
+                    2015 : モバイル : クラウド
+                """);
         map.put("gantt-basic", """
                 gantt
                   title ガントサンプル

@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey` に加え、v0.8 では `gitGraph` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph` に加え、v0.9 開発版では `timeline` の P0 構文を実装しています。
 
-v0.1〜v0.7 の構文はそのまま維持します。
+v0.1〜v0.8 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1046,13 +1046,53 @@ gitGraph LR:
   - 同じブランチのコミットは同じレーン上にあり、時間順に並ぶ。
   - すべての要素がキャンバス内に収まる。
 
-## 12. v0.8 で未対応の図種
+## 12. Timeline
+
+### 12.1 基本構文
+
+```mermaid
+timeline LR
+  title 技術の歩み
+  section 2000年代
+    2002 : ブログ : RSS
+    2004 : SNS
+         : 動画共有
+  section 2010年代
+    2015 : モバイル
+```
+
+- ヘッダーは `timeline`（大文字小文字を無視）。直後に任意で向き `LR`（既定）または `TD` を指定します（大文字小文字無視）。ヘッダー末尾の `;` は無視します。追加トークン・未知の向きはエラーです。
+- `title <テキスト>` は図タイトルです（`title:` と `:` 直後の空白省略も可）。複数ある場合は最後の指定を採用し、Front Matter の `title` より優先します。空テキストはタイトルなし扱いです。
+- `section <名前>` は以降の期間をセクションにまとめます。名前は空にできません。最初の `section` より前の期間は空名の既定セクションに属し、ヘッダー帯は描きません。`section` が 1 つもない場合も全期間が既定セクションに入ります。期間のない空セクションは許可し、ヘッダー帯だけを描きます。
+- 期間行は `{期間} : {イベント} [: {イベント} ...]` です。行を `:` で区切り、各要素の前後空白を除いた最初の要素を期間、残りをイベントとします。期間が空・イベントが 0 個・空のイベントはいずれもエラーです。
+- 先頭の非空白文字が `:` の行は継続行で、直前の期間へイベントを追加します（`: {イベント} [: {イベント} ...]`）。直前に期間がない場合（`section` 直後を含む）はエラーです。継続行はセクションをまたぎません。
+- `:` は常に区切りとして扱います。引用符やエスケープで区切りを無効にできません。
+- 期間・イベント・セクション名は共通のテキスト正規化（`<br>` 改行、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- `:` を含まない期間行やその他の不明な行はエラーです。期間が 1 つもない図はエラーです。
+- 資源上限: 期間 500、イベント 1,000（継続行を含む）、セクション 100（既定セクションを含む）。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.timeline.disableMulticolor`（未知設定として警告）、`themeVariables` の `cScale0`〜`cScale11` / `cScaleLabel0`〜`cScaleLabel11` の上書き、`click` / リンク。`TD` 以外の未知の向きは明示的な構文エラーです。
+
+### 12.2 レイアウトと描画
+
+- `LR` は期間を左から右へ並べ、各期間のイベントを期間カードの下に上から下へ積みます。`TD` は期間を上から下へ並べ、各期間のイベントを期間カードの右に左から右へ並べます。先頭の期間・先頭のイベントが開始側です。
+- 色は `section` 宣言がある場合はセクションの出現順（既定セクションも 1 つとして数える）、ない場合は期間の出現順に `pieColors` を循環します。同じセクション（または同じ期間）の期間カードとイベントカードは同じ期間色を使います。
+- 期間カードは角丸 6 px・期間色塗り・暗くした枠線で、コントラスト文字色（背景輝度 0.58 を境界に `#1a1a1a` または `#ffffff`）の太字ラベルを中央に置きます。イベントカードは角丸 5 px・テーマ背景色に期間色を 14% 混ぜた塗り・暗くした期間色の枠線・テーマ `text` 色の通常文字で中央に置きます。
+- 折り返しは期間ラベル太字 `fontSize`・幅 160 px、イベント `max(10, fontSize - 2)`・幅 200 px、セクション名太字 `fontSize`・幅 240 px です。カードは内容の左右 12 px・上下 8 px のパディングを持ち、最小幅は 96 px です。
+- 名前付きセクションは内容幅いっぱいの角丸 4 px の帯（`clusterFill` / `clusterStroke`、左 12 px・上下 6 px に `clusterText` の太字名）を持ちます。`LR` ではセクションを横に並べて列の上に帯を置き、名前付きセクションがある場合は既定セクションを含む全期間カードの上端を最大帯高 + 10 px で揃えます。`TD` ではセクションを縦に積み、各行の上に帯を置きます。既定セクション（空名）は帯を描きません。
+- 間隔: `LR` は同一セクション内の列間 16 px・セクション間 28 px・期間カードと最初のイベントの間 10 px・イベント間 8 px。`TD` は期間カードと最初のイベントの間 12 px・イベント間 8 px・期間行間 10 px・セクション間 28 px。帯と内容の間は 10 px。`LR` の列幅とカード幅は列幅いっぱい、`TD` の期間カード幅およびイベントカード幅はそれぞれ全期間・全イベントの最大内容幅 + 24 px で統一します。
+- レイアウトは次の不変条件を満たします。
+  - 期間カード・イベントカード・セクション帯は互いに重ならない。
+  - `LR` の期間カードは出現順に左から右、イベントカードは期間カードの下に出現順で縦、`TD` の期間カードは出現順に上から下、イベントカードは期間カードの右に出現順で横に並ぶ。
+  - セクション帯は所属する期間カード・イベントカードを覆い、内容と重ならない。
+  - すべての要素がキャンバス内に収まる。
+
+## 13. v0.9 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 13. 対応構文の更新ルール
+## 14. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

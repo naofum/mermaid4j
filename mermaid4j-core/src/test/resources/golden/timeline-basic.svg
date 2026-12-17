@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="364" height="212" viewBox="0 0 364 212">
+  <title>技術の歩み</title>
+  <g>
+    <rect x="0" y="0" width="364" height="212" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="157" y="31">技術の歩み</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="16" y="48" width="208" height="28" rx="4" ry="4" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="28" y="66">2000年代</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="16" y="86" width="96" height="32" rx="6" ry="6" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">
+          <tspan x="48" y="106">2002</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="16" y="128" width="96" height="30" rx="5" ry="5" fill="#e6ecf3" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="53.5" y="146.5">ブログ</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="16" y="166" width="96" height="30" rx="5" ry="5" fill="#e6ecf3" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="53.5" y="184.5">RSS</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <rect x="128" y="86" width="96" height="32" rx="6" ry="6" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">
+          <tspan x="160" y="106">2004</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <rect x="128" y="128" width="96" height="30" rx="5" ry="5" fill="#e6ecf3" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="165.5" y="146.5">SNS</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="128" y="166" width="96" height="30" rx="5" ry="5" fill="#e6ecf3" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="162" y="184.5">動画共有</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <rect x="252" y="48" width="96" height="28" rx="4" ry="4" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="264" y="66">2010年代</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="252" y="86" width="96" height="32" rx="6" ry="6" fill="#f28e2b" stroke="#ae661f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#1a1a1a">
+          <tspan x="284" y="106">2015</tspan>
+        </text>
+      </g>
+      <g id="m4j-11">
+        <rect x="252" y="128" width="96" height="30" rx="5" ry="5" fill="#fdefe1" stroke="#ae661f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="286" y="146.5">モバイル</tspan>
+        </text>
+      </g>
+      <g id="m4j-12">
+        <rect x="252" y="166" width="96" height="30" rx="5" ry="5" fill="#fdefe1" stroke="#ae661f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="286" y="184.5">クラウド</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

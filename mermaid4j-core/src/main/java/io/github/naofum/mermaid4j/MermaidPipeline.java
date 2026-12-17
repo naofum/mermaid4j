@@ -58,6 +58,9 @@ import io.github.naofum.mermaid4j.internal.state.StateParser;
 import io.github.naofum.mermaid4j.internal.svg.SvgWriter;
 import io.github.naofum.mermaid4j.internal.text.AwtTextMeasurer;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
+import io.github.naofum.mermaid4j.internal.timeline.TimelineLayout;
+import io.github.naofum.mermaid4j.internal.timeline.TimelineModel;
+import io.github.naofum.mermaid4j.internal.timeline.TimelineParser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -155,6 +158,11 @@ final class MermaidPipeline {
                     GitGraphModel model = GitGraphParser.parse(pre, ctx);
                     layout = GitGraphLayout.layout(model, ctx);
                     title = pre.title();
+                }
+                case TIMELINE -> {
+                    TimelineModel model = TimelineParser.parse(pre, ctx);
+                    layout = TimelineLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title() : pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

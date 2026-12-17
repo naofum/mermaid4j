@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9 開発版（`0.9.0-SNAPSHOT`）では `timeline` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.8.0`
+- 対象バージョン: `0.9.0-SNAPSHOT`（直前の確定版は `0.8.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`
-- 将来の図種（`timeline` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`
+- 将来の図種（`quadrantChart` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -539,6 +539,41 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `config.gitGraph` の `showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`（P1。未知設定として警告）
 - `themeVariables` の `git*` 上書き、クリック / リンク、アニメーション（P2）
 
+### 5.12 Timeline（`timeline`、v0.9）
+
+#### 必須構文（P0）
+
+- ヘッダー: `timeline`（大文字小文字を無視）。直後に任意で向き `LR`（既定）または `TD` を指定（大文字小文字を無視、ヘッダー末尾の `;` は無視）。追加トークン・未知の向きはエラー。
+- `title <テキスト>`: 図タイトル。`title:` 形式も可（`:` の直後に空白がなくてもよい）。複数ある場合は最後の指定を採用し、Front Matter の `title` より優先する。空テキストはタイトルなし扱い。
+- `section <名前>`: 以降の期間をセクションにグループ化する。名前は空不可。最初の `section` より前に現れた期間は空名の既定セクションに属し、ヘッダー帯を描かない。`section` 宣言が 1 つもない場合も全期間が既定セクションに入る。空のセクション（期間なし）は許可し、ヘッダー帯だけを描く。
+- 期間とイベント: 行を `:` で区切った最初の要素を期間、残りをイベントとして扱う。各要素の前後空白は除去する。
+  - 期間行: `{期間} : {イベント} [: {イベント} ...]`。期間が空、イベントが 1 つもない、空のイベントがある場合はエラー。
+  - 継続行: 先頭の非空白文字が `:` の行は直前の期間へイベントを追加する（`: {イベント} [: {イベント} ...]`）。直前に期間がない場合（`section` 直後を含む）はエラー。継続行はセクションをまたがない。
+  - `:` は常に区切りとして扱い、引用符やエスケープで区切りを無効にすることはできない。
+  - 期間・イベント・セクション名は `<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、共通の空白正規化に従う。
+  - それ以外の行（`:` を含まない行など）はエラー。
+- 期間が 1 つもない図はエラー。
+- 資源上限: 期間 500、イベント 1,000（継続行を含む全イベント）、セクション 100（既定セクションを含む）。超過は `MermaidRenderException`。
+
+#### 挙動の規定
+
+- 向き: `LR` は期間を左から右へ並べ、各期間のイベントを上から下へ積む。`TD` は期間を上から下へ並べ、各期間のイベントを左から右へ並べる。先頭の期間・先頭のイベントが時間軸の開始側。
+- 色: `section` 宣言がある場合、セクションの出現順（最初の `section` より前の既定セクションも 1 つとして数える）に `pieColors` を循環し、同じセクションの期間とイベントに同じ色を使う。`section` 宣言がない場合は期間の出現順に `pieColors` を循環し、期間とそのイベントに同じ色を使う。
+- 期間カード: 角丸 6 px の矩形を期間色で塗り、文字色は背景輝度 0.58 を境界にした `#1a1a1a` または `#ffffff` の太字、枠線は期間色を RGB 0.72 倍に暗くした色。向きに関係なく文字は水平に中央揃え。
+- イベントカード: 角丸 5 px の矩形をテーマ背景色に期間色を 14% 混ぜた色で塗り、枠線は期間色を暗くした色、文字はテーマの `text` 色の通常文字。期間ラベルは太字 `fontSize`・幅 160 px、イベントは `max(10, fontSize - 2)`・幅 200 px、セクション名は太字 `fontSize`・幅 240 px で折り返す。
+- セクション帯: 名前付きセクションの内容全体の上に、内容幅いっぱいの角丸 4 px の帯（`clusterFill` / `clusterStroke`、左から 12 px・上下 6 px の位置に `clusterText` の太字名）を描く。`LR` ではセクションを横に並べて期間列の上に帯を置き、名前付きセクションがある場合は既定セクションを含む全期間カードの上端を最大帯高 + 10 px で揃える。`TD` ではセクションを縦に積み、各行の上に帯を置く。
+- 寸法と間隔: カードの内容パディングは左右 12 px・上下 8 px、最小カード幅 96 px。`LR` の列幅はその期間の期間ラベルとイベントの最大内容幅 + 24 px とし、期間カードとイベントカードは列幅いっぱい。`TD` の期間カード幅は全期間の最大内容幅 + 24 px、イベントカード幅は全イベントの最大内容幅 + 24 px で統一する。間隔は、`LR` では同一セクション内の列間 16 px・セクション間 28 px・期間カードと最初のイベントの間 10 px・イベント間 8 px、`TD` では期間カードと最初のイベントの間 12 px・イベント間 8 px・期間行間 10 px・セクション間 28 px、帯と内容の間は 10 px。
+- レイアウトは次の不変条件を満たす。
+  - 期間カード・イベントカード・セクション帯は互いに重ならない。
+  - `LR` では期間カードが出現順に左から右へ並び、各期間のイベントカードは期間カードの下に出現順で縦に並ぶ。`TD` では期間カードが出現順に上から下へ並び、各期間のイベントカードは期間カードの右に出現順で横に並ぶ。
+  - セクション帯は所属する期間カード・イベントカードを覆い、内容と重ならない。
+  - すべての要素がキャンバス内に収まる。
+
+#### v0.9 の対象外（P1/P2）
+
+- `config.timeline.disableMulticolor`（P1。未知設定として警告）
+- `themeVariables` の `cScale0`〜`cScale11` / `cScaleLabel0`〜`cScaleLabel11` による色上書き、`click` / リンク、アニメーション（P2）
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -755,6 +790,9 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Journey のセクション数 | 100 |
 | GitGraph のコミット数 | 1,000 |
 | GitGraph のブランチ数 | 100 |
+| Timeline の期間数 | 500 |
+| Timeline のイベント数（継続行を含む） | 1,000 |
+| Timeline のセクション数（既定セクションを含む） | 100 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -816,7 +854,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 10 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 11 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -852,6 +890,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.6.0` | `mindmap` | インデント階層、6 図形、左右ツリー配置、枝色と深さ別の太さ |
 | `0.7.0` | `journey` | セクション、タスク、スコアの 5 点表示、アクター、カードの折り返し配置 |
 | `0.8.0` | `gitGraph` | コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID |
-| 以降 | その他 | `timeline`、`quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.9.0` | `timeline` | 期間、イベント、セクション、折り返し、LR / TD、セクション色・期間色 |
+| 以降 | その他 | `quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

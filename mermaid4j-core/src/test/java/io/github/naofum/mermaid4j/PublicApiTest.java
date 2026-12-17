@@ -39,11 +39,11 @@ class PublicApiTest {
     }
 
     @Test
-    void supportedTypesAreAllTenAndImmutable() {
+    void supportedTypesAreAllElevenAndImmutable() {
         MermaidRenderer r = MermaidRenderer.create();
         assertThat(r.supportedTypes()).containsExactlyInAnyOrder(DiagramType.FLOWCHART, DiagramType.SEQUENCE,
                 DiagramType.PIE, DiagramType.CLASS, DiagramType.STATE, DiagramType.ER, DiagramType.GANTT,
-                DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH);
+                DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH, DiagramType.TIMELINE);
         assertThatThrownBy(() -> r.supportedTypes().add(DiagramType.PIE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
@@ -114,10 +114,11 @@ class PublicApiTest {
 
     @Test
     void unsupportedAndUnknownDiagramsAreDistinguished() {
-        assertThatThrownBy(() -> MermaidRenderer.create().render("timeline\n  title A\n"))
+        assertThatThrownBy(() -> MermaidRenderer.create().render("quadrantChart\n  title A\n"))
                 .isInstanceOf(UnsupportedDiagramException.class)
-                .hasMessageContaining("timeline")
-                .satisfies(e -> assertThat(((UnsupportedDiagramException) e).diagramKeyword()).isEqualTo("timeline"));
+                .hasMessageContaining("quadrantChart")
+                .satisfies(e -> assertThat(((UnsupportedDiagramException) e).diagramKeyword())
+                        .isEqualTo("quadrantChart"));
         assertThatThrownBy(() -> MermaidRenderer.create().render("hello world"))
                 .isInstanceOf(MermaidParseException.class)
                 .hasMessageContaining("line 1");

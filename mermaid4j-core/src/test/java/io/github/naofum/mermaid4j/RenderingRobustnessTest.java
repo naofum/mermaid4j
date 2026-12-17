@@ -46,6 +46,7 @@ class RenderingRobustnessTest {
     private static final String MINDMAP = "mindmap\n  root((中心))\n    branchA[左枝]\n      leafA1(葉1)\n      leafA2((葉2))\n    branchB{{右枝}}\n      leafB1)雲(\n      leafB2))バースト((\n";
     private static final String JOURNEY = "journey\n  title 一日\n  section 出社\n    お茶: 5: 自分\n    仕事: 2: 自分, 猫\n  section 帰宅\n    座る: 4: 自分\n";
     private static final String GITGRAPH = "gitGraph LR:\n  commit id: \"init\"\n  branch develop\n  commit id: \"dev\"\n  checkout main\n  commit\n  merge develop tag: \"v1\"\n";
+    private static final String TIMELINE = "timeline LR\n  title 年表\n  section 2000年代\n    2002 : ブログ : RSS\n    2004 : SNS\n         : 動画共有\n  section 2010年代\n    2015 : モバイル\n";
 
     @Test
     void repeatedAndConcurrentRenderingIsDeterministic() throws Exception {
@@ -60,19 +61,20 @@ class RenderingRobustnessTest {
         String expectedMindmap = renderer.render(MINDMAP).svg();
         String expectedJourney = renderer.render(JOURNEY).svg();
         String expectedGitGraph = renderer.render(GITGRAPH).svg();
-        String[] sources = {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH};
+        String expectedTimeline = renderer.render(TIMELINE).svg();
+        String[] sources = {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH, TIMELINE};
         String[] expectedSvgs = {expectedFlow, expectedSeq, expectedPie, expectedClass, expectedState, expectedEr,
-                expectedGantt, expectedMindmap, expectedJourney, expectedGitGraph};
-        ExecutorService pool = Executors.newFixedThreadPool(10);
+                expectedGantt, expectedMindmap, expectedJourney, expectedGitGraph, expectedTimeline};
+        ExecutorService pool = Executors.newFixedThreadPool(11);
         try {
             List<Callable<String>> tasks = new ArrayList<>();
-            for (int i = 0; i < 60; i++) {
-                final int k = i % 10;
+            for (int i = 0; i < 66; i++) {
+                final int k = i % 11;
                 tasks.add(() -> renderer.render(sources[k]).svg());
             }
             List<Future<String>> futures = pool.invokeAll(tasks);
             for (int i = 0; i < futures.size(); i++) {
-                assertThat(futures.get(i).get()).isEqualTo(expectedSvgs[i % 10]);
+                assertThat(futures.get(i).get()).isEqualTo(expectedSvgs[i % 11]);
             }
         } finally {
             pool.shutdownNow();
@@ -83,10 +85,10 @@ class RenderingRobustnessTest {
     }
 
     @Test
-    void allThemesRenderAllTenDiagrams() throws Exception {
+    void allThemesRenderAllElevenDiagrams() throws Exception {
         for (Theme theme : Theme.values()) {
             MermaidRenderer r = MermaidRenderer.builder().theme(theme).build();
-            for (String src : List.of(FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH)) {
+            for (String src : List.of(FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH, TIMELINE)) {
                 MermaidDiagram d = r.render(src);
                 TestSupport.assertCompatibleSvg(d);
                 TestSupport.assertPng(d.png(1.0), d.width(), d.height());

@@ -50,5 +50,7 @@ public enum DiagramType {
     /** C4 図（{@code C4Context} / {@code C4Container} / {@code C4Component} / {@code C4Dynamic} / {@code C4Deployment}）。 */
     C4,
     /** Sankey 図（{@code sankey-beta} / {@code sankey}）。 */
-    SANKEY
+    SANKEY,
+    /** XY Chart（{@code xychart} / {@code xychart-beta}）。 */
+    XYCHART
 }

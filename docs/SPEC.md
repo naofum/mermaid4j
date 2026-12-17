@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14 開発版（`0.14.0-SNAPSHOT`）では XY Chart（`xychart` / `xychart-beta`）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.13.0`
+- 対象バージョン: `0.14.0-SNAPSHOT`（直前の確定版は `0.13.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`
-- 将来の図種（`xychart-beta` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`
+- 将来の図種（`block-beta` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -717,6 +717,41 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - リンクの帯の高さは値に比例し、向きは常に層が増える左から右である。
   - ラベルはノード矩形と重ならない。
 
+### 5.17 XY Chart（`xychart` / `xychart-beta`、v0.14）
+
+#### 必須構文（P0）
+
+- ヘッダー: `xychart` または `xychart-beta`（大文字小文字を無視、末尾の `;` は無視）。直後に任意で向き `horizontal` または `vertical`（大文字小文字を無視、既定は `vertical`）を 1 つ書ける。それ以外の追加トークンはエラー。
+- 本文は 1 行 1 文。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去される。
+- テキスト値は二重引用符付き文字列（`\"` / `\\` エスケープ、空白・カンマ可）または空白を含まない裸の単語で書く。
+- `title <テキスト>`: 図タイトル。複数ある場合は最後を採用し、Front Matter の `title` より優先する。空文字列はタイトルなし扱い。
+- `x-axis`（1 つまで）:
+  - カテゴリ軸: `x-axis [カテゴリ, ...]` または `x-axis タイトル [カテゴリ, ...]`。カテゴリはカンマ区切りのテキストで、前後の空白を除き、引用符付きは `\"` / `\\` を解く。空のカテゴリはエラー。
+  - 数値軸: `x-axis 最小 --> 最大` または `x-axis タイトル 最小 --> 最大`。最小・最大は有限数で最小 < 最大。`-->` は引用符の外で探す。
+  - `x-axis` を省略した場合は、データ列数 `N` のカテゴリ軸を自動生成し、カテゴリ名を `1`〜`N` の整数文字列とする。
+- `y-axis`（1 つまで）:
+  - `y-axis タイトル`（範囲は自動）または `y-axis [タイトル] 最小 --> 最大`（範囲指定）。`-->` がある場合は最小・最大が有限数で最小 < 最大。
+  - 範囲が省略された場合、全プロットの値の最小・最大から `lo = min(0, 最小値)`、`hi = max(0, 最大値)` とし、`lo == hi` なら `hi = lo + 1` とする。
+- データ列（1 つ以上）: `bar [値, ...]` / `line [値, ...]`、任意で `bar "系列名" [値, ...]` / `line "系列名" [値, ...]`。系列名は空不可。値はカンマ区切りの有限数（負数・小数・指数表記・先頭の `+` 可）で、空の値リストはエラー。各プロットの値の個数はすべて同じで、カテゴリ軸ではカテゴリ数と一致しなければならない（数値 x 軸では任意の個数）。系列名のないプロットは凡例に出さない。
+- `x-axis` / `y-axis` の重複、プロットが 1 つもない図、向き以外の追加ヘッダートークンはエラー。
+- 資源上限: カテゴリ数 1,000、系列数 100、全プロットのデータ点数合計 10,000。超過は `MermaidRenderException`。
+- ラベル・系列名・軸タイトル・タイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 未対応（P1/P2）: 各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルは P1 として行・列付きの明示エラー。`config.xyChart` と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+
+#### 挙動の規定
+
+- **座標系**: プロット領域は 560×320 px 固定。縦向き（既定）はカテゴリ／数値 x 軸を横、値を縦に置き、横向きはカテゴリ軸を縦、値を横に置く。数値 x 軸は最小から最大までを均等に写像し、点が 1 つの場合は中央に置く。棒がある場合は端の棒がはみ出さないよう棒グループ半分のマージンを取る。
+- **目盛りと軸**: 値軸は最小から最大まで 5 等分した目盛りを置き、値ラベルは小数 2 桁に丸めて末尾 0 を除いた 10 進表記とする。同じ位置にプロット内のグリッド線を `line` 色・不透明度 0.15・太さ 1 px で引き、軸線と目盛り線は `line` 色・太さ 1.5 px、目盛り長 5 px とする。文字は `text` 色、軸タイトルは通常 `fontSize`、目盛り・カテゴリ・凡例文字は `max(10, fontSize - 2)` とする。
+- **カテゴリ配置**: 縦向きはカテゴリを等幅スロットに左から並べ、ラベルはスロット中央に下へ置く。`step` を「スロット幅 × step が 24 px 以上になる最小整数」とし、折り返し幅を `max(20, スロット幅 × step - 4)` として `i % step == 0` のカテゴリだけ描く。横向きはカテゴリを等高スロットに上から並べ、ラベルは最大幅 120 px で折り返して右寄せで左に置く。全ラベルの最大高を `H`、スロット高を `s` として `step = max(1, ceil((H + 4) / s))` とし、`i % step == 0` のカテゴリだけ描く。カテゴリラベルがキャンバスからはみ出さないよう、目盛りラベルと端のラベル半分から左右の余白を確保する。
+- **棒と線**: 棒は値 0 の位置から値の位置まで伸びる長方形（0 が範囲外なら最も近いプロット端が基準）で、塗りはプロット色・枠線なし。同じカテゴリに複数の棒系列がある場合はスロットの 70% を等分して宣言順に並べる。線は点を順に結ぶ折れ線で、プロット色・太さ 2 px・塗りなし。値が値軸の範囲外ならプロット領域にクリップする。
+- **色と凡例**: プロット色は宣言順（無名プロットも含む）に `pieColors` を循環する。系列名のあるプロットは 10×10 px・角丸 2 px の色見本と系列名（`max(10, fontSize - 2)`）を 6 px 間隔で並べ、560 px 幅で折り返した凡例をプロット領域の上に置く。系列名のないプロットは凡例に出さない。
+- **軸タイトルと配置**: 縦向きでは値目盛りラベルをプロット左、カテゴリラベルと x 軸タイトルを下、y 軸タイトルをプロット左上（凡例の下）に置く。横向きではカテゴリラベルをプロット左、値目盛りラベルと y 軸タイトルを下、x 軸タイトルをプロット左上（凡例の下）に置く。
+- **描画順と不変条件**:
+  - 描画順はグリッド → 棒 → 線 → 軸・目盛り → ラベル・軸タイトル → 凡例とする。
+  - すべての棒・線・軸・ラベル・凡例はキャンバス内に収まる。
+  - 棒は互いに重ならず、同じカテゴリの棒は宣言順に並ぶ。
+  - 描画したカテゴリラベル同士、凡例項目同士は重ならない。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -946,6 +981,9 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | C4 の境界の入れ子深さ | 20 |
 | Sankey のノード数 | 1,000 |
 | Sankey のリンク数 | 5,000 |
+| XY Chart のカテゴリ数 | 1,000 |
+| XY Chart の系列数 | 100 |
+| XY Chart のデータ点数合計 | 10,000 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -1007,7 +1045,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 15 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 16 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1048,6 +1086,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.11.0` | `requirementDiagram` | 要件・要素・7 種の関係、4 方向、レイヤーレイアウト、関係ラベルと矢印 |
 | `0.12.0` | C4 図 | 5 ヘッダー、要素 20 種、境界の入れ子、7 種の関係、タイトル、行折り返しグリッド |
 | `0.13.0` | Sankey 図 | `sankey-beta` / `sankey`、CSV 3 列、DAG の層別レイアウト、値に比例したリボン、ノードラベル |
-| 以降 | その他 | `xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.14.0` | XY Chart | `xychart` / `xychart-beta`、title、カテゴリ・数値 x 軸、y 軸範囲、bar / line、凡例、縦横 2 方向 |
+| 以降 | その他 | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

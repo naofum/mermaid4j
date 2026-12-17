@@ -293,6 +293,16 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("xychart-basic", """
+                ---
+                title: 売上推移
+                ---
+                xychart
+                  x-axis "四半期" [Q1, Q2, Q3, Q4]
+                  y-axis "売上 (百万円)" 0 --> 100
+                  bar "売上" [20, 45, 70, 90]
+                  line "傾向" [15, 40, 65, 95]
+                """);
         map.put("sankey-basic", """
                 ---
                 title: エネルギー流

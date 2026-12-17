@@ -39,12 +39,13 @@ class PublicApiTest {
     }
 
     @Test
-    void supportedTypesAreAllFifteenAndImmutable() {
+    void supportedTypesAreAllSixteenAndImmutable() {
         MermaidRenderer r = MermaidRenderer.create();
         assertThat(r.supportedTypes()).containsExactlyInAnyOrder(DiagramType.FLOWCHART, DiagramType.SEQUENCE,
                 DiagramType.PIE, DiagramType.CLASS, DiagramType.STATE, DiagramType.ER, DiagramType.GANTT,
                 DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH, DiagramType.TIMELINE,
-                DiagramType.QUADRANTCHART, DiagramType.REQUIREMENT, DiagramType.C4, DiagramType.SANKEY);
+                DiagramType.QUADRANTCHART, DiagramType.REQUIREMENT, DiagramType.C4, DiagramType.SANKEY,
+                DiagramType.XYCHART);
         assertThatThrownBy(() -> r.supportedTypes().add(DiagramType.PIE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
@@ -115,11 +116,11 @@ class PublicApiTest {
 
     @Test
     void unsupportedAndUnknownDiagramsAreDistinguished() {
-        assertThatThrownBy(() -> MermaidRenderer.create().render("xychart-beta\n  title A\n"))
+        assertThatThrownBy(() -> MermaidRenderer.create().render("radar-beta\n  title A\n"))
                 .isInstanceOf(UnsupportedDiagramException.class)
-                .hasMessageContaining("xychart-beta")
+                .hasMessageContaining("radar-beta")
                 .satisfies(e -> assertThat(((UnsupportedDiagramException) e).diagramKeyword())
-                        .isEqualTo("xychart-beta"));
+                        .isEqualTo("radar-beta"));
         assertThatThrownBy(() -> MermaidRenderer.create().render("hello world"))
                 .isInstanceOf(MermaidParseException.class)
                 .hasMessageContaining("line 1");

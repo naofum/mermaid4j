@@ -56,6 +56,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String REQUIREMENT = "requirementDiagram\n  direction LR\n  requirement req1 {\n    id: 1\n    text: 要件テスト\n    risk: high\n    verifymethod: test\n  }\n  element elem1 {\n    type: simulation\n  }\n  elem1 - satisfies -> req1\n";
     private static final String C4 = "C4Context\n  title システム構成\n  Enterprise_Boundary(b0, \"社内\") {\n    Person(user, \"利用者\")\n    System(sys, \"業務システム\")\n  }\n  System_Ext(ext, \"外部API\")\n  Rel(user, sys, \"使う\", \"HTTPS\")\n  BiRel(sys, ext, \"連携\")\n";
     private static final String SANKEY = "sankey-beta\n\nVisits,Sign-ups,40\nVisits,Bounce,60\nSign-ups,Trial,25\nSign-ups,Drop-off,15\nTrial,Paid,10\nTrial,Churn,15\n";
+    private static final String XYCHART = "xychart-beta\n  x-axis [A, B, C]\n  y-axis \"Value\" 0 --> 10\n  bar \"Bars\" [2, 5, 8]\n  line \"Line\" [1, 4, 9]\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -74,10 +75,10 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllFifteenDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllSixteenDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
         for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY}) {
+                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY, XYCHART}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -121,9 +122,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "xychart-beta\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "radar-beta\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("xychart-beta")
+                .hasMessageContaining("radar-beta")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -147,7 +148,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllFifteenDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllSixteenDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -281,6 +282,14 @@ class Mermaid4jDiagramRendererTest {
                 Trial,Paid,10
                 Trial,Churn,15
                 ```
+
+                ```mermaid
+                xychart-beta
+                  x-axis [A, B, C]
+                  y-axis "Value" 0 --> 10
+                  bar "Bars" [2, 5, 8]
+                  line "Line" [1, 4, 9]
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -310,12 +319,13 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(15);
-        assertThat(svgCount).isEqualTo(15);
+        assertThat(pngCount).isEqualTo(16);
+        assertThat(svgCount).isEqualTo(16);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
                 .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能")
                 .contains("出社").contains("仕事").contains("init").contains("develop").contains("ブログ")
                 .contains("モバイル").contains("到達度").contains("拡大").contains("req1").contains("satisfies")
-                .contains("利用者").contains("使う").contains("Visits").contains("Sign-ups");
+                .contains("利用者").contains("使う").contains("Visits").contains("Sign-ups")
+                .contains("Bars").contains("Line");
     }
 }

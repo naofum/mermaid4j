@@ -1,5 +1,27 @@
 # 変更履歴
 
+## 0.14.0-SNAPSHOT（開発中・未公開）
+
+`0.14.0-SNAPSHOT` で XY Chart を追加し、主要 16 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `XYCHART` を追加し、`xychart` / `xychart-beta` を検出・描画
+  - XY Chart: `vertical` / `horizontal`、`title`、カテゴリ・数値 x 軸（省略時は `1`〜`N` を自動生成）、y 軸のタイトル・範囲・自動範囲、`bar` / `line` と系列名、引用符付きテキスト
+  - 560×320 px のプロット領域、5 等分の値目盛りとグリッド、軸線、数値／カテゴリの写像、棒のグループ化、折れ線、カテゴリラベルの間引き・折り返し、`pieColors` によるプロット色、系列名のあるプロットの凡例
+  - 各点のテキストラベルは P1 として明示エラー、`config.xyChart` と `themeVariables` の上書きは未知設定として警告して無視
+  - 資源上限: XY Chart カテゴリ 1,000、系列 100、データ点数合計 10,000
+- テスト・ドキュメント
+  - core 287 テスト、アダプター 6 テスト。`XychartRenderingTest`、`XychartParserTest`、`XychartLayoutTest` と 16 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `xychart-basic` を追加（計 19 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- XY Chart は各点のテキストラベルと `bar` の点ラベルが未対応です（明示的な構文エラー）。`config.xyChart` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
+- 未対応図種（`block-beta` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.13.0（2026-12-17）
 
 Sankey 図を追加し、主要 15 図種に対応しました。

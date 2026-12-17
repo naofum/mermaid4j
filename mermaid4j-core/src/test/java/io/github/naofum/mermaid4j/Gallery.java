@@ -253,6 +253,16 @@ public final class Gallery {
                   test_entity - satisfies -> test_req
                   test_req <- traces - perf_req
                 """);
+        samples.put("xychart", """
+                ---
+                title: 売上推移
+                ---
+                xychart
+                  x-axis "四半期" [Q1, Q2, Q3, Q4]
+                  y-axis "売上 (百万円)" 0 --> 100
+                  bar "売上" [20, 45, 70, 90]
+                  line "傾向" [15, 40, 65, 95]
+                """);
         samples.put("sankey", """
                 ---
                 title: エネルギー流

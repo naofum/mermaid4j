@@ -58,7 +58,8 @@ io.github.naofum.mermaid4j
    ├─ quadrant                  QuadrantModel、QuadrantText、QuadrantPoint、QuadrantPointStyle、QuadrantParser、QuadrantLayout
    ├─ requirement               RequirementModel、RequirementNode、RequirementDef、ElementDef、RequirementKind、RequirementRisk、VerificationMethod、RequirementRelation、RequirementRelationKind、RequirementParser、RequirementLayout
    ├─ c4                        C4DiagramKind、C4Category、C4ElementKind、C4BoundaryKind、C4Item、C4Element、C4Boundary、C4Relation、C4Model、C4Parser、C4Layout
-   └─ sankey                    SankeyNode、SankeyLink、SankeyModel、SankeyParser、SankeyLayout
+   ├─ sankey                    SankeyNode、SankeyLink、SankeyModel、SankeyParser、SankeyLayout
+   └─ xychart                   XychartText、XychartPlotKind、XychartPlot、XychartModel、XychartParser、XychartLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -97,7 +98,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout、C4Parser / C4Layout、SankeyParser / SankeyLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout、C4Parser / C4Layout、SankeyParser / SankeyLayout、XychartParser / XychartLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -166,6 +167,7 @@ Mermaid ソース（String）
 - **RequirementDiagram**: 最初の有効行を `requirementDiagram` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行を `direction`（`TB` / `TD` / `BT` / `LR` / `RL`）、要件・要素ブロック、関係行に分類する。ブロック開始行は末尾 `{` を除いた先頭キーワードで要件 6 種別または `element` を判定し、要件・要素で共有する名前集合で一意性とノード数を検証する。ブロック内は最初の `:` でキーと値を分け、要件は `id` / `text` / `risk` / `verifymethod` の必須 4 項目、要素は `type` / `docref`（`docRef` も可）の任意項目を大文字小文字無視で読み、引用符付き値は `\"` / `\\` を解き、Markdown の `*` / バッククォートと `style` / `classDef` / `class` / `:::` は P1 として明示エラーにする。関係行は引用符を考慮したトークン 5 個（`source - type -> target` / `target <- type - source`）を読み、7 種の関係種別と自己関係禁止を検証し、全定義後に端点の存在を解決する。ノード数・関係数を検証する。
 - **C4**: 最初の有効行を 5 ヘッダー（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、追加トークンなし、末尾の `;` 無視）として読み、残りの行を `title`、要素マクロ、境界マクロ + `{ ... }` ブロック、関係マクロに分類する。マクロ呼び出しは括弧・引用符・エスケープを考慮して引数へ分割し、`$` で始まる名前付き引数と `Update*` / `Add*Tag` / `Lay_*` などの未対応マクロを P1 として明示エラーにする。境界はスタックで入れ子と深さを管理し、エイリアスは要素・境界の共通集合で一意性を検証する。関係は `Rel` / `BiRel` / 方向ヒント別名 / `RelIndex` を宣言順に保持し、全定義後に端点が要素であることを解決して自己関係を拒否する。要素数・境界数・関係数・入れ子深さを検証する。
 - **Sankey**: 最初の有効行を `sankey-beta` / `sankey` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行を 3 列 CSV として解析する。二重引用符の数が奇数なら次行へ継続して複数行フィールドを読み、カンマ区切り・`""` エスケープ・引用符後の余分な文字・空フィールドを検証する。ノードは初出順の `LinkedHashMap` とリスト、リンクは宣言順のリストに保持し、value は正の有限数に限る。自己リンクを拒否し、Kahn のトポロジカルソートで閉路を検出しつつ、各ノードの層を `max(先行ノードの層 + 1)` で求める。ノード数・リンク数を検証する。
+- **XY Chart**: 最初の有効行を `xychart` / `xychart-beta` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、任意の向き `horizontal` / `vertical` を解析する。残りの行は先頭キーワードで `title`、`x-axis`、`y-axis`、`bar`、`line` に分類する。テキストは引用符付き（`\"` / `\\` を解く）または空白を含まない裸の単語として読み、`[...]` と `-->` は引用符の外で探す。x 軸はカテゴリリストか数値範囲、y 軸はタイトルと任意の数値範囲を読み、範囲のない y 軸は全データから 0 を含む範囲を自動決定する。bar / line は任意の系列名と数値リストを読み、点ラベル付きの値（数値の後に引用符付きテキスト）を P1 として明示エラーにし、全系列の値の個数とカテゴリ数を検証する。カテゴリ数・系列数・データ点数を検証する。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -374,7 +376,15 @@ Mermaid ソース（String）
 4. **配置**: 層内のノードは初出順に footprint を 12 px 間隔で積む。全層の最大高をプロット高として各層を垂直中央に置き、ノード矩形とラベルを footprint 内で垂直中央に揃える。ノード幅は 14 px、層 0 のラベルは左に間隔 8 px、それ以外の層は右に間隔 8 px を置く。層 `l` のラベル最大幅を `W_l` として `x_0 = W_0 + 8`、`x_{l+1} = x_l + 14 + (l > 0 ? 8 + W_l : 0) + 56` で層の x を決める。
 5. **色・帯・正規化**: ノードは `pieColors` を初出順に循環した塗り・0.72 倍に暗くした枠線（太さ 1.0 px）、リンクは始点ノード色・不透明度 0.35 の閉じた 3 次ベジェパスで、相手ノードの中心 y・初出順・リンク宣言順に帯を並べる。ラベルは `edgeLabelBackground` 背景に名前と値を縦に置く。リンク → ノード → ラベルの順に `Group.identified` として並べ、`SceneOps.normalize` で原点へ移す。
 
-### 6.16 テキスト計測と折り返し
+### 6.16 XY Chart レイアウト
+
+1. **モデル**: `XychartParser` がヘッダー・向き・`title`・x 軸（カテゴリ／数値）・y 軸（タイトルと範囲）・`bar` / `line` を解析し、値の個数とカテゴリ数を検証した `XychartModel` を返す。
+2. **プロット領域と写像**: 560×320 px のプロット領域を固定し、縦向きはカテゴリ／数値 x 軸を横、値を縦に、横向きはカテゴリ軸を縦、値を横に写像する。値軸は最小から最大まで 5 等分し、値は範囲へクランプする。数値 x 軸は棒グループ半分のマージン内に等間隔で点を置き、点が 1 つなら中央に置く。
+3. **目盛りと軸**: グリッド線 1 本の `PathNode`（`line` 色・不透明度 0.15・太さ 1 px）、軸線と目盛り線 1 本の `PathNode`（`line` 色・太さ 1.5 px、目盛り長 5 px）を描く。値目盛りラベルは `NumFmt.coord` で整形し、余白は目盛りラベル幅と端のカテゴリラベル半分の大きい方から計算する。
+4. **カテゴリラベル**: 縦向きはスロット幅 × step が 24 px 以上になる最小 step と折り返し幅 `max(20, スロット幅 × step - 4)`、横向きは最大幅 120 px の折り返しと最大ラベル高 `H` から `step = ceil((H + 4) / スロット高)` を求め、`i % step == 0` のラベルのみ描く。`LabelNormalizer`（エンティティコード変換を含む）で計測する。
+5. **棒・線・凡例・正規化**: 棒は `Group.identified` に包んだゼロ基準の `RectNode`、線は `Group.identified` に包んだ折れ線の `PathNode` とし、プロット色は宣言順に `pieColors` を循環する。系列名のあるプロットは 10×10 px の色見本と名前を `Group.identified` の凡例として 560 px 幅で折り返す。描画順はグリッド → 棒 → 線 → 軸・目盛り → ラベル・軸タイトル → 凡例で、最後に `SceneOps.normalize` で原点へ移す。
+
+### 6.17 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -440,16 +450,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 15 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 16 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、各方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、15 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey / XY Chart レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、XY Chart の縦横 2 方向・軸写像・棒の非重複とクリップ・値目盛り・カテゴリラベルの間引きと非重複・凡例・キャンバス内包、各方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、16 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 18 件）。更新時は差分を目視確認してからコミットする。
-- v0.13 のテストは core 274 件、アダプター 6 件。既存 14 図種の回帰テストに、Sankey の CSV 引用符・改行・空行、自己リンク・閉路、比例スケール、帯の辺上配置、ラベルの非重複、HTML 警告、未知設定、上限、異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 19 件）。更新時は差分を目視確認してからコミットする。
+- v0.14 のテストは core 287 件、アダプター 6 件。既存 15 図種の回帰テストに、XY Chart のヘッダー・向き・title・カテゴリ／数値 x 軸・y 軸自動範囲・bar / line・系列名・凡例・点ラベルの P1 エラー・ラベルの間引き・不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

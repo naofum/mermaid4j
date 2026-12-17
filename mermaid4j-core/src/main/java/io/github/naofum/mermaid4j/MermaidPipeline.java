@@ -68,6 +68,9 @@ import io.github.naofum.mermaid4j.internal.requirement.RequirementParser;
 import io.github.naofum.mermaid4j.internal.sankey.SankeyLayout;
 import io.github.naofum.mermaid4j.internal.sankey.SankeyModel;
 import io.github.naofum.mermaid4j.internal.sankey.SankeyParser;
+import io.github.naofum.mermaid4j.internal.xychart.XychartLayout;
+import io.github.naofum.mermaid4j.internal.xychart.XychartModel;
+import io.github.naofum.mermaid4j.internal.xychart.XychartParser;
 import io.github.naofum.mermaid4j.internal.text.AwtTextMeasurer;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
 import io.github.naofum.mermaid4j.internal.timeline.TimelineLayout;
@@ -195,6 +198,11 @@ final class MermaidPipeline {
                     SankeyModel model = SankeyParser.parse(pre, ctx);
                     layout = SankeyLayout.layout(model, ctx);
                     title = pre.title();
+                }
+                case XYCHART -> {
+                    XychartModel model = XychartParser.parse(pre, ctx);
+                    layout = XychartLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title().text() : pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

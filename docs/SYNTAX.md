@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 開発版では Radar 図の P0 構文を実装しています。
 
-v0.1〜v0.13 の構文はそのまま維持します。
+v0.1〜v0.14 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1316,13 +1316,54 @@ xychart
 - 縦向きでは値目盛りラベルをプロット左、カテゴリラベルと x 軸タイトルを下、y 軸タイトルをプロット左上（凡例の下）に置きます。横向きではカテゴリラベルをプロット左、値目盛りラベルと y 軸タイトルを下、x 軸タイトルをプロット左上（凡例の下）に置きます。
 - 描画順はグリッド → 棒 → 線 → 軸・目盛り → ラベル・軸タイトル → 凡例です。すべての要素はキャンバス内に収まり、棒は互いに重ならず、同じカテゴリの棒は宣言順に並び、描画したカテゴリラベル同士と凡例項目同士は重なりません。
 
-## 18. v0.14 で未対応の図種
+## 18. Radar 図（`radar` / `radar-beta`）
+
+### 18.1 基本構文
+
+```mermaid
+---
+title: "Grades"
+---
+radar
+  axis m["Math"], s["Science"], e["English"]
+  axis h["History"], g["Geography"], a["Art"]
+  curve a["Alice"]{85, 90, 80, 70, 75, 90}
+  curve b["Bob"]{70, 75, 85, 80, 90, 85}
+  max 100
+  min 0
+```
+
+- ヘッダーは `radar` または `radar-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- テキストは二重引用符付き文字列（`\"` / `\\` エスケープ、空白・カンマ可）または前後空白を除いた裸のテキストです。
+- `title <テキスト>` は図タイトルです。複数ある場合は最後を採用し、Front Matter の `title` より優先します。空文字列はタイトルなし扱いで、裸のテキストは行末までをタイトルとします。
+- `axis`（複数行可）はカンマ区切りで `id` または `id["ラベル"]` を 1 行に 1 つ以上書きます。id は空不可・空白不可、ラベルは空不可、ID は図全体で一意です。軸は 3 個以上 100 個以下です。
+- `curve`（複数行可）は 1 行にカンマ区切りで複数の `id[任意の ["ラベル"]]{値, ...}` を書けます。id は空不可・空白不可で一意、ラベルは空不可です。値は次のいずれかです。
+  - 位置指定の数値リスト（軸の定義順、個数は軸数と一致）
+  - `軸ID: 数値` のカンマ区切り（各軸 ID をちょうど 1 回ずつ指定、順不同）
+  - 両形式の混在、空リスト、未知・重複・欠落した軸 ID、非数・非有限はエラーです。
+  - 曲線は 1 個以上 100 個以下です。
+- オプション（複数回指定した場合は最後を採用）:
+  - `showLegend true|false`（既定 `true`）
+  - `min <数値>`（既定 `0`）、`max <数値>`（省略時は全データの最大値。最大値が最小値以下なら `min + 1`）。`min < max` を満たす有限数。
+  - `graticule circle|polygon`（既定 `circle`）、`ticks <整数>`（既定 `5`、1〜50）
+- 資源上限: 軸 100、曲線 100、目盛り 50。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.radar` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+
+### 18.2 レイアウトと描画
+
+- 半径 150 px の円形プロットを中心に置きます。グリッドは半径 `150 × j / ticks`（j = 1..ticks）の同心円または正多角形で、`line` 色・不透明度 0.3・太さ 1 px・枠線なしです。各軸は中心から半径 150 px の頂点への `line` 色・太さ 1.5 px の線分で、軸 i の角度は `-π/2 + 2π i / N`（i = 0 が真上、時計回り）です。
+- 軸ラベル（未指定なら ID）は幅 120 px で折り返し、通常 `max(10, fontSize - 2)`・`text` 色で、半径 `150 + 12` px の位置に置きます。`cos(angle) > 0.15` は左寄せ、`cos(angle) < -0.15` は右寄せ、それ以外は中央揃えで、垂直方向は点の中心に揃えます。
+- 曲線の値は `[min, max]` にクランプし、半径 `150 × (v - min) / (max - min)` の頂点を各軸上に置きます。曲線は軸順に頂点を結ぶ閉じた折れ線で、塗りはプロット色・不透明度 0.18、枠線はプロット色・太さ 2 px です。プロット色は曲線の宣言順に `pieColors` を循環します。
+- `showLegend` が `true` のとき、曲線ラベル（未指定なら ID）の凡例をチャートの上に 16 px 間隔で中央揃えに置きます。10×10 px・角丸 2 px の色見本と系列名を 6 px 間隔で並べ、1 行 420 px 幅で折り返します。
+- 描画順はグリッド → 軸線 → 曲線 → 軸ラベル → 凡例です。グリッド・軸線・曲線は半径 150 px 以内に収まり、曲線の頂点は対応する軸の向きとクランプ後の値に比例した半径を持ち、凡例項目同士は重ならず、すべてキャンバス内に収まります。
+
+## 19. v0.15 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`treemap-beta`、`flowchart-elk`
 
-## 19. 対応構文の更新ルール
+## 20. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

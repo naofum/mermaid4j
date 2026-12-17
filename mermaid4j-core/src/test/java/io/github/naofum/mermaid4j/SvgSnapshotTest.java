@@ -293,6 +293,18 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("radar-basic", """
+                ---
+                title: スキル評価
+                ---
+                radar
+                  axis speed["速度"], quality["品質"], cost["コスト"], ease["使いやすさ"]
+                  curve a["案 A"]{80, 70, 90, 60}
+                  curve b["案 B"]{60, 85, 70, 80}
+                  max 100
+                  min 0
+                  ticks 4
+                """);
         map.put("xychart-basic", """
                 ---
                 title: 売上推移

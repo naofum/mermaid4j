@@ -253,6 +253,18 @@ public final class Gallery {
                   test_entity - satisfies -> test_req
                   test_req <- traces - perf_req
                 """);
+        samples.put("radar", """
+                ---
+                title: スキル評価
+                ---
+                radar
+                  axis speed["速度"], quality["品質"], cost["コスト"], ease["使いやすさ"]
+                  curve a["案 A"]{80, 70, 90, 60}
+                  curve b["案 B"]{60, 85, 70, 80}
+                  max 100
+                  min 0
+                  ticks 4
+                """);
         samples.put("xychart", """
                 ---
                 title: 売上推移

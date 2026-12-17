@@ -52,5 +52,7 @@ public enum DiagramType {
     /** Sankey 図（{@code sankey-beta} / {@code sankey}）。 */
     SANKEY,
     /** XY Chart（{@code xychart} / {@code xychart-beta}）。 */
-    XYCHART
+    XYCHART,
+    /** Radar 図（{@code radar} / {@code radar-beta}）。 */
+    RADAR
 }

@@ -1,12 +1,12 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15 開発版（`0.15.0-SNAPSHOT`）では Radar 図（`radar` / `radar-beta`）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.14.0`
+- 対象バージョン: `0.15.0-SNAPSHOT`（直前の確定版は `0.14.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`
 - 将来の図種（`block-beta` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`、`radar-beta` / `radar` → `RADAR`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -752,6 +752,41 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - 棒は互いに重ならず、同じカテゴリの棒は宣言順に並ぶ。
   - 描画したカテゴリラベル同士、凡例項目同士は重ならない。
 
+### 5.18 Radar 図（`radar` / `radar-beta`、v0.15）
+
+#### 必須構文（P0）
+
+- ヘッダー: `radar` または `radar-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）。
+- 本文は 1 行 1 文。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去される。
+- テキストは二重引用符付き文字列（`\"` / `\\` エスケープ、空白・カンマ可）または前後空白を除いた裸のテキスト。
+- `title <テキスト>`: 図タイトル。複数ある場合は最後を採用し、Front Matter の `title` より優先する。空文字列はタイトルなし扱い。裸のテキストは行末までをタイトルとする。
+- `axis`（複数行可）: カンマ区切りの軸定義 `id` または `id["ラベル"]` を 1 行に 1 つ以上。id は前後空白を除いて空不可・空白不可、ラベルは空不可。軸は定義順に並べ、ID は図全体で一意。合計 3 個以上 100 個以下。
+- `curve`（複数行可）: 1 行にカンマ区切りで複数の曲線定義 `id[任意の ["ラベル"]]{値, ...}` を書ける。id は空不可・空白不可・図全体で一意、ラベルは空不可。波括弧内は次のいずれか:
+  - 位置指定の数値リスト（軸の定義順、個数は軸数と一致）
+  - `軸ID: 数値` のカンマ区切り（各軸 ID をちょうど 1 回ずつ指定、順不同、未知・重複・欠落はエラー）
+  - 両形式の混在はエラー。空のリスト、数値でない値、有限でない値はエラー。
+  - 曲線は 1 個以上 100 個以下。値が 1 つもない図はエラー。
+- オプション（各キーワードは 1 回以上書け、最後の指定を採用）:
+  - `showLegend true|false`（既定 `true`）
+  - `min <数値>`（既定 `0`）、`max <数値>`（省略時は全データの最大値。最大値が最小値以下なら `min + 1`）。有限数で `min < max`。
+  - `graticule circle|polygon`（既定 `circle`）
+  - `ticks <整数>`（既定 `5`、1 以上 50 以下）
+- 資源上限: 軸 100、曲線 100、目盛り 50。超過は `MermaidRenderException`。未知の文、重複 ID、軸数不足、値の個数不一致、引用符や括弧の不一致は行・列付きエラー。
+- 軸ラベル・曲線ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 未対応（P1/P2）: `config.radar` と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+
+#### 挙動の規定
+
+- **グリッドと軸**: 半径 150 px の円形プロットを中心に置き、`ticks` 本の円（`graticule circle`）または正多角形（`graticule polygon`）を半径 `150 × j / ticks`（j = 1..ticks）で描く。グリッドは `line` 色・不透明度 0.3・太さ 1 px、枠線なし。各軸は中心から半径 150 px の頂点へ引く `line` 色・太さ 1.5 px の線分とし、軸 i の角度は真上を i=0 として時計回りに `-π/2 + 2π i / N` とする。
+- **軸ラベル**: ラベル（未指定なら ID）を幅 120 px で折り返し、通常 `max(10, fontSize - 2)`・`text` 色で、半径 `150 + 12` px の位置に置く。`cos(angle) > 0.15` なら左寄せ、`cos(angle) < -0.15` なら右寄せ、それ以外は中央揃えとし、垂直方向は点の中心に揃える。
+- **曲線**: 値 `v` を `[min, max]` にクランプし、半径 `150 × (v - min) / (max - min)` の頂点を各軸上に置く。曲線は頂点を軸順に結ぶ閉じた折れ線で、塗りはプロット色・不透明度 0.18、枠線はプロット色・太さ 2 px、角丸結合とする。プロット色は曲線の宣言順に `pieColors` を循環する。
+- **凡例**: `showLegend` が `true` のとき、各曲線のラベル（未指定なら ID）を曲線順に並べる。10×10 px・角丸 2 px の色見本と `max(10, fontSize - 2)` の系列名を 6 px 間隔で置き、1 行 420 px 幅で折り返し、チャートの上に 16 px 間隔で中央揃えで置く。`showLegend` が `false` なら描かない。
+- **描画順と不変条件**:
+  - 描画順はグリッド → 軸線 → 曲線 → 軸ラベル → 凡例。
+  - グリッド・軸線・曲線の頂点は中心から半径 150 px 以内にある。
+  - 各曲線の頂点は対応する軸線の向きと一致し、クランプ後の値に比例した半径にある。
+  - 凡例項目同士は重ならず、すべての軸ラベル・凡例・図形はキャンバス内に収まる。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -984,6 +1019,9 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | XY Chart のカテゴリ数 | 1,000 |
 | XY Chart の系列数 | 100 |
 | XY Chart のデータ点数合計 | 10,000 |
+| Radar の軸数 | 100 |
+| Radar の曲線数 | 100 |
+| Radar の目盛り数 | 50 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -1045,7 +1083,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 16 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 17 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1087,6 +1125,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.12.0` | C4 図 | 5 ヘッダー、要素 20 種、境界の入れ子、7 種の関係、タイトル、行折り返しグリッド |
 | `0.13.0` | Sankey 図 | `sankey-beta` / `sankey`、CSV 3 列、DAG の層別レイアウト、値に比例したリボン、ノードラベル |
 | `0.14.0` | XY Chart | `xychart` / `xychart-beta`、title、カテゴリ・数値 x 軸、y 軸範囲、bar / line、凡例、縦横 2 方向 |
+| `0.15.0` | Radar 図 | `radar` / `radar-beta`、軸・曲線・key-value 値、min / max / ticks / graticule / showLegend、凡例 |
 | 以降 | その他 | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

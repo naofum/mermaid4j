@@ -62,6 +62,9 @@ import io.github.naofum.mermaid4j.internal.svg.SvgWriter;
 import io.github.naofum.mermaid4j.internal.quadrant.QuadrantLayout;
 import io.github.naofum.mermaid4j.internal.quadrant.QuadrantModel;
 import io.github.naofum.mermaid4j.internal.quadrant.QuadrantParser;
+import io.github.naofum.mermaid4j.internal.radar.RadarLayout;
+import io.github.naofum.mermaid4j.internal.radar.RadarModel;
+import io.github.naofum.mermaid4j.internal.radar.RadarParser;
 import io.github.naofum.mermaid4j.internal.requirement.RequirementLayout;
 import io.github.naofum.mermaid4j.internal.requirement.RequirementModel;
 import io.github.naofum.mermaid4j.internal.requirement.RequirementParser;
@@ -202,6 +205,11 @@ final class MermaidPipeline {
                 case XYCHART -> {
                     XychartModel model = XychartParser.parse(pre, ctx);
                     layout = XychartLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title().text() : pre.title();
+                }
+                case RADAR -> {
+                    RadarModel model = RadarParser.parse(pre, ctx);
+                    layout = RadarLayout.layout(model, ctx);
                     title = model.title() != null ? model.title().text() : pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());

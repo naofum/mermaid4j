@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="405" height="478" viewBox="0 0 405 478">
+  <title>スキル評価</title>
+  <g>
+    <rect x="0" y="0" width="405" height="478" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="177.5" y="31">スキル評価</tspan>
+      </text>
+    </g>
+    <g>
+      <ellipse cx="213" cy="291.5" rx="37.5" ry="37.5" fill="none" stroke="#333333" stroke-width="1" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="213" cy="291.5" rx="75" ry="75" fill="none" stroke="#333333" stroke-width="1" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="213" cy="291.5" rx="112.5" ry="112.5" fill="none" stroke="#333333" stroke-width="1" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="213" cy="291.5" rx="150" ry="150" fill="none" stroke="#333333" stroke-width="1" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 213 291.5 L 213 141.5 M 213 291.5 L 363 291.5 M 213 291.5 L 213 441.5 M 213 291.5 L 63 291.5" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="m4j-2">
+        <path d="M 213 171.5 L 318 291.5 L 213 426.5 L 123 291.5 Z" fill="#4e79a7" fill-opacity="0.18" stroke="#4e79a7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-3">
+        <path d="M 213 201.5 L 340.5 291.5 L 213 396.5 L 93 291.5 Z" fill="#f28e2b" fill-opacity="0.18" stroke="#f28e2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="206" y="133">速度</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="375" y="295">品質</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="202.5" y="457">コスト</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="16" y="295">使いやすさ</tspan>
+      </text>
+      <g id="m4j-4">
+        <rect x="168" y="53.5" width="10" height="10" rx="2" ry="2" fill="#4e79a7"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="184" y="62">案 A</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="221" y="53.5" width="10" height="10" rx="2" ry="2" fill="#f28e2b"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="237" y="62">案 B</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

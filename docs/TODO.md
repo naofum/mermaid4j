@@ -333,6 +333,23 @@
 - **テスト・確認**: `XychartRenderingTest`（4 件）、`XychartParserTest`（4 件）、`XychartLayoutTest`（5 件）を追加し、`RenderingRobustnessTest` を 16 図種・96 並列描画・4 テーマへ、`PublicApiTest` を 16 図種へ、`Mermaid4jDiagramRendererTest` を 16 図種の生成・docx 統合へ更新した。`xychart-basic.svg` を追加（計 19 件）。`verify` 成功（core 287 テスト、アダプター 6 テスト）。縦向き・横向きの `xychart` PNG を目視確認し、`docs/PERFORMANCE.md` に XY Chart（render 1.00 ms、2 倍 PNG 34.5 ms、625×498）と jar サイズ（core 約 722 KiB）を追記した。
 - **M15-05 完了**: バージョンを `0.14.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.14.0` は Maven Central への公開をスキップし（DECISIONS D-050）、タグ `0.14.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.15.0-SNAPSHOT`。
 
+## M16 Radar 図（v0.15）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M16-01 | Radar 図の仕様を追記する | M15-05 | `radar` / `radar-beta`、title、axis、curve（位置指定・key-value）、showLegend / min / max / graticule / ticks、グリッド・軸・曲線・凡例・不変条件、上限、未知設定警告を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M16-02 | Radar 図のモデルとパーサーを実装する | M16-01 | 2 ヘッダー、title、複数 axis と ID 一意性、複数 curve の位置指定・key-value 解決と個数一致、オプション、`DiagramType.RADAR` と検出・パイプライン、上限を実装する |
+| [x] | M16-03 | Radar 図のレイアウトと描画を実装する | M16-02 | 半径 150 px の円形プロット、円／多角形グリッド、軸線、軸ラベル位置、値クランプと閉曲線、`pieColors` 循環、凡例、不変条件を実装する |
+| [x] | M16-04 | Radar 図のテスト・スナップショット・ドキュメントを更新する | M16-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M16-05 | v0.15.0 を確定してリリースする | M16-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-18）
+
+- **仕様**: `docs/SYNTAX.md` §18・`docs/SPEC.md` §5.18・§11.5 に `radar` / `radar-beta`、axis、curve（位置指定・key-value）、showLegend / min / max / graticule / ticks、グリッド・軸・曲線・凡例・不変条件、上限、未知設定警告を先に追記し、`docs/DECISIONS.md` に D-051 を記録した。
+- **パーサー/モデル**: `internal.radar` に `RadarText`・`RadarAxis`・`RadarCurve`・`RadarGraticule`・`RadarModel`・`RadarParser` を追加。`DiagramType.RADAR`、`DiagramDetector`、`MermaidPipeline`、`Limits`（軸 100・曲線 100・目盛り 50）を配線した。複数 axis と ID 一意性、curve の位置指定・key-value 解決、オプション検証を実装した。
+- **レイアウト/描画**: `RadarLayout` で半径 150 px の円形プロット、同心円／正多角形グリッド、軸線、クランプした値に比例する閉曲線、`pieColors` の塗り 0.18・枠線 2 px、軸ラベル配置、420 px 折り返しの凡例を実装した。
+- **テスト・確認**: `RadarRenderingTest`（4 件）、`RadarParserTest`（3 件）、`RadarLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 17 図種・102 並列描画・4 テーマへ、`PublicApiTest` を 17 図種へ、`Mermaid4jDiagramRendererTest` を 17 図種の生成・docx 統合へ更新した。`radar-basic.svg` を追加（計 20 件）。`verify` 成功（core 298 テスト、アダプター 6 テスト）。`radar` の PNG を目視確認し、`docs/PERFORMANCE.md` に Radar（render 1.05 ms、2 倍 PNG 33.3 ms、454×484）と jar サイズ（core 約 746 KiB）を追記した。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -347,7 +364,7 @@
 | [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
-| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）。`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
+| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）、`radar-beta` は M16 で実装（v0.15 開発版）。`treemap-beta` を引き続き仕様化して実装する |
 | [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |

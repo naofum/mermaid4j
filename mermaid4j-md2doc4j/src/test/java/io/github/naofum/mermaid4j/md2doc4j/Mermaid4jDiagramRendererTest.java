@@ -57,6 +57,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String C4 = "C4Context\n  title システム構成\n  Enterprise_Boundary(b0, \"社内\") {\n    Person(user, \"利用者\")\n    System(sys, \"業務システム\")\n  }\n  System_Ext(ext, \"外部API\")\n  Rel(user, sys, \"使う\", \"HTTPS\")\n  BiRel(sys, ext, \"連携\")\n";
     private static final String SANKEY = "sankey-beta\n\nVisits,Sign-ups,40\nVisits,Bounce,60\nSign-ups,Trial,25\nSign-ups,Drop-off,15\nTrial,Paid,10\nTrial,Churn,15\n";
     private static final String XYCHART = "xychart-beta\n  x-axis [A, B, C]\n  y-axis \"Value\" 0 --> 10\n  bar \"Bars\" [2, 5, 8]\n  line \"Line\" [1, 4, 9]\n";
+    private static final String RADAR = "radar\n  axis A, B, C\n  curve c1{1, 2, 3}\n  curve c2{3, 2, 1}\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -75,10 +76,10 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllSixteenDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllSeventeenDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
         for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY, XYCHART}) {
+                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY, XYCHART, RADAR}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -122,9 +123,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "radar-beta\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "treemap-beta\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("radar-beta")
+                .hasMessageContaining("treemap-beta")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -148,7 +149,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllSixteenDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllSeventeenDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -290,6 +291,13 @@ class Mermaid4jDiagramRendererTest {
                   bar "Bars" [2, 5, 8]
                   line "Line" [1, 4, 9]
                 ```
+
+                ```mermaid
+                radar
+                  axis A, B, C
+                  curve c1{1, 2, 3}
+                  curve c2{3, 2, 1}
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -319,13 +327,13 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(16);
-        assertThat(svgCount).isEqualTo(16);
+        assertThat(pngCount).isEqualTo(17);
+        assertThat(svgCount).isEqualTo(17);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
                 .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能")
                 .contains("出社").contains("仕事").contains("init").contains("develop").contains("ブログ")
                 .contains("モバイル").contains("到達度").contains("拡大").contains("req1").contains("satisfies")
                 .contains("利用者").contains("使う").contains("Visits").contains("Sign-ups")
-                .contains("Bars").contains("Line");
+                .contains("Bars").contains("Line").contains("c1").contains("c2");
     }
 }

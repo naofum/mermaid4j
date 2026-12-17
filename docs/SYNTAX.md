@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図、v0.17 開発版では Architecture 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図、v0.17 では Architecture 図の P0 構文を実装しています。
 
 v0.1〜v0.15 の構文はそのまま維持します。
 

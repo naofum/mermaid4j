@@ -1,8 +1,11 @@
 # 変更履歴
 
-## 0.17.0-SNAPSHOT（開発中・未公開）
+## 0.17.0（2026-12-18）
 
-`0.17.0-SNAPSHOT` で Architecture 図を追加し、主要 20 図種に対応しました。
+Architecture 図を追加し、主要 20 図種に対応しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: GitHub Release / タグ `0.17.0`（Maven Central への公開は行っていません。Maven Central の最新公開版は `0.2.0` です）
 
 ### 追加
 

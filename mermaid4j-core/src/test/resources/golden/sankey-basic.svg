@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="476" height="436" viewBox="0 0 476 436">
+  <title>エネルギー流</title>
+  <g>
+    <rect x="0" y="0" width="476" height="436" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="208" y="31">エネルギー流</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <path d="M 78 54 C 106 54 106 48 134 48 L 134 336.71 C 106 336.71 106 342.71 78 342.71 Z" fill="#4e79a7" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-3">
+        <path d="M 78 342.71 C 106 342.71 106 348.71 134 348.71 L 134 420 C 106 420 106 414 78 414 Z" fill="#4e79a7" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-4">
+        <path d="M 148 48 C 200 48 200 62.26 252 62.26 L 252 279.68 C 200 279.68 200 265.43 148 265.43 Z" fill="#f28e2b" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-5">
+        <path d="M 148 265.43 C 200 265.43 200 291.68 252 291.68 L 252 362.97 C 200 362.97 200 336.71 148 336.71 Z" fill="#f28e2b" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-6">
+        <path d="M 148 362.97 C 200 362.97 200 362.97 252 362.97 L 252 405.74 C 200 405.74 200 405.74 148 405.74 Z" fill="#e15759" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 266 62.26 C 332 62.26 332 125.29 398 125.29 L 398 342.71 C 332 342.71 332 279.68 266 279.68 Z" fill="#76b7b2" fill-opacity="0.35"/>
+      </g>
+      <g id="m4j-8">
+        <rect x="64" y="54" width="14" height="360" fill="#4e79a7" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-9">
+        <rect x="134" y="48" width="14" height="288.71" fill="#f28e2b" stroke="#ae661f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-10">
+        <rect x="134" y="348.71" width="14" height="71.29" fill="#e15759" stroke="#a23f40" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-11">
+        <rect x="252" y="62.26" width="14" height="217.43" fill="#76b7b2" stroke="#558480" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-12">
+        <rect x="252" y="291.68" width="14" height="114.06" fill="#59a14f" stroke="#407439" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-13">
+        <rect x="398" y="125.29" width="14" height="217.43" fill="#edc948" stroke="#ab9134" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-14">
+        <rect x="16" y="214" width="40" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="22" y="230">石炭</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="22" y="246.5">50.5</tspan>
+        </text>
+      </g>
+      <g id="m4j-15">
+        <rect x="156" y="172.36" width="40" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="162" y="188.36">発電</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="162" y="204.86">40.5</tspan>
+        </text>
+      </g>
+      <g id="m4j-16">
+        <rect x="156" y="364.36" width="28" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="162" y="380.36">暖房</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="162" y="396.86">10</tspan>
+        </text>
+      </g>
+      <g id="m4j-17">
+        <rect x="274" y="150.97" width="40" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="280" y="166.97">産業</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="280" y="183.47">30.5</tspan>
+        </text>
+      </g>
+      <g id="m4j-18">
+        <rect x="274" y="328.71" width="68" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="280" y="344.71">家庭, 冷暖房</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="280" y="361.21">16</tspan>
+        </text>
+      </g>
+      <g id="m4j-19">
+        <rect x="420" y="214" width="40" height="40" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="426" y="230">損失</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="426" y="246.5">30.5</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -48,5 +48,7 @@ public enum DiagramType {
     /** {@code requirementDiagram}。 */
     REQUIREMENT,
     /** C4 図（{@code C4Context} / {@code C4Container} / {@code C4Component} / {@code C4Dynamic} / {@code C4Deployment}）。 */
-    C4
+    C4,
+    /** Sankey 図（{@code sankey-beta} / {@code sankey}）。 */
+    SANKEY
 }

@@ -1,5 +1,28 @@
 # 変更履歴
 
+## 0.13.0-SNAPSHOT（開発中・未公開）
+
+`0.13.0-SNAPSHOT` で Sankey 図を追加し、主要 15 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `SANKEY` を追加し、`sankey-beta` / `sankey` を検出・描画
+  - Sankey 図: 3 列 CSV（`source,target,value`）、空行、`%%` コメント、二重引用符内のカンマ・改行・`""` エスケープ
+  - ノード初出順・リンク宣言順、正の有限数の値検証、自己リンク・閉路の行・列付きエラー、Front Matter の `title`
+  - DAG の最長経路による層分け、値を 360 px に正規化したノード高とリボン太さ、層内の垂直中央配置、ノード左（層 0）/右（その他）のラベル、`pieColors` によるノード色と始点色 35% の 3 次ベジェリボン
+  - `config.sankey` と `themeVariables` の上書きは未知設定として警告して無視
+  - 資源上限: Sankey ノード 1,000、リンク 5,000
+- テスト・ドキュメント
+  - core 274 テスト、アダプター 6 テスト。`SankeyRenderingTest`、`SankeyParserTest`、`SankeyLayoutTest` と 15 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `sankey-basic` を追加（計 18 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- Sankey 図は `config.sankey` と `themeVariables` の上書きを未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。0 以下の値、非数、自己リンク、閉路は明示的な構文エラーになります。
+- 未対応図種（`xychart-beta` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.12.0（2026-12-17）
 
 C4 図を追加し、主要 14 図種に対応しました。

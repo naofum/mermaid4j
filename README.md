@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.12.0 は 2026-12-17 に確定しました。主要 14 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.12.0` で配布しています（`0.11.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
+> **状態**: v0.12.0 は 2026-12-17 に確定しました。主要 14 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.12.0` で配布しています（`0.11.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.13.0-SNAPSHOT` では Sankey 図（`sankey-beta` / `sankey`）を追加しています。
 
-## 特徴（v0.12）
+## 特徴（v0.13 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -24,9 +24,10 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - `quadrantChart`（0〜1 座標のデータ点、x / y 軸ラベル、4 象限ラベル、直接スタイルと `classDef`、固定 480 px 以上のプロット領域と自動拡張）
   - `requirementDiagram`（要件 6 種別・必須 4 項目、要素の任意の `type` / `docref`、7 種の関係、TB / BT / LR / RL、矢印付きエッジと関係ラベル）
   - C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、要素 20 種別、入れ子境界、`Rel` / `BiRel` / 方向ヒント別名 / `RelIndex`、カード・境界・矢印・ラベル）
+  - Sankey 図（`sankey-beta` / `sankey`、3 列 CSV、引用符・カンマ・改行、DAG の層別レイアウト、値に比例したリボン、ノード名と値のラベル）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は v0.12.0 で約 675 KiB（v0.11.0 は約 632 KiB、v0.10.0 は約 599 KiB、v0.9.0 は約 578 KiB、v0.8.0 は約 558 KiB、v0.7.0 は約 534 KiB、v0.6.0 は約 519 KiB、v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.13 開発版で約 694 KiB（v0.12.0 は約 675 KiB、v0.11.0 は約 632 KiB、v0.10.0 は約 599 KiB、v0.9.0 は約 578 KiB、v0.8.0 は約 558 KiB、v0.7.0 は約 534 KiB、v0.6.0 は約 519 KiB、v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
 Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
@@ -88,7 +89,7 @@ List<RenderWarning> warnings = diagram.warnings();
 - Maven プラグイン: `-Dmd2doc4j.diagramRenderer=mermaid4j`（または `<diagramRenderer>mermaid4j</diagramRenderer>`）
 - Java API: `Md2Docx.builder().diagramRenderer("mermaid4j").build()`
 
-現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.12 では 14 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
+現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.13 開発版では 15 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
 
 ## ビルド
 
@@ -106,9 +107,9 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.12）
+## 既知の制限（v0.13 開発版）
 
-- 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）です。`sankey-beta` などは `UnsupportedDiagramException` になります。
+- 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、Sankey 図（`sankey-beta` / `sankey`）です。`xychart-beta` などは `UnsupportedDiagramException` になります。
 - フローチャートの生 HTML ラベル、`<b>` などのインライン書式タグ、アイコン、`@{ shape: ... }` の新図形構文、collapsible subgraph は未対応です（`click` ライブラリ指定は警告して無視）。Markdown 文字列は太字・斜体・改行・折り返しの範囲に対応し、表やリンクなどは対象外です。
 - シーケンス図のセミコロンで区切った複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラーになります）。`link` / `links` は警告して無視します。
 - Mindmap の Markdown 文字列、`::icon(...)`、`:::` クラスは未対応です（明示的な構文エラーになります）。`mindmap.colorBy` や追加レイアウト設定は未知設定として警告して無視します。
@@ -118,10 +119,11 @@ Java 17 以上と Maven Wrapper を使います。
 - QuadrantChart は `config.quadrantChart` の全設定と `themeVariables` の `quadrant*` 上書き、複数クラス指定、`click` / リンクは対象外です。未知のスタイルキー・不正値は `STYLE_UNSUPPORTED`、未定義クラスは `REFERENCE_UNKNOWN` を警告して無視します。
 - RequirementDiagram はスタイル指定（`style` / `classDef` / `class` / `:::`）、Markdown リッチテキスト（`*` やバッククォート）、自己関係は未対応です（明示的な構文エラーになります）。`click` / リンクとテーマ変数の詳細指定は対象外です。
 - C4 図は `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数、自己関係が未対応です（明示的な構文エラーになります）。`config.c4` と `themeVariables` の上書きは未知設定として警告して無視し、`click` / リンクは対象外です。
+- Sankey 図は `config.sankey`（`showValues` / `width` / `height` / `linkColor` / `nodeAlignment` / `labelStyle` / `nodeWidth` / `nodePadding` / `nodeColors` など）と `themeVariables` の上書きを未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。value は正の有限数のみ受理し、0 以下・非数・自己リンク・閉路は明示的な構文エラーになります。
 - クラス図の `namespace`・クラスエイリアス・`note`・ロリポップ関係・`cssClass` / `style` / `classDef`・自己関係、状態図の別スコープ間の遷移・`<<choice>>` / `<<fork>>` / `<<join>>`・並行状態・`note over`・状態スタイル・行末コメント、ER 図のエンティティエイリアス・基数の単語別名・`to` / `optionally to`・Markdown 書式・`:::class`・自己関係は未対応です（明示的な構文エラーになります）。
 - Gantt の `until`、期間単位 `M` / `y`、前方参照、`tickInterval`、`weekend` 設定、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、スタイルクラス・リンクは未対応です（明示的な構文エラーになります）。
 - フォントは同梱しません。SVG の見た目は閲覧環境のフォントに依存し、レイアウトの座標は Java2D が利用できるフォントに依存します。
-- 資源上限（入力 1,048,576 文字、ノード 2,000、クラス 1,000・関係 5,000、状態 1,000・遷移 5,000、エンティティ 1,000・関係 5,000、Gantt タスク 1,000・稼働日数換算 36,500 日、Journey タスク 500・セクション 100、GitGraph コミット 1,000・ブランチ 100、Timeline 期間 500・イベント 1,000・セクション 100、QuadrantChart データ点 1,000・クラス定義 200、RequirementDiagram ノード 1,000・関係 2,000、C4 要素 500・境界 100・関係 1,000・入れ子深さ 20 など）とタイムアウト（既定 30 秒）があります。詳細は [docs/SPEC.md](docs/SPEC.md) §11 を参照してください。
+- 資源上限（入力 1,048,576 文字、ノード 2,000、クラス 1,000・関係 5,000、状態 1,000・遷移 5,000、エンティティ 1,000・関係 5,000、Gantt タスク 1,000・稼働日数換算 36,500 日、Journey タスク 500・セクション 100、GitGraph コミット 1,000・ブランチ 100、Timeline 期間 500・イベント 1,000・セクション 100、QuadrantChart データ点 1,000・クラス定義 200、RequirementDiagram ノード 1,000・関係 2,000、C4 要素 500・境界 100・関係 1,000・入れ子深さ 20、Sankey ノード 1,000・リンク 5,000 など）とタイムアウト（既定 30 秒）があります。詳細は [docs/SPEC.md](docs/SPEC.md) §11 を参照してください。
 
 ## ドキュメント
 

@@ -51,6 +51,8 @@ public final class Limits {
     public static final int MAX_C4_BOUNDARIES = 100;
     public static final int MAX_C4_RELATIONSHIPS = 1_000;
     public static final int MAX_C4_BOUNDARY_DEPTH = 20;
+    public static final int MAX_SANKEY_NODES = 1_000;
+    public static final int MAX_SANKEY_LINKS = 5_000;
     public static final double MAX_LOGICAL_DIMENSION = 32_768.0;
     public static final int MAX_PNG_DIMENSION = 16_384;
     public static final long MAX_PNG_PIXELS = 64_000_000L;

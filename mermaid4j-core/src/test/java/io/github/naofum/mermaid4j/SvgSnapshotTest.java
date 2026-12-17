@@ -293,6 +293,20 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("sankey-basic", """
+                ---
+                title: エネルギー流
+                ---
+                sankey-beta
+
+                %% source,target,value
+                石炭, 発電, 40.5
+                石炭, 暖房, 10
+                発電, 産業, 30.5
+                発電, "家庭, 冷暖房", 10
+                暖房, "家庭, 冷暖房", 6
+                産業, 損失, 30.5
+                """);
         map.put("c4-basic", """
                 ---
                 title: C4 サンプル

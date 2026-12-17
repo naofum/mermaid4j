@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 開発版では Sankey 図の P0 構文を実装しています。
 
-v0.1〜v0.11 の構文はそのまま維持します。
+v0.1〜v0.12 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1237,13 +1237,54 @@ C4Context
   - 関係ラベルは要素カードと互いに重ならず、キャンバス内に収まる。
   - すべての要素がキャンバス内に収まる。
 
-## 16. v0.12 で未対応の図種
+## 16. Sankey 図（`sankey-beta` / `sankey`）
+
+### 16.1 基本構文
+
+```mermaid
+---
+title: エネルギー流
+---
+sankey-beta
+
+%% source,target,value
+Coal, Electric Power, 40.5
+Coal, Heating, 10
+Electric Power, Industry, 30.5
+Electric Power, Homes, 10
+```
+
+- ヘッダーは `sankey-beta` または `sankey` のいずれか（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- 本文は 1 レコード 1 行の CSV で、各レコードは `source,target,value` の 3 フィールドです。空行（空白のみの行）は読み飛ばし、`%%` で始まる全行コメントは前処理で除去されます。
+- フィールドは前後の空白を除きます。二重引用符で囲んだフィールドはカンマ、改行、`""`（リテラル `"`）を含められます。引用符の後に空白以外の文字がある場合、引用符なしフィールド内の `"`、フィールドが 3 個でない行はエラーです。
+- source / target は空にできません。value は正の有限数（10 進小数・指数表記可）で、0 以下・NaN・無限大・数値以外はエラーです。
+- ノードは最初に現れた名前の順で登録し、以降は同じノードを参照します。ノード名は前後空白を除いて比較し、大文字小文字を区別します。
+- リンクは宣言順に保持し、同じ source / target 間の複数リンクを許可します。自分自身へのリンクと閉路は行・列付きエラーです。ノードまたはリンクが 1 つもない図はエラーです。
+- 図タイトルは Front Matter の `title` のみです。本文の `title` 行などは CSV として解釈されエラーになります。
+- ノード名は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 資源上限: ノード 1,000、リンク 5,000。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.sankey` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+
+### 16.2 レイアウトと描画
+
+- ノードの値は `max(合計流入, 合計流出)` とします。DAG を始点からの最長経路長で層に分け、層ごとにノードを初出順で縦に並べます。全層の最大合計ノード値を `M` として `pxPerValue = 360 / M`、ノード高 = `max(4, 値 × pxPerValue)`、リンク帯の高さ = `value × pxPerValue` とします。
+- 各ノードの footprint は `max(ノード高, ラベル高)` で、層内で footprint をノード間 12 px で積みます。全層の最大高をプロット高として各層を垂直中央に置き、ノードとラベルは footprint 内で垂直中央に揃えます。
+- ノード幅は 14 px です。層 0 のラベルはノードの左に右寄せ（間隔 8 px）、それ以外の層のラベルはノードの右に左寄せ（間隔 8 px）します。層 `l` のラベル最大幅を `W_l` とすると、層 0 の左余白は `W_0 + 8`、次の層の x は `x_l + 14 + (l > 0 ? 8 + W_l : 0) + 56` です。
+- ノード矩形は角丸なし、塗りは `pieColors` を初出順に循環した色、枠線はその色を 0.72 倍に暗くした色・太さ 1.0 px です。ラベルは角丸 3 px の `edgeLabelBackground` 背景に `text` 色で、上にノード名（通常 `fontSize`、幅 160 px 折り返し）、下に値（通常 `max(10, fontSize - 2)`、小数 6 桁まで丸めて末尾 0 を落とした 10 進表記）を 2 px 間隔で置き、左右 6 px・上下 4 px のパディングを付けます。
+- リンクは始点ノード右辺の帯から終点ノード左辺の帯へ、上下の辺を中央 x の制御点に持つ 3 次ベジェで結んだ閉じた塗りつぶしパスです。帯は流出側（右辺）/ 流入側（左辺）で、相手ノードの中心 y・初出順・リンク宣言順に並べ、使われない残余の中央に積みます。塗りは始点ノードの色・不透明度 0.35、枠線なしで、ノード矩形とラベルの背面に描きます。
+- レイアウトは次の不変条件を満たします。
+  - ノード矩形とラベル背景は互いに重ならず、すべてキャンバス内に収まる。
+  - 各リンクの帯は対応するノードの辺上にあり、同じ辺の帯は重ならない。
+  - リンクの帯の高さは値に比例し、向きは常に層が増える左から右である。
+  - ラベルはノード矩形と重ならない。
+
+## 17. v0.13 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 17. 対応構文の更新ルール
+## 18. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

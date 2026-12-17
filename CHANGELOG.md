@@ -4,6 +4,9 @@
 
 `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しました。
 
+- Maven Central: `io.github.naofum.mermaid4j:mermaid4j-core:0.2.0` / `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.2.0`
+- リポジトリ: https://github.com/naofum/mermaid4j
+
 ### 追加
 
 - `mermaid4j-core`

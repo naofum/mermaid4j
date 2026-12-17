@@ -2,7 +2,7 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.2.0 は 6 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram`）に対応し、Maven Central への公開手続き中です。
+> **状態**: v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。6 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram`）に対応し、Windows / Linux・Java 17 の CI と受入確認済みです。
 
 ## 特徴（v0.2）
 

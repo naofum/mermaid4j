@@ -56,6 +56,9 @@ import io.github.naofum.mermaid4j.internal.state.StateLayout;
 import io.github.naofum.mermaid4j.internal.state.StateModel;
 import io.github.naofum.mermaid4j.internal.state.StateParser;
 import io.github.naofum.mermaid4j.internal.svg.SvgWriter;
+import io.github.naofum.mermaid4j.internal.quadrant.QuadrantLayout;
+import io.github.naofum.mermaid4j.internal.quadrant.QuadrantModel;
+import io.github.naofum.mermaid4j.internal.quadrant.QuadrantParser;
 import io.github.naofum.mermaid4j.internal.text.AwtTextMeasurer;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
 import io.github.naofum.mermaid4j.internal.timeline.TimelineLayout;
@@ -162,6 +165,11 @@ final class MermaidPipeline {
                 case TIMELINE -> {
                     TimelineModel model = TimelineParser.parse(pre, ctx);
                     layout = TimelineLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title() : pre.title();
+                }
+                case QUADRANTCHART -> {
+                    QuadrantModel model = QuadrantParser.parse(pre, ctx);
+                    layout = QuadrantLayout.layout(model, ctx);
                     title = model.title() != null ? model.title() : pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());

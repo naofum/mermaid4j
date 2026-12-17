@@ -243,6 +243,24 @@
 - **テスト・確認**: `TimelineRenderingTest`（7 件）、`TimelineParserTest`（5 件）、`TimelineLayoutTest`（5 件）を追加し、`RenderingRobustnessTest` を 11 図種・66 並列描画・4 テーマへ、`PublicApiTest` を 11 図種へ、`Mermaid4jDiagramRendererTest` を 11 図種の生成・docx 統合へ更新した。`timeline-basic.svg` を追加（計 14 件）。`verify` 成功（core 219 テスト、アダプター 6 テスト）。ギャラリーの `timeline.png` と TD 出力を目視確認し、`docs/PERFORMANCE.md` に Timeline（render 1.56 ms、2 倍 PNG 24.0 ms、364×231）と jar サイズ（core 約 578 KiB）を追記した。
 - **M10-05 完了**: バージョンを `0.9.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.9.0` は Maven Central への公開をスキップし（DECISIONS D-040）、タグ `0.9.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.10.0-SNAPSHOT`。
 
+## M11 QuadrantChart（v0.10）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M11-01 | `quadrantChart` の仕様を追記する | M10-05 | 軸ラベル・象限ラベル・データ点・直接スタイル・クラススタイル・0〜1 座標・ラベル位置・上限・P1/P2 を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M11-02 | `quadrantChart` のモデルとパーサーを実装する | M11-01 | ヘッダー、title、x-axis / y-axis（引用符・両側指定）、quadrant-1〜4、データ点の座標・クラス・直接スタイル、classDef、警告とエラー、`DiagramType.QUADRANTCHART` と検出・パイプライン、上限を実装する |
+| [x] | M11-03 | `quadrantChart` のレイアウトと描画を実装する | M11-02 | 480 px 以上のプロット領域、4 象限の塗り・外枠・十字線、リサイズと折り返し、軸ラベル・象限ラベル・点と点ラベル、色とスタイル優先順位、不変条件を実装する |
+| [x] | M11-04 | `quadrantChart` のテスト・スナップショット・ドキュメントを更新する | M11-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M11-05 | v0.10.0 を確定してリリースする | M11-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §13・`docs/SPEC.md` §5.13・§11.5 に象限チャートの軸・象限・データ点・直接／クラススタイル・0〜1 座標・ラベル配置・上限・P1/P2 を先に追記し、`docs/DECISIONS.md` に D-041（480 px 以上のプロット領域への線形写像とスタイル優先順位）を記録した。
+- **パーサー/モデル**: `internal.quadrant` に `QuadrantModel`・`QuadrantText`・`QuadrantPoint`・`QuadrantPointStyle`・`QuadrantParser` を追加。`DiagramType.QUADRANTCHART`、`DiagramDetector`、`MermaidPipeline`、`Limits`（データ点 1,000・クラス定義 200）を配線した。ヘッダー、`title` / `title:`、`x-axis` / `y-axis`（引用符・エスケープ・引用符外の `-->`）、`quadrant-1`〜`4`、`classDef` とデータ点の座標・クラス・直接スタイル、`STYLE_UNSUPPORTED` / `REFERENCE_UNKNOWN` 警告を実装した。
+- **レイアウト/描画**: `QuadrantLayout` で 480×480 px 以上のプロット領域と折り返しによる自動拡張、`pieColors` 0〜3 の 14% 混色による 4 象限、外枠・十字線、左余白付きの水平軸ラベル、象限ラベル、点の座標写像とデフォルト色・直接／クラススタイル優先順位、点ラベルの上下フォールバックとプロット内クランプ、非重複とキャンバス内包を実装した。
+- **テスト・確認**: `QuadrantChartRenderingTest`（7 件）、`QuadrantParserTest`（5 件）、`QuadrantLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 12 図種・72 並列描画・4 テーマへ、`PublicApiTest` を 12 図種へ、`Mermaid4jDiagramRendererTest` を 12 図種の生成・docx 統合へ更新した。`quadrant-basic.svg` を追加（計 15 件）。`verify` 成功（core 235 テスト、アダプター 6 テスト）。ギャラリーの `quadrant.png` を目視確認し、`docs/PERFORMANCE.md` に QuadrantChart（render 1.71 ms、2 倍 PNG 46.5 ms、584×579）と jar サイズ（core 約 599 KiB）を追記した。
+- **残作業（M11-05）**: `0.10.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -254,7 +272,7 @@
 | [x] | B-05 | `journey` を追加する | M8-01〜M8-04 で実装（セクション、タスク、スコア 5 点の代替表示、アクター、顔アイコンなしの P0、仕様とテスト） |
 | [x] | B-06 | `gitGraph` を追加する | M9-01〜M9-04 で実装（コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID、図形・色、スナップショット） |
 | [x] | B-07 | `timeline` を追加する | M10-01〜M10-04 で実装（期間、イベント、継続行、セクション、LR / TD、色分け、折り返し、スナップショット） |
-| [ ] | B-08 | `quadrantChart` を追加する | 軸ラベル、象限ラベル、データ点、クラススタイル、仕様とテスト |
+| [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
 | [ ] | B-09 | `requirementDiagram` を追加する | 要件、要素、関係、属性、仕様とテスト |
 | [ ] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta`、`xychart-beta`、`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |

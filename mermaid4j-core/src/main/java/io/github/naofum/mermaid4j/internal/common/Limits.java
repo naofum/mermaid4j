@@ -43,6 +43,8 @@ public final class Limits {
     public static final int MAX_TIMELINE_PERIODS = 500;
     public static final int MAX_TIMELINE_EVENTS = 1_000;
     public static final int MAX_TIMELINE_SECTIONS = 100;
+    public static final int MAX_QUADRANT_POINTS = 1_000;
+    public static final int MAX_QUADRANT_CLASSES = 200;
     public static final double MAX_LOGICAL_DIMENSION = 32_768.0;
     public static final int MAX_PNG_DIMENSION = 16_384;
     public static final long MAX_PNG_PIXELS = 64_000_000L;

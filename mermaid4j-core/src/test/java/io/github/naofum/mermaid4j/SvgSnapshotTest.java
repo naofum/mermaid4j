@@ -245,6 +245,25 @@ class SvgSnapshotTest {
                   section 2010年代
                     2015 : モバイル : クラウド
                 """);
+        map.put("quadrant-basic", """
+                ---
+                title: Quadrant サンプル
+                ---
+                quadrantChart
+                  title キャンペーンの到達度と反応
+                  x-axis 低い到達度 --> 高い到達度
+                  y-axis 低い反応 --> 高い反応
+                  quadrant-1 拡大すべき
+                  quadrant-2 宣伝が必要
+                  quadrant-3 再評価
+                  quadrant-4 改善の余地
+                  Campaign A: [0.30, 0.60]
+                  Campaign B:::boost: [0.45, 0.23]
+                  Campaign C: [0.57, 0.69] radius: 8
+                  Campaign D:::accent: [0.78, 0.34] color: #ff3300
+                  classDef boost color: #109060, radius: 7, stroke-color: #310085, stroke-width: 2px
+                  classDef accent color: #908342
+                """);
         map.put("gantt-basic", """
                 gantt
                   title ガントサンプル

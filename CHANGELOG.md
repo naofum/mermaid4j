@@ -1,5 +1,29 @@
 # 変更履歴
 
+## 0.10.0-SNAPSHOT（開発中・未公開）
+
+`0.10.0-SNAPSHOT` で `quadrantChart` を追加し、主要 12 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `QUADRANTCHART` を追加し、`quadrantChart` を検出・描画
+  - `quadrantChart`: `title` / `title:`、`x-axis 左 --> 右` / `y-axis 下 --> 上`（片側指定・引用符・エスケープ・引用符外の `-->`）、`quadrant-1`〜`quadrant-4`
+  - データ点 `ラベル [::: クラス] : [x, y] [スタイル列]`（0〜1 の有限座標）、直接スタイル `color` / `radius` / `stroke-color` / `stroke-width`、`classDef`、直接 > クラス > テーマの優先順位
+  - 未知のスタイルキー・不正値の `STYLE_UNSUPPORTED` 警告、未定義クラスの `REFERENCE_UNKNOWN` 警告
+  - 480×480 px 以上のプロット領域とラベル折り返しによる自動拡張、4 象限（`pieColors` 0〜3 の 14% 混色）、外枠・十字線、軸ラベル、象限ラベル、点と点ラベル
+  - 共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - 資源上限: QuadrantChart データ点 1,000、クラス定義 200
+- テスト・ドキュメント
+  - core 235 テスト、アダプター 6 テスト。`QuadrantChartRenderingTest`、`QuadrantParserTest`、`QuadrantLayoutTest` と 12 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `quadrant-basic` を追加（計 15 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- QuadrantChart の `config.quadrantChart` の全設定、`themeVariables` の `quadrant*` 上書き、複数クラスの同時指定、`click` / リンクは未対応です。未知のスタイルキー・不正値や未定義クラスは警告して無視します。
+- 未対応図種（`requirementDiagram` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.9.0（2026-12-17）
 
 `timeline` を追加し、主要 11 図種に対応しました。

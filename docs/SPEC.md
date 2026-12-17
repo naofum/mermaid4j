@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10 開発版（`0.10.0-SNAPSHOT`）では `quadrantChart` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.9.0`
+- 対象バージョン: `0.10.0-SNAPSHOT`（直前の確定版は `0.9.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`
-- 将来の図種（`quadrantChart` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`
+- 将来の図種（`requirementDiagram` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -574,6 +574,46 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `config.timeline.disableMulticolor`（P1。未知設定として警告）
 - `themeVariables` の `cScale0`〜`cScale11` / `cScaleLabel0`〜`cScaleLabel11` による色上書き、`click` / リンク、アニメーション（P2）
 
+### 5.13 QuadrantChart（`quadrantChart`、v0.10）
+
+#### 必須構文（P0）
+
+- ヘッダー: `quadrantChart`（大文字小文字を無視、追加トークンなし）。
+- `title <テキスト>`: 図タイトル（`title:` 形式も可、`:` 直後の空白省略可）。複数ある場合は最後の指定を採用し、Front Matter の `title` より優先する。空テキストはタイトルなし扱い。
+- `x-axis <左ラベル> [--> <右ラベル>]`: x 軸ラベル。左のみ、または左右を `-->` で区切って指定する。`y-axis <下ラベル> [--> <上ラベル>]`: y 軸ラベル。下のみ、または下と上を `-->` で区切って指定する。ラベルは前後空白を除去し、二重引用符で囲んだ場合は `\"` / `\\` エスケープを解く。`-->` は引用符の外で最初に現れたものを使う。区切りを書いた場合は左右（上下）ともラベルが空でないこと。空ラベルはエラー。同じ軸の指定が複数ある場合は最後の指定を採用する。
+- `quadrant-1 <テキスト>`（右上）、`quadrant-2`（左上）、`quadrant-3`（左下）、`quadrant-4`（右下）: 象限ラベル。空テキストはエラー。複数指定は最後を採用する。指定のない象限はテキストを描かない。
+- データ点: `{ラベル} [::: {クラス名}] : [x, y] [スタイル列]`
+  - ラベルは空不可。最初の `:`（`:::` の一部を除く）までがラベル、`:::` がある場合は続く `:` までがクラス名（空不可、空白を含まない）。`[x, y]` は角括弧内にカンマ区切りの実数を 2 個持ち、値は有限かつ 0 以上 1 以下であること（0 が左端・下端、1 が右端・上端）。範囲外・NaN・無限大・形式不正はエラー。
+  - `]` の後ろのスタイル列はカンマ区切りの `キー: 値`。指定可能なキーは `color`（塗り色）、`radius`（半径 1〜200、`px` 省略可）、`stroke-color`（枠線色）、`stroke-width`（枠線幅 0〜100、`px` 省略可）。色は `ColorParser` の安全な許可範囲（`#rrggbb`、`rgb()` / `rgba()` / `hsl()` / `hsla()`、CSS 基本色名、`transparent`）を使う。未知のキー・不正な値は `STYLE_UNSUPPORTED` 警告を出して無視する。
+  - `classDef <クラス名> <スタイル列>`: データ点に適用するクラスを定義する。クラス名は空不可、空白を含まない。スタイル列はデータ点の直接スタイルと同じ。データ点の前後どちらに書いてもよい。同じクラス名は最後の定義を採用する。未定義のクラスを参照したデータ点は `REFERENCE_UNKNOWN` 警告を出して無視する。
+  - スタイルの優先順位は「データ点の直接スタイル > `classDef` > テーマの既定値」。指定のない項目は下位の値を使う。
+- データ点は 0 個でもよい（軸ラベルと象限だけの図を許可する）。
+- 点ラベル・軸ラベル・象限ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 資源上限: データ点 1,000、クラス定義 200。超過は `MermaidRenderException`。
+
+#### 挙動の規定
+
+- プロット領域: 基本 480×480 px。ラベルが収まるよう次のように広げる。
+  - 折り返し幅: x 軸ラベル 220 px（通常 `fontSize`）、y 軸ラベル 160 px（通常 `fontSize`）、象限ラベル 180 px（太字 `fontSize`）、点ラベル 120 px（通常 `max(10, fontSize - 4)`）。
+  - 幅 = max(480, 左 x 軸ラベル幅 + (右があれば 16 + 右幅), 象限ラベルの最大幅 × 2 + 32, 点ラベルの最大幅 + 16)。
+  - 高さ = max(480, 下 y 軸ラベル高 + 上 y 軸ラベル高 + (両方ある場合は 12), 象限ラベルの最大高 × 2 + 32, 点ラベルの最大高 + 16)。
+  - 左余白 = y 軸ラベルの最大幅 + (y 軸ラベルがあれば 8)。プロット領域は左余白の右、上端 y=0 に置く。
+- 象限: プロット領域を縦横半分に 4 分割し、`quadrant-1` 右上、`-2` 左上、`-3` 左下、`-4` 右下とする。塗りは `pieColors` の 0〜3 番目をテーマ背景色に 14% 混ぜた色、外枠は `line` 色・太さ 2 px、内部の十字境界線は `line` 色・太さ 1 px。象限ラベルはテーマ `text` 色の太字で、各象限の上端中央（上から 8 px）に置く。
+- 軸ラベル: テーマ `text` 色の通常文字。x 軸ラベルはプロット領域の下 8 px、左ラベルはプロット左端、右ラベルはプロット右端から右寄せ（左端 = プロット右端 - 幅）で置く。y 軸ラベルはプロット領域の左 8 px に右寄せで置き、下ラベルはプロット下端、上ラベルはプロット上端に合わせる。
+- データ点: 座標 (x, y) をプロット領域の `左 + x × 幅`、`上 + (1 - y) × 高さ` に写す。既定の図形は半径 5 px の円で、塗りは `pieColors` の 4 番目（index 4）、枠線は塗りを RGB 0.72 倍に暗くした色・太さ 1.2 px。スタイルで `color` が指定された場合は塗りだけを上書きし、`stroke-color` が未指定なら枠線色はテーマ既定のまま、`stroke-width` が 0 の場合は枠線を描かない。
+- 点ラベル: テーマ `text` 色の通常文字。点の中心から下に半径 + 5 px の位置を上端とし、水平は点の中心に中央揃えした位置をプロット領域内に収まるようクランプする。下に収まらない場合は点の上に置き、それでも収まらない場合はプロット領域内にクランプする。点同士のラベルや象限ラベルとの重なりは許容する。
+- レイアウトは次の不変条件を満たす。
+  - 4 つの象限矩形は互いに重ならず、プロット領域を隙間なく覆う。
+  - 各データ点の中心は宣言した (x, y) に対応するプロット領域内の位置にある。
+  - 象限ラベルは対応する象限内に収まる。軸ラベルはプロット領域の外側（x 軸は下、y 軸は左）に収まり、左右・上下の軸ラベルは互いに重ならない。
+  - すべての要素がキャンバス内に収まる。
+
+#### v0.10 の対象外（P1/P2）
+
+- `config.quadrantChart` の全設定（`chartWidth`、`chartHeight`、`titlePadding`、`titleFontSize`、`quadrantPadding`、`quadrantTextTopPadding`、`quadrantLabelFontSize`、`quadrantInternalBorderStrokeWidth`、`quadrantExternalBorderStrokeWidth`、`xAxisLabelPadding`、`xAxisLabelFontSize`、`xAxisPosition`、`yAxisLabelPadding`、`yAxisLabelFontSize`、`yAxisPosition`、`pointTextPadding`、`pointLabelFontSize`、`pointRadius`。P1。未知設定として警告）
+- `themeVariables` の `quadrant*` 上書き、クリック / リンク、アニメーション（P2）
+- 複数クラスの同時指定、未知のスタイルキーの解釈（P1/P2。複数クラスは構文エラー、未知キーは警告して無視）
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -793,6 +833,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Timeline の期間数 | 500 |
 | Timeline のイベント数（継続行を含む） | 1,000 |
 | Timeline のセクション数（既定セクションを含む） | 100 |
+| QuadrantChart のデータ点数 | 1,000 |
+| QuadrantChart のクラス定義数 | 200 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -854,7 +896,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 11 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 12 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -891,6 +933,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.7.0` | `journey` | セクション、タスク、スコアの 5 点表示、アクター、カードの折り返し配置 |
 | `0.8.0` | `gitGraph` | コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID |
 | `0.9.0` | `timeline` | 期間、イベント、セクション、折り返し、LR / TD、セクション色・期間色 |
-| 以降 | その他 | `quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.10.0` | `quadrantChart` | 軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標 |
+| 以降 | その他 | `requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph` に加え、v0.9 では `timeline` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline` に加え、v0.10 開発版では `quadrantChart` の P0 構文を実装しています。
 
-v0.1〜v0.8 の構文はそのまま維持します。
+v0.1〜v0.9 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1086,13 +1086,57 @@ timeline LR
   - セクション帯は所属する期間カード・イベントカードを覆い、内容と重ならない。
   - すべての要素がキャンバス内に収まる。
 
-## 13. v0.9 で未対応の図種
+## 13. QuadrantChart
+
+### 13.1 基本構文
+
+```mermaid
+quadrantChart
+  title キャンペーンの到達度と反応
+  x-axis 低い到達度 --> 高い到達度
+  y-axis 低い反応 --> 高い反応
+  quadrant-1 拡大すべき
+  quadrant-2 宣伝が必要
+  quadrant-3 再評価
+  quadrant-4 改善の余地
+  Campaign A: [0.30, 0.60]
+  Campaign B:::boost: [0.45, 0.23] radius: 10
+  Campaign C: [0.57, 0.69] color: #ff3300, stroke-color: #333333, stroke-width: 2px
+  classDef boost color: #109060, radius: 7
+```
+
+- ヘッダーは `quadrantChart`（大文字小文字を無視、追加トークンなし）。
+- `title <テキスト>` は図タイトルです（`title:` と `:` 直後の空白省略も可）。複数ある場合は最後の指定を採用し、Front Matter の `title` より優先します。空テキストはタイトルなし扱いです。
+- `x-axis <左ラベル> [--> <右ラベル>]` と `y-axis <下ラベル> [--> <上ラベル>]` は軸ラベルです。片側だけ、または `-->` で両側を指定します（y 軸は「下 --> 上」の順）。ラベルは前後空白を除去し、二重引用符で囲んだ場合は `\"` / `\\` を解きます。`-->` は引用符の外で最初に現れたものを使います。区切りを書いた場合は両側とも空にできません。同じ軸の指定が複数ある場合は最後を採用します。
+- `quadrant-1 <テキスト>` は右上、`quadrant-2` は左上、`quadrant-3` は左下、`quadrant-4` は右下の象限ラベルです。空テキストはエラー、複数指定は最後を採用します。指定のない象限にはラベルを描きません。
+- データ点は `{ラベル} [::: {クラス名}] : [x, y] [スタイル列]` です。ラベルは空にできません。`:::` の後のクラス名は空にできず空白を含みません。`[x, y]` は実数 2 個で、有限かつ 0 以上 1 以下である必要があります（0 が左端・下端、1 が右端・上端）。形式不正・範囲外・NaN・無限大はエラーです。
+- スタイル列はカンマ区切りの `キー: 値` で、`color`、`radius`（1〜200、`px` 省略可）、`stroke-color`、`stroke-width`（0〜100、`px` 省略可）を指定できます。色は `ColorParser` の安全な許可範囲を使います。未知のキーや不正な値は `STYLE_UNSUPPORTED` 警告を出して無視します。
+- `classDef <クラス名> <スタイル列>` はデータ点に適用するクラスを定義します。クラス名は空不可・空白なし、スタイル列は直接スタイルと同じ形式です。前後のどちらに書いてもよく、同じクラス名は最後の定義を採用します。未定義クラスを参照したデータ点は `REFERENCE_UNKNOWN` 警告を出して無視します。スタイルの優先順位は「直接スタイル > `classDef` > テーマの既定値」です。
+- データ点は 0 個でも構いません。点ラベル・軸ラベル・象限ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 資源上限: データ点 1,000、クラス定義 200。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.quadrantChart` の全設定（`chartWidth`、`chartHeight`、`titlePadding`、`titleFontSize`、`quadrantPadding`、`quadrantLabelFontSize`、`quadrantInternalBorderStrokeWidth`、`quadrantExternalBorderStrokeWidth`、`xAxisLabelFontSize`、`xAxisPosition`、`yAxisLabelFontSize`、`yAxisPosition`、`pointTextPadding`、`pointLabelFontSize`、`pointRadius` など）は未知設定として警告して無視します。`themeVariables` の `quadrant*` 上書き、`click` / リンクは対象外です。複数クラスの同時指定や未知の構文はエラーです。
+
+### 13.2 レイアウトと描画
+
+- プロット領域は基本 480×480 px で、ラベルが収まるよう幅・高さを広げます。折り返し幅は x 軸ラベル 220 px（通常 `fontSize`）、y 軸ラベル 160 px（通常 `fontSize`）、象限ラベル 180 px（太字 `fontSize`）、点ラベル 120 px（通常 `max(10, fontSize - 4)`）です。
+- 幅 = max(480, 左 x 軸ラベル幅 + (右があれば 16 + 右幅), 象限ラベルの最大幅 × 2 + 32, 点ラベルの最大幅 + 16)。高さ = max(480, 下 y 軸ラベル高 + 上 y 軸ラベル高 + (両方ある場合は 12), 象限ラベルの最大高 × 2 + 32, 点ラベルの最大高 + 16)。左余白は y 軸ラベルの最大幅 + (y 軸ラベルがあれば 8) です。
+- プロット領域を縦横半分に 4 分割し、`quadrant-1` 右上、`quadrant-2` 左上、`quadrant-3` 左下、`quadrant-4` 右下とします。象限の塗りは `pieColors` の 0〜3 番目をテーマ背景色に 14% 混ぜた色、外枠は `line` 色・太さ 2 px、内部の十字線は `line` 色・太さ 1 px です。
+- 象限ラベルはテーマ `text` 色の太字で各象限の上端中央（上から 8 px）に置きます。軸ラベルはテーマ `text` 色の通常文字で、x 軸ラベルはプロット領域の下 8 px（左ラベルは左端揃え、右ラベルは右端揃え）、y 軸ラベルはプロット領域の左 8 px に右端揃えで置き、下ラベルはプロット下端、上ラベルはプロット上端に合わせます。
+- データ点は `(x, y)` をプロット領域の `左 + x × 幅`、`上 + (1 - y) × 高さ` に写します。既定は半径 5 px の円で、塗りは `pieColors` の 4 番目（index 4）、枠線は塗りを RGB 0.72 倍に暗くした色・太さ 1.2 px です。`color` を指定すると塗りだけを上書きし、`stroke-color` が未指定なら枠線色はテーマ既定のまま、`stroke-width: 0` なら枠線を描きません。
+- 点ラベルはテーマ `text` 色の通常文字です。点の中心の下（半径 + 5 px）を上端として水平中央揃えし、プロット領域内に収まるよう水平位置をクランプします。下に収まらない場合は点の上に置き、それでも収まらない場合は垂直位置もプロット領域内にクランプします。点同士のラベルや象限ラベルとの重なりは許容します。
+- レイアウトは次の不変条件を満たします。
+  - 4 つの象限矩形は互いに重ならず、プロット領域を隙間なく覆う。
+  - 各データ点の中心は宣言した `(x, y)` に対応するプロット領域内の位置にある。
+  - 象限ラベルは対応する象限内に収まり、軸ラベルはプロット領域の外側（x 軸は下、y 軸は左）に収まり、左右・上下の軸ラベルは互いに重ならない。
+  - すべての要素がキャンバス内に収まる。
+
+## 14. v0.10 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 14. 対応構文の更新ルール
+## 15. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

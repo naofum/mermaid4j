@@ -42,5 +42,7 @@ public enum DiagramType {
     /** {@code gitGraph}。 */
     GITGRAPH,
     /** {@code timeline}。 */
-    TIMELINE
+    TIMELINE,
+    /** {@code quadrantChart}。 */
+    QUADRANTCHART
 }

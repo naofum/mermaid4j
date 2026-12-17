@@ -52,6 +52,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String JOURNEY = "journey\n  title ある一日\n  section 出社\n    お茶: 5: 自分\n    仕事: 2: 自分, 猫\n  section 帰宅\n    座る: 4: 自分\n";
     private static final String GITGRAPH = "gitGraph TB:\n  commit id: \"init\"\n  branch develop\n  commit id: \"dev\"\n  checkout main\n  commit\n  merge develop tag: \"v1\"\n";
     private static final String TIMELINE = "timeline LR\n  title 技術の歩み\n  section 2000年代\n    2002 : ブログ : RSS\n    2015 : モバイル\n";
+    private static final String QUADRANT = "quadrantChart\n  title 到達度と反応\n  x-axis 低い --> 高い\n  y-axis 下 --> 上\n  quadrant-1 拡大\n  quadrant-2 宣伝\n  quadrant-3 再評価\n  quadrant-4 改善\n  A: [0.25, 0.75]\n  B:::c: [0.75, 0.25] radius: 6\n  classDef c color: #109060\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -70,10 +71,10 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllElevenDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllTwelveDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
         for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                TIMELINE}) {
+                TIMELINE, QUADRANT}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -117,9 +118,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "quadrantChart\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "requirementDiagram\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("quadrantChart")
+                .hasMessageContaining("requirementDiagram")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -143,7 +144,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllElevenDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllTwelveDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -228,6 +229,18 @@ class Mermaid4jDiagramRendererTest {
                     2002 : ブログ : RSS
                     2015 : モバイル
                 ```
+
+                ```mermaid
+                quadrantChart
+                  title 到達度と反応
+                  x-axis 低い --> 高い
+                  y-axis 下 --> 上
+                  quadrant-1 拡大
+                  quadrant-2 宣伝
+                  quadrant-3 再評価
+                  quadrant-4 改善
+                  A: [0.25, 0.75]
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -257,11 +270,11 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(11);
-        assertThat(svgCount).isEqualTo(11);
+        assertThat(pngCount).isEqualTo(12);
+        assertThat(svgCount).isEqualTo(12);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
                 .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能")
                 .contains("出社").contains("仕事").contains("init").contains("develop").contains("ブログ")
-                .contains("モバイル");
+                .contains("モバイル").contains("到達度").contains("拡大");
     }
 }

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="574" viewBox="0 0 552 574">
+  <title>キャンペーンの到達度と反応</title>
+  <g>
+    <rect x="0" y="0" width="552" height="574" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="211" y="31">キャンペーンの到達度と反応</tspan>
+      </text>
+    </g>
+    <g>
+      <rect x="296" y="52" width="240" height="240" fill="#e6ecf3"/>
+      <rect x="56" y="52" width="240" height="240" fill="#fdefe1"/>
+      <rect x="56" y="292" width="240" height="240" fill="#fbe7e8"/>
+      <rect x="296" y="292" width="240" height="240" fill="#ecf5f4"/>
+      <rect x="56" y="52" width="480" height="480" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 296 52 L 296 532 M 56 292 L 536 292" fill="none" stroke="#333333" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="56" y="552">低い到達度</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="496" y="552">高い到達度</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="16" y="528">低い反応</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="16" y="64">高い反応</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="396" y="72">拡大すべき</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="156" y="72">宣伝が必要</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="164" y="312">再評価</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="396" y="312">改善の余地</tspan>
+      </text>
+      <g id="m4j-2">
+        <ellipse cx="200" cy="244" rx="5" ry="5" fill="#59a14f" stroke="#407439" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="170" y="263">Campaign A</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <ellipse cx="272" cy="421.6" rx="7" ry="7" fill="#109060" stroke="#310085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="242" y="442.6">Campaign B</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <ellipse cx="329.6" cy="200.8" rx="8" ry="8" fill="#59a14f" stroke="#407439" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="299.6" y="222.8">Campaign C</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <ellipse cx="430.4" cy="368.8" rx="5" ry="5" fill="#ff3300" stroke="#407439" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="400.4" y="387.8">Campaign D</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

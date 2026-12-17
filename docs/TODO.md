@@ -233,7 +233,7 @@
 | [x] | M10-02 | `timeline` のモデルとパーサーを実装する | M10-01 | ヘッダー向き、title、section、期間行・継続行のイベント分割、既定セクション、空セクション、エラー検証、`DiagramType.TIMELINE` と検出・パイプライン、上限を実装する |
 | [x] | M10-03 | `timeline` のレイアウトと描画を実装する | M10-02 | LR / TD の期間カード・イベントカード・セクション帯の配置、折り返し、色分けとコントラスト文字色、自動寸法、不変条件を実装する |
 | [x] | M10-04 | `timeline` のテスト・スナップショット・ドキュメントを更新する | M10-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M10-05 | v0.9.0 を確定してリリースする | M10-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M10-05 | v0.9.0 を確定してリリースする | M10-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -241,7 +241,7 @@
 - **パーサー/モデル**: `internal.timeline` に `TimelineModel`・`TimelineSection`・`TimelinePeriod`・`TimelineEvent`・`TimelineDirection`・`TimelineParser` を追加。`DiagramType.TIMELINE`、`DiagramDetector`、`MermaidPipeline`、`Limits`（期間 500・イベント 1,000・セクション 100）を配線した。ヘッダー向き（`LR` / `TD`、既定 `LR`）、`title` / `title:`、`section`、期間行と継続行の `:` 区切り、既定セクション、空セクション、エラー検証を実装した。
 - **レイアウト/描画**: `TimelineLayout` で LR / TD の期間カード・イベントカード・セクション帯、折り返し（期間 160 px・イベント 200 px・セクション名 240 px）、`pieColors` 循環によるセクション / 期間色分け、相対輝度 0.58 のコントラスト文字色、テーマ背景色との 14% 混色、非重複とキャンバス内包を実装した。
 - **テスト・確認**: `TimelineRenderingTest`（7 件）、`TimelineParserTest`（5 件）、`TimelineLayoutTest`（5 件）を追加し、`RenderingRobustnessTest` を 11 図種・66 並列描画・4 テーマへ、`PublicApiTest` を 11 図種へ、`Mermaid4jDiagramRendererTest` を 11 図種の生成・docx 統合へ更新した。`timeline-basic.svg` を追加（計 14 件）。`verify` 成功（core 219 テスト、アダプター 6 テスト）。ギャラリーの `timeline.png` と TD 出力を目視確認し、`docs/PERFORMANCE.md` に Timeline（render 1.56 ms、2 倍 PNG 24.0 ms、364×231）と jar サイズ（core 約 578 KiB）を追記した。
-- **残作業（M10-05）**: `0.9.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M10-05 完了**: バージョンを `0.9.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.9.0` は Maven Central への公開をスキップし（DECISIONS D-040）、タグ `0.9.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.10.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

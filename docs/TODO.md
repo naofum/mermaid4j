@@ -261,6 +261,24 @@
 - **テスト・確認**: `QuadrantChartRenderingTest`（7 件）、`QuadrantParserTest`（5 件）、`QuadrantLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 12 図種・72 並列描画・4 テーマへ、`PublicApiTest` を 12 図種へ、`Mermaid4jDiagramRendererTest` を 12 図種の生成・docx 統合へ更新した。`quadrant-basic.svg` を追加（計 15 件）。`verify` 成功（core 235 テスト、アダプター 6 テスト）。ギャラリーの `quadrant.png` を目視確認し、`docs/PERFORMANCE.md` に QuadrantChart（render 1.71 ms、2 倍 PNG 46.5 ms、584×579）と jar サイズ（core 約 599 KiB）を追記した。
 - **M11-05 完了**: バージョンを `0.10.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.10.0` は Maven Central への公開をスキップし（DECISIONS D-042）、タグ `0.10.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.11.0-SNAPSHOT`。
 
+## M12 RequirementDiagram（v0.11）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M12-01 | `requirementDiagram` の仕様を追記する | M11-05 | 要件 6 種別・必須 4 項目、要素の任意項目、7 種の関係と両方向表記、direction、上限、スタイル / Markdown の P1 エラー、カードと矢印・ラベルの配置を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M12-02 | `requirementDiagram` のモデルとパーサーを実装する | M12-01 | ヘッダー、direction、要件・要素ブロックと項目検証、引用符・エスケープ、名前一意性、関係の 2 形式と端点解決・自己関係エラー、スタイル / Markdown の P1 エラー、`DiagramType.REQUIREMENT` と検出・パイプライン、上限を実装する |
+| [x] | M12-03 | `requirementDiagram` のレイアウトと描画を実装する | M12-02 | `LayeredLayout` による 4 方向配置、要件・要素カード、ポート分散、矢印付きエッジ、関係ラベルと衝突回避、不変条件を実装する |
+| [x] | M12-04 | `requirementDiagram` のテスト・スナップショット・ドキュメントを更新する | M12-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M12-05 | v0.11.0 を確定してリリースする | M12-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §14・`docs/SPEC.md` §5.14・§11.5 に要件 6 種別・必須 4 項目、要素の任意項目、7 種の関係と両形式、direction、上限、スタイル / Markdown の P1 エラー、カード・矢印・ラベルの不変条件を先に追記し、`docs/DECISIONS.md` に D-043（`LayeredLayout` 再利用と要件・要素カード、スタイル / Markdown の P1 エラー）を記録した。
+- **パーサー/モデル**: `internal.requirement` に `RequirementModel`・`RequirementNode`・`RequirementDef`・`ElementDef`・`RequirementKind`・`RequirementRisk`・`VerificationMethod`・`RequirementRelation`・`RequirementRelationKind`・`RequirementParser` を追加。`DiagramType.REQUIREMENT`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ノード 1,000・関係 2,000）を配線した。方向 4 種、要件・要素ブロックの項目検証、引用符・エスケープ、名前一意性、関係の正方向・逆方向と端点解決、自己関係・スタイル・Markdown の明示エラーを実装した。
+- **レイアウト/描画**: `RequirementLayout` で `LayeredLayout` による 4 方向配置、要件カード（種別・名前・必須 4 項目）と要素カード（`element`・名前・任意の `type` / `docref`、`pieColors` 0 番目の 14% 混色）、ポートの偶数分散、矢印付き実線エッジ、`LabelPlacement` による関係ラベルと不変条件を実装した。
+- **テスト・確認**: `RequirementRenderingTest`（6 件）、`RequirementParserTest`（4 件）、`RequirementLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 13 図種・78 並列描画・4 テーマへ、`PublicApiTest` を 13 図種へ、`Mermaid4jDiagramRendererTest` を 13 図種の生成・docx 統合へ更新した。`requirement-basic.svg` を追加（計 16 件）。`verify` 成功（core 249 テスト、アダプター 6 テスト）。ギャラリーの `requirement.png` を目視確認し、`docs/PERFORMANCE.md` に RequirementDiagram（render 3.39 ms、2 倍 PNG 45.7 ms、551×298）と jar サイズ（core 約 632 KiB）を追記した。
+- **残作業（M12-05）**: `0.11.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -273,7 +291,7 @@
 | [x] | B-06 | `gitGraph` を追加する | M9-01〜M9-04 で実装（コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID、図形・色、スナップショット） |
 | [x] | B-07 | `timeline` を追加する | M10-01〜M10-04 で実装（期間、イベント、継続行、セクション、LR / TD、色分け、折り返し、スナップショット） |
 | [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
-| [ ] | B-09 | `requirementDiagram` を追加する | 要件、要素、関係、属性、仕様とテスト |
+| [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [ ] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta`、`xychart-beta`、`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
 | [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |

@@ -44,5 +44,7 @@ public enum DiagramType {
     /** {@code timeline}。 */
     TIMELINE,
     /** {@code quadrantChart}。 */
-    QUADRANTCHART
+    QUADRANTCHART,
+    /** {@code requirementDiagram}。 */
+    REQUIREMENT
 }

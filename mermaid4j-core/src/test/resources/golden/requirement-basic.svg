@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="815" height="291" viewBox="0 0 815 291">
+  <title>要件図サンプル</title>
+  <g>
+    <rect x="0" y="0" width="815" height="291" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="372.5" y="31">要件図サンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="619" y="90.25" width="180" height="132" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 619 138.25 L 799 138.25" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="670.5" y="108.75">requirement</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="677" y="126.25">test_req</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="633" y="155.5">id: 1</tspan>
+          <tspan x="633" y="174.25">text: the test text.</tspan>
+          <tspan x="633" y="193">risk: high</tspan>
+          <tspan x="633" y="211.75">verifymethod: test</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="306" y="142.25" width="231" height="132" rx="4" ry="4" fill="#ececff" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 306 190.25 L 537 190.25" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="348" y="160.75">functionalRequirement</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="389.5" y="178.25">perf_req</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="320" y="207.5">id: 1.1</tspan>
+          <tspan x="320" y="226.25">text: 高速に応答する</tspan>
+          <tspan x="320" y="245">risk: medium</tspan>
+          <tspan x="320" y="263.75">verifymethod: demonstration</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="16" y="48" width="208" height="94" rx="4" ry="4" fill="#e6ecf3" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 16 96 L 224 96" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="95.5" y="66.5">element</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="76" y="84">test_entity</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="30" y="113.25">type: simulation</tspan>
+          <tspan x="30" y="132">docref: reqs/test_entity</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="46" y="180" width="148" height="75" rx="4" ry="4" fill="#e6ecf3" stroke="#9370db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 46 228 L 194 228" fill="none" stroke="#9370db" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="95.5" y="198.5">element</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="80" y="216">test_suite</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="15" fill="#333333">
+          <tspan x="60" y="245.25">type: test suite</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <path d="M 224 95 C 229 95 221.08 93.46 254 95 C 286.92 96.54 365.67 97.71 421.5 104.25 C 477.33 110.79 556.08 129.25 589 134.25 C 621.92 139.25 605 134.25 610 134.25" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 619 134.25 L 610 138.75 L 610 129.75 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 537 208.25 C 542 208.25 558.33 213.25 567 208.25 C 575.67 203.25 580.33 183.25 589 178.25 C 597.67 173.25 605 178.25 610 178.25" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 619 178.25 L 610 182.75 L 610 173.75 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-8">
+        <path d="M 194 217.5 C 199 217.5 210.33 219.04 224 217.5 C 237.67 215.96 262.33 209.79 276 208.25 C 289.67 206.71 292 208.25 297 208.25" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 306 208.25 L 297 212.75 L 297 203.75 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-9">
+        <rect x="387.47" y="95.44" width="71" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="391.47" y="107.94">satisfies</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="553" y="184.25" width="50" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="557" y="196.75">traces</tspan>
+        </text>
+      </g>
+      <g id="m4j-11">
+        <rect x="218" y="203.88" width="64" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="222" y="216.38">verifies</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

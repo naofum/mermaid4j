@@ -55,7 +55,8 @@ io.github.naofum.mermaid4j
    ├─ journey                   JourneyModel、JourneySection、JourneyTask、JourneyParser、JourneyLayout
    ├─ gitgraph                  GitGraphModel、GitBranch、GitCommit、GitGraphOrientation、GitCommitType、GitGraphParser、GitGraphLayout
    ├─ timeline                  TimelineModel、TimelineSection、TimelinePeriod、TimelineEvent、TimelineDirection、TimelineParser、TimelineLayout
-   └─ quadrant                  QuadrantModel、QuadrantText、QuadrantPoint、QuadrantPointStyle、QuadrantParser、QuadrantLayout
+   ├─ quadrant                  QuadrantModel、QuadrantText、QuadrantPoint、QuadrantPointStyle、QuadrantParser、QuadrantLayout
+   └─ requirement               RequirementModel、RequirementNode、RequirementDef、ElementDef、RequirementKind、RequirementRisk、VerificationMethod、RequirementRelation、RequirementRelationKind、RequirementParser、RequirementLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -94,7 +95,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -160,6 +161,7 @@ Mermaid ソース（String）
 - **GitGraph**: 最初の有効行を `gitGraph` ヘッダーとして向き（`LR` / `TB` / `BT`、末尾の `:` 省略可）を読み、残りの行をキーワード（`commit` / `branch` / `checkout` / `switch` / `merge` / `cherry-pick`）で分類する。属性は空白区切りの `key: "値"` または裸トークンとして読み、引用符内の `\"` / `\\` を解き、未知属性・重複属性・未知の `type` をエラーにする。ブランチは名前からインデックスを引く表、コミットは ID からインデックスを引く表で管理し、初期ブランチ `main` はカレントから始める。コミット ID は明示指定を優先し、省略時は作成順の `C<順番>` に衝突時 `_` を付けて決定的に発番する。`branch` は現在の先頭から分岐、`checkout` / `switch` は既存ブランチへ切替、`merge` は現在と対象の先頭を親に持ち先頭が異なることを検証、`cherry-pick` は別ブランチの既存コミットを対象に、マージコミット（親 2 個）では `parent` 必須・実親の検証を行い、元コミットのインデックスを保持する。ブランチの `order:` は P1 として明示エラーにし、ブランチ数・コミット数を検証する。
 - **Timeline**: 最初の有効行を `timeline` ヘッダーとして向き（`LR` / `TD`、既定 `LR`、末尾の `;` 無視）を読み、残りの行を先頭文字 `:` の継続行、`title`（`title:` を含む）、`section`、期間行に分類する。期間行は `:` で分割した最初の要素を期間、残りをイベントとして読み、先頭の `:` を除いた継続行は直前の期間へイベントを追加する。`section` より前の期間は空名の既定セクションへ入れ、空のセクションはヘッダー帯だけとして保持する。期間・イベント・セクション数を検証し、期間が 1 つもない場合や空の期間・イベント・セクション名をエラーにする。
 - **QuadrantChart**: 最初の有効行を `quadrantChart` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行を `title`、`x-axis` / `y-axis`（引用符の外の `-->` で左右・上下を分割し、引用符内の `\"` / `\\` を解く）、`quadrant-1`〜`quadrant-4`、`classDef`、データ点行に分類する。データ点は最初の単一 `:`（`:::` を除く）または `:::` クラス付きの区切りでラベル・クラス名を分離し、`[x, y]` の有限 0〜1 座標を検証する。`]` の後ろのカンマ区切りスタイル列（括弧内のカンマは区切りにしない）を `QuadrantPointStyle` に解析し、未知キー・不正値は `STYLE_UNSUPPORTED` 警告、未定義クラス参照は `REFERENCE_UNKNOWN` 警告にする。点・クラス数を検証する。
+- **RequirementDiagram**: 最初の有効行を `requirementDiagram` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行を `direction`（`TB` / `TD` / `BT` / `LR` / `RL`）、要件・要素ブロック、関係行に分類する。ブロック開始行は末尾 `{` を除いた先頭キーワードで要件 6 種別または `element` を判定し、要件・要素で共有する名前集合で一意性とノード数を検証する。ブロック内は最初の `:` でキーと値を分け、要件は `id` / `text` / `risk` / `verifymethod` の必須 4 項目、要素は `type` / `docref`（`docRef` も可）の任意項目を大文字小文字無視で読み、引用符付き値は `\"` / `\\` を解き、Markdown の `*` / バッククォートと `style` / `classDef` / `class` / `:::` は P1 として明示エラーにする。関係行は引用符を考慮したトークン 5 個（`source - type -> target` / `target <- type - source`）を読み、7 種の関係種別と自己関係禁止を検証し、全定義後に端点の存在を解決する。ノード数・関係数を検証する。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -344,7 +346,15 @@ Mermaid ソース（String）
 4. **軸ラベル**: `text` 色の通常文字で `Anchor.START`。x 軸ラベルはプロット領域の下 8 px に置き、左ラベルはプロット左端、右ラベルは `プロット右端 - 幅` に置く。y 軸ラベルはプロット領域の左 8 px に右寄せし、下ラベルはプロット下端、上ラベルはプロット上端に合わせる。
 5. **データ点**: スタイルは直接指定 > `classDef` > テーマの順に `QuadrantPointStyle.overriddenBy` で重ね、既定は半径 5 px・塗り `pieColors` の 4 番目・枠線は塗りを RGB 0.72 倍に暗くした色・太さ 1.2 px、`stroke-width` が 0 以下なら枠線なしとする。点の中心を `(プロット左 + x × 幅, プロット上 + (1 - y) × 高さ)` に置き、`EllipseNode` を描く。点ラベルは点の下（半径 + 5 px）を上端として水平中央揃えし、プロット領域内へ水平クランプする。下に収まらなければ点の上に置き、垂直位置もプロット領域内へクランプする。点は `Group.identified` として文書順に並べ、最後に `SceneOps.normalize` で原点へ移す。
 
-### 6.13 テキスト計測と折り返し
+### 6.13 RequirementDiagram レイアウト
+
+1. **計測**: 名前は太字 `fontSize`・幅 200 px、要件本文と要素本文は通常 `max(10, fontSize - 1)`・幅 240 px、種別ラベルは通常 `max(10, fontSize - 2)` の `LabelNormalizer`（エンティティコード変換を含む）で計測する。要件カードは種別名・名前・`id: ...` / `text: ...` / `risk: ...` / `verifymethod: ...` の 4 行、要素カードは `element`・名前・任意の `type: ...` / `docref: ...` を内容とし、幅は内容最大 + 左右 14 px（要件は最小 180 px、要素は最小 140 px）、高さはヘッダー（上下 8 px・種別と名前の間 2 px）と区切り線下の本文（上下 6 px）の合計とする。
+2. **色**: 要件カードは `nodeFill` / `nodeStroke`、要素カードは `pieColors` の 0 番目をテーマ背景色に 14% 混ぜた塗りと `nodeStroke` の枠線、文字は `nodeText` とする。
+3. **配置**: ノードを宣言順に `LayeredLayout`（ノード間隔 38 px・層間隔 82 px）へ渡し、`direction` に応じた層化レイアウト結果の矩形を得る。要件・要素カードは `Group.identified` として宣言順に描画する。
+4. **エッジ**: 関係ごとに `LayeredLayout.EdgePath` から `EdgeGeometry.sourceSide` と `EdgeGeometry.stubWaypoints` / `basisPath`（スタブ 30 px）で経路を作る。関係の辺のポートはノード辺上に置き、同じ辺に複数エッジがある場合は他の端点の座標順に並べて等分する。経路終端は長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印の分だけ短くし、矢印は `line` 色で描く。
+5. **ラベルと正規化**: 関係ラベルは関係種別名を幅の計測のみで 1 行とし、`LabelPlacement.choose`（候補位置 0.5 / 0.42 / 0.58 / 0.34 / 0.66 / 0.26 / 0.74）でノード矩形・既存ラベルと重ならない位置に角丸 3 px の `edgeLabelBackground` 背景と `text` 色で置く。ノード・エッジ・ラベルを順に並べ、`SceneOps.normalize` で原点へ移す。
+
+### 6.14 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -410,16 +420,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 12 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 13 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、各方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、12 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、各方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、13 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 15 件）。更新時は差分を目視確認してからコミットする。
-- v0.10 のテストは core 235 件、アダプター 6 件。既存 11 図種の回帰テストに、QuadrantChart の構文・軸引用符・象限・点座標・直接／クラススタイル・警告・折り返し・不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 16 件）。更新時は差分を目視確認してからコミットする。
+- v0.11 開発版のテストは core 249 件、アダプター 6 件。既存 12 図種の回帰テストに、RequirementDiagram の構文・引用符・関係の両形式・警告・P1 エラー・4 方向・カード・矢印・ラベル不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

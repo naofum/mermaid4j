@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline` に加え、v0.10 では `quadrantChart` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart` に加え、v0.11 開発版では `requirementDiagram` の P0 構文を実装しています。
 
-v0.1〜v0.9 の構文はそのまま維持します。
+v0.1〜v0.10 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1130,13 +1130,67 @@ quadrantChart
   - 象限ラベルは対応する象限内に収まり、軸ラベルはプロット領域の外側（x 軸は下、y 軸は左）に収まり、左右・上下の軸ラベルは互いに重ならない。
   - すべての要素がキャンバス内に収まる。
 
-## 14. v0.10 で未対応の図種
+## 14. Requirement Diagram
+
+### 14.1 基本構文
+
+```mermaid
+requirementDiagram
+  direction LR
+  requirement test_req {
+    id: 1
+    text: the test text.
+    risk: high
+    verifymethod: test
+  }
+  functionalRequirement perf_req {
+    id: 1.1
+    text: 高速に応答する
+    risk: medium
+    verifymethod: demonstration
+  }
+  element test_entity {
+    type: simulation
+    docRef: reqs/test_entity
+  }
+  test_entity - satisfies -> test_req
+  test_req <- traces - perf_req
+```
+
+- ヘッダーは `requirementDiagram`（大文字小文字を無視、追加トークンなし）。
+- `direction <TB|BT|LR|RL>` はレイアウト方向です（`TB` が既定、`TD` は `TB` の別名、大文字小文字無視）。複数ある場合は最後を採用し、値なし・未知の方向はエラーです。
+- 要件ブロックは `<種別> <名前> { ... }` です。種別は `requirement`、`functionalRequirement`、`interfaceRequirement`、`performanceRequirement`、`physicalRequirement`、`designConstraint`（大文字小文字無視）。名前は二重引用符付き（`\"` / `\\` エスケープ）または空白を含まない裸トークンで、空はエラーです。開始行は末尾が `{` である必要があります。
+  - ブロック内は 1 行 1 項目の `キー: 値` で、キーは大文字小文字無視の `id`、`text`、`risk`、`verifymethod`。4 項目すべて必須・空不可・重複不可・未知キー不可です。
+  - 値は二重引用符付き（`\"` / `\\` エスケープ、閉じ引用符の後に空白以外があればエラー）または行末までの裸テキストです。`risk` は `low` / `medium` / `high`、`verifymethod` は `analysis` / `inspection` / `test` / `demonstration`（大文字小文字無視）です。
+  - 閉じ `}` は単独行で書きます。未閉鎖ブロックや閉じ行の余分な文字はエラーです。
+- 要素ブロックは `element <名前> { ... }` です。ブロック内は `type` と `docref`（`docRef` も可、大文字小文字無視）を 0〜2 個指定でき、空ブロックも許可します。値は空不可、重複・未知キーはエラーです。
+- 要件・要素の名前は同一名前空間で一意です。重複はエラーで、要件・要素が 1 つもない図もエラーです。
+- 名前・ID・テキスト・要素の `type` / `docref` は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 関係は `{source} - <種別> -> {target}` または `{target} <- <種別> - {source}` です。種別は `contains` / `copies` / `derives` / `satisfies` / `verifies` / `refines` / `traces`（大文字小文字無視、ラベルは小文字）。端点は引用符付きまたは裸トークンで、定義済みの要件・要素名を指す必要があります（前後の定義順は問わない）。パターン不正・未知種別・未定義端点・自己関係はエラーです。
+- 関係は宣言順に描画し、ラベルに種別名を出します。
+- 資源上限: ノード（要件 + 要素）1,000、関係 2,000。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `style` / `classDef` / `class` および名前への `:::` 付与によるスタイル指定、Markdown リッチテキスト（バッククォートまたは `*` を含む名前・値）は P1 として明示的な構文エラーです。`click` / リンクとテーマ変数の詳細指定は P2 です。
+
+### 14.2 レイアウトと描画
+
+- `LayeredLayout` の層化レイアウト（ノード間隔 38 px・層間隔 82 px・エッジのスタブ 30 px）で配置し、ノードは宣言順に描画します。
+- 要件カードは角丸 4 px・`nodeFill` / `nodeStroke`、幅は内容の最大幅 + 左右 14 px（最小 180 px）です。上から種別名（通常 `max(10, fontSize - 2)`、中央）、名前（太字 `fontSize`、幅 200 px 折り返し、中央）、区切り線、本文（`id: ...`、`text: ...`、`risk: ...`、`verifymethod: ...` を左揃えの通常 `max(10, fontSize - 1)`・幅 240 px 折り返し）を余白付きで描きます。
+- 要素カードは角丸 4 px、塗りは `pieColors` の 0 番目をテーマ背景色に 14% 混ぜた色、枠線 `nodeStroke`、文字 `nodeText` です。上から `element`、名前（太字、幅 200 px 折り返し）、`type` / `docref` があれば区切り線と本文（通常 `max(10, fontSize - 1)`、幅 240 px 折り返し）を描きます。幅は名前・本文の最大幅 + 左右 14 px（最小 140 px）です。
+- 関係エッジは `LayeredLayout` の経路に `EdgeGeometry.stubWaypoints` / `basisPath` を使った `line` 色・太さ 1.4 px の実線です。対象ノード側の端点に長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置き、経路は矢印分だけ短くします。辺のポートはノード辺上に置き、同じ辺の複数エッジは偶数に分散します。
+- 関係ラベルは `edgeLabelBackground` の角丸 3 px 背景に `text` 色で種別名を描き、`LabelPlacement` でノード矩形・既存ラベルと重ならない位置に置きます。
+- レイアウトは次の不変条件を満たします。
+  - ノード矩形は互いに重ならない。
+  - すべての関係に始点・終点ポートと対象側の矢印があり、経路は対応するノード辺から始まり対象ノードの辺に終わる。
+  - 関係ラベルはノード矩形と互いに重ならず、キャンバス内に収まる。
+  - すべての要素がキャンバス内に収まる。
+
+## 15. v0.11 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 15. 対応構文の更新ルール
+## 16. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

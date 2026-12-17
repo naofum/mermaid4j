@@ -232,6 +232,27 @@ public final class Gallery {
                   classDef boost color: #109060, radius: 7, stroke-color: #310085, stroke-width: 2px
                   classDef accent color: #908342
                 """);
+        samples.put("requirement", """
+                requirementDiagram
+                  direction LR
+                  requirement test_req {
+                    id: 1
+                    text: 応答時間は 200ms 以内
+                    risk: high
+                    verifymethod: test
+                  }
+                  functionalRequirement perf_req {
+                    id: 1.1
+                    text: 高速に応答する
+                    risk: medium
+                    verifymethod: demonstration
+                  }
+                  element test_entity {
+                    type: simulation
+                  }
+                  test_entity - satisfies -> test_req
+                  test_req <- traces - perf_req
+                """);
         samples.put("gantt", """
                 gantt
                   title リリース計画

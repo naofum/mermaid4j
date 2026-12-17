@@ -262,6 +262,12 @@
 - **理由**: ユーザーの明示的な判断による。`0.3.0`〜`0.9.0` と同様、GitHub のタグとリリースノートからソース・ビルド成果物を利用できるようにし、Maven Central の最新公開版は `0.2.0` のままとする。
 - **影響**: README・SPEC・RELEASE に「Maven Central の最新公開版は `0.2.0`、`0.3.0`〜`0.10.0` は GitHub Release 配布」と明記する。Central 公開用の `release` プロファイルやワークフローは将来のリリース向けに残す。
 
+## D-043 RequirementDiagram は LayeredLayout と要件・要素カードで描き、スタイルと Markdown は P1 として明示エラーにする（決定）
+
+- **決定**: `requirementDiagram` は要件 6 種別（`requirement` / `functionalRequirement` / `interfaceRequirement` / `performanceRequirement` / `physicalRequirement` / `designConstraint`）と要素をノード、7 種の関係（`contains` / `copies` / `derives` / `satisfies` / `verifies` / `refines` / `traces`）を有向エッジとして `LayeredLayout` で配置する。方向は `TB`（既定、`TD` は別名）・`BT`・`LR`・`RL` とし、要件カードは `nodeFill` / `nodeStroke` に種別・名前・必須 4 項目（`id` / `text` / `risk` / `verifymethod`）、要素カードは `pieColors` 0 番目を背景色に 14% 混ぜた塗りに `element`・名前・任意の `type` / `docref` を描く。関係は `line` 色の実線に長さ 9 px の塗りつぶし三角形の矢印と `edgeLabelBackground` の種別ラベルを付け、`LabelPlacement` でノード・既存ラベルと重ならない位置に置く。名前は要件・要素で一意、関係端点は定義済みノードを指し、自己関係は禁止する。上限はノード 1,000・関係 2,000。
+- **理由**: ER 図・クラス図で実績のある `LayeredLayout` とポート割当・`LabelPlacement` を再利用すれば、4 方向・複数エッジ・ラベル衝突回避を決定的に揃えられ、要件図専用の配置アルゴリズムを増やさずに済む（D-014）。要件と要素を塗りで区別し、必須項目を固定順の本文行にすることで、長い要件テキストも幅 240 px の折り返しでカード寸法が一意に決まる。
+- **代替**: スタイル指定（`style` / `classDef` / `class` / `:::`）と Markdown リッチテキストを P0 で実装する案。要件図独自のスタイル適用とリッチテキスト断片の計測・描画が増えるため P1 とし、検出時は黙って無視せず行・列付きの明示的な構文エラーにする。自己関係をループとして描く案。`LayeredLayout` の経路生成とポート割当に自己ループ用の分岐が増えるため P1 とする。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

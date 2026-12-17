@@ -1,5 +1,29 @@
 # 変更履歴
 
+## 0.11.0-SNAPSHOT（開発中・未公開）
+
+`0.11.0-SNAPSHOT` で `requirementDiagram` を追加し、主要 13 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `REQUIREMENT` を追加し、`requirementDiagram` を検出・描画
+  - `requirementDiagram`: 要件 6 種別（`requirement` / `functionalRequirement` / `interfaceRequirement` / `performanceRequirement` / `physicalRequirement` / `designConstraint`）と必須 4 項目（`id` / `text` / `risk` / `verifymethod`）、要素の任意の `type` / `docref`
+  - 7 種の関係（`contains` / `copies` / `derives` / `satisfies` / `verifies` / `refines` / `traces`）を `A - type -> B` と `B <- type - A` の両形式で受理し、始点と終点を正規化
+  - 名前・値の引用符と `\"` / `\\` エスケープ、共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - `direction` の `TB`（既定、`TD` は別名）・`BT`・`LR`・`RL`、`LayeredLayout` による層化レイアウト、要件カードと要素カード（`pieColors` 0 番目を 14% 混色）、ポート分散、矢印付きエッジ、衝突回避した関係ラベル
+  - スタイル指定（`style` / `classDef` / `class` / `:::`）、Markdown リッチテキスト、自己関係は明示的な構文エラー
+  - 資源上限: RequirementDiagram ノード 1,000、関係 2,000
+- テスト・ドキュメント
+  - core 249 テスト、アダプター 6 テスト。`RequirementRenderingTest`、`RequirementParserTest`、`RequirementLayoutTest` と 13 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `requirement-basic` を追加（計 16 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- RequirementDiagram のスタイル指定（`style` / `classDef` / `class` / `:::`）、Markdown リッチテキスト（`*` やバッククォート）、自己関係は未対応です（明示的な構文エラー）。`click` / リンクとテーマ変数の詳細指定は対象外です。
+- 未対応図種（`C4Context` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.10.0（2026-12-17）
 
 `quadrantChart` を追加し、主要 12 図種に対応しました。

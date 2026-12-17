@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11 開発版（`0.11.0-SNAPSHOT`）では `requirementDiagram` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.10.0`
+- 対象バージョン: `0.11.0-SNAPSHOT`（直前の確定版は `0.10.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`
-- 将来の図種（`requirementDiagram` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`
+- 将来の図種（C4 など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -614,6 +614,37 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `themeVariables` の `quadrant*` 上書き、クリック / リンク、アニメーション（P2）
 - 複数クラスの同時指定、未知のスタイルキーの解釈（P1/P2。複数クラスは構文エラー、未知キーは警告して無視）
 
+### 5.14 RequirementDiagram（`requirementDiagram`、v0.11）
+
+#### 必須構文（P0）
+
+- ヘッダー: `requirementDiagram`（大文字小文字を無視、追加トークンなし）。
+- `direction <TB|BT|LR|RL>`: レイアウト方向。`TB` が既定で `TD` は `TB` の別名。大文字小文字を無視し、複数ある場合は最後の指定を採用する。値なし・未知の方向はエラー。
+- 要件ブロック: `<種別> <名前> { ... }`。種別は `requirement`、`functionalRequirement`、`interfaceRequirement`、`performanceRequirement`、`physicalRequirement`、`designConstraint`（大文字小文字を無視）。名前は二重引用符付き（`\"` / `\\` エスケープ）または空白を含まない裸トークンで、空は不可。開始行は末尾が `{` であること。
+  - ブロック内は 1 行 1 項目の `キー: 値`。キーは大文字小文字を無視して `id`、`text`、`risk`、`verifymethod` の 4 種類で、すべて必須・空不可・重複不可・未知キー不可。
+  - 値は二重引用符付き（`\"` / `\\` エスケープ、閉じ引用符の後に空白以外の文字があればエラー）または行末までの裸のテキスト。`risk` は `low` / `medium` / `high`、`verifymethod` は `analysis` / `inspection` / `test` / `demonstration`（大文字小文字を無視して正規化）。
+  - 閉じ `}` は単独行で書く。未閉鎖ブロック・閉じ行の余分な文字はエラー。
+- 要素ブロック: `element <名前> { ... }`。ブロック内は `type` と `docref`（キーは大文字小文字を無視、`docRef` も可）を 0〜2 個指定でき、空ブロックも許可する。値は空不可、重複・未知キーはエラー。
+- 要件・要素の名前は同一名前空間で一意。重複はエラー。要件・要素が 1 つもない図はエラー。
+- 名前・ID・テキスト・要素の `type` / `docref` は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 関係: `{source} - <種別> -> {target}` または `{target} <- <種別> - {source}`。種別は `contains` / `copies` / `derives` / `satisfies` / `verifies` / `refines` / `traces`（大文字小文字を無視し、ラベルは小文字に正規化）。端点は引用符付きまたは裸トークンで、定義済みの要件・要素名を指すこと（定義の前後どちらにあってもよい）。パターン不正・未知種別・未定義の端点・自己関係はエラー。
+- 関係は宣言順に描画し、ラベルに種別名を出す。
+- 資源上限: ノード（要件 + 要素）1,000、関係 2,000。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: スタイル指定（`style ...`、`classDef ...`、`class ...`、名前への `:::` 付与）は P1 として明示的な構文エラー。Markdown リッチテキスト（バッククォートまたは `*` を含む名前・値）は P1 として明示的な構文エラー（`*` は文字としても受理しない）。`click` / リンクは P2、テーマ変数の詳細指定は P2。
+
+#### 挙動の規定
+
+- 方向は `LayeredLayout` の層化レイアウトに従う（ノード間隔 38 px、層間隔 82 px、エッジのスタブ 30 px）。ノードは宣言順に描画する。
+- 要件カード: 角丸 4 px、`nodeFill` / `nodeStroke`、幅は内容の最大幅 + 左右 14 px（最小 180 px）。上から種別名（通常 `max(10, fontSize - 2)`、中央）、名前（太字 `fontSize`、幅 200 px 折り返し、中央）、区切り線、本文（`id: ...`、`text: ...`、`risk: ...`、`verifymethod: ...` を左揃えの通常 `max(10, fontSize - 1)`、幅 240 px 折り返し）を余白付きで描く。
+- 要素カード: 角丸 4 px、塗りは `pieColors` の 0 番目をテーマ背景色に 14% 混ぜた色、枠線 `nodeStroke`、文字 `nodeText`。上から種別ラベル `element`、名前（太字、幅 200 px 折り返し）、`type` / `docref` があれば区切り線と本文（`type: ...`、`docref: ...`、通常 `max(10, fontSize - 1)`、幅 240 px 折り返し）を描く。幅は名前・本文の最大幅 + 左右 14 px（最小 140 px）。
+- 関係エッジ: `LayeredLayout` の経路に `EdgeGeometry.stubWaypoints` / `basisPath` を使い、`line` 色・太さ 1.4 px の実線を引く。対象ノード側の端点には長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置き、経路は矢印の長さだけ短くする。辺のポートはノード辺上に置き、同じ辺に複数のエッジがある場合は偶数に分散する。
+- 関係ラベル: `edgeLabelBackground` の角丸 3 px 背景に `text` 色で種別名を描き、`LabelPlacement` によりノード矩形・既存ラベルと重ならない位置に置く。
+- レイアウトは次の不変条件を満たす。
+  - ノード矩形は互いに重ならない。
+  - すべての関係に始点・終点ポートと対象側の矢印があり、経路は対応するノード辺から始まり対象ノードの辺に終わる。
+  - 関係ラベルはノード矩形と互いに重ならず、キャンバス内に収まる。
+  - すべての要素がキャンバス内に収まる。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -835,6 +866,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Timeline のセクション数（既定セクションを含む） | 100 |
 | QuadrantChart のデータ点数 | 1,000 |
 | QuadrantChart のクラス定義数 | 200 |
+| RequirementDiagram のノード数（要件・要素） | 1,000 |
+| RequirementDiagram の関係数 | 2,000 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -896,7 +929,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 12 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 13 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -934,6 +967,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.8.0` | `gitGraph` | コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID |
 | `0.9.0` | `timeline` | 期間、イベント、セクション、折り返し、LR / TD、セクション色・期間色 |
 | `0.10.0` | `quadrantChart` | 軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標 |
-| 以降 | その他 | `requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.11.0` | `requirementDiagram` | 要件・要素・7 種の関係、4 方向、レイヤーレイアウト、関係ラベルと矢印 |
+| 以降 | その他 | `C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

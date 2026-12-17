@@ -53,6 +53,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String GITGRAPH = "gitGraph TB:\n  commit id: \"init\"\n  branch develop\n  commit id: \"dev\"\n  checkout main\n  commit\n  merge develop tag: \"v1\"\n";
     private static final String TIMELINE = "timeline LR\n  title 技術の歩み\n  section 2000年代\n    2002 : ブログ : RSS\n    2015 : モバイル\n";
     private static final String QUADRANT = "quadrantChart\n  title 到達度と反応\n  x-axis 低い --> 高い\n  y-axis 下 --> 上\n  quadrant-1 拡大\n  quadrant-2 宣伝\n  quadrant-3 再評価\n  quadrant-4 改善\n  A: [0.25, 0.75]\n  B:::c: [0.75, 0.25] radius: 6\n  classDef c color: #109060\n";
+    private static final String REQUIREMENT = "requirementDiagram\n  direction LR\n  requirement req1 {\n    id: 1\n    text: 要件テスト\n    risk: high\n    verifymethod: test\n  }\n  element elem1 {\n    type: simulation\n  }\n  elem1 - satisfies -> req1\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -71,10 +72,10 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllTwelveDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllThirteenDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
         for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                TIMELINE, QUADRANT}) {
+                TIMELINE, QUADRANT, REQUIREMENT}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -118,9 +119,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "requirementDiagram\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "C4Context\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("requirementDiagram")
+                .hasMessageContaining("C4Context")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -144,7 +145,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllTwelveDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllThirteenDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -241,6 +242,21 @@ class Mermaid4jDiagramRendererTest {
                   quadrant-4 改善
                   A: [0.25, 0.75]
                 ```
+
+                ```mermaid
+                requirementDiagram
+                  direction LR
+                  requirement req1 {
+                    id: 1
+                    text: 要件テスト
+                    risk: high
+                    verifymethod: test
+                  }
+                  element elem1 {
+                    type: simulation
+                  }
+                  elem1 - satisfies -> req1
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -270,11 +286,11 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(12);
-        assertThat(svgCount).isEqualTo(12);
+        assertThat(pngCount).isEqualTo(13);
+        assertThat(svgCount).isEqualTo(13);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
                 .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能")
                 .contains("出社").contains("仕事").contains("init").contains("develop").contains("ブログ")
-                .contains("モバイル").contains("到達度").contains("拡大");
+                .contains("モバイル").contains("到達度").contains("拡大").contains("req1").contains("satisfies");
     }
 }

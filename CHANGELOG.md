@@ -1,8 +1,11 @@
 # 変更履歴
 
-## 0.5.0（開発中・未公開）
+## 0.5.0（2026-12-17）
 
-`0.5.0-SNAPSHOT` で `flowchart` の P1 構文と入れ子サブグラフを追加しました。
+`flowchart` の P1 構文と入れ子サブグラフを追加しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: GitHub Release / タグ `0.5.0`（Maven Central への公開は行っていません。Maven Central の最新公開版は `0.2.0` です）
 
 ### 追加
 

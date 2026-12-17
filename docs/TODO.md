@@ -161,7 +161,7 @@
 | [x] | M6-03 | 入れ子サブグラフの階層クラスタレイアウトを実装する（B-03） | M6-02 | 再帰的な超ノードレイアウト、LCA によるエッジ帰属、入れ子の `direction`、境界コネクタ、空サブグラフ処理を実装し、フラットな P0 の出力を変えない |
 | [x] | M6-04 | Flowchart P1 の描画を実装する | M6-03 | サブグラフスタイル、エッジ ID スタイル、最小長の層制約、追加終端、Markdown の太字・斜体断片、エンティティコード、`<desc>` を含むアクセシビリティ出力を描画する |
 | [x] | M6-05 | Flowchart P1 のテスト・スナップショット・ドキュメントを更新する | M6-04 | 正常系・異常系・入れ子包含・非重複・決定性のテスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M6-06 | v0.5.0 を確定してリリースする | M6-05 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M6-06 | v0.5.0 を確定してリリースする | M6-05 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -169,7 +169,7 @@
 - **パーサー/モデル**: `FlowSubgraph` を親子・方向・クラス付きに拡張し、`FlowEdge` に ID と最小長を追加。エッジ演算子を「左端 `[<ox]`・線・右端 `[>ox]`」の文法に一般化し、エッジ ID、`linkStyle` の複数番号・ID、サブグラフ・エッジの `class` / `style` 解決、`accTitle` / `accDescr`（`{}` 複数行）、エンティティコードを含む文境界（`#...;` のセミコロンを区切りにしない）を実装した。
 - **レイアウト/描画**: サブグラフ木を内容の有無で絞り、再帰的な超ノードレイアウトと LCA によるエッジ帰属、入れ子の有効方向（`direction` または継承）、ノード・サブグラフ双方への境界コネクタを実装（D-030）。`FlowRichLabel` と `EntityCodes` を追加し、Markdown の太字・斜体断片、折り返し、エンティティコード、`accTitle` / `accDescr` の `<title>` / `<desc>` 出力を実装した（D-031）。`LayeredLayout.LEdge` の最小長を層割り当てとダミーノード挿入に反映した。
 - **テスト・確認**: `FlowchartP1ParserTest`（5 件）、`FlowchartP1LayoutTest`（5 件）、`FlowchartRenderingTest` の P1 正常系・異常系、`LayeredLayoutTest` の最小長テストを追加し、`flowchart-p1.svg` スナップショットを追加（計 10 件）。`verify` 成功（core 158 テスト、アダプター 6 テスト）。既存 9 スナップショットは不変。ギャラリーの `flowchart-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Flowchart P1（render 5.15 ms、2 倍 PNG 88.4 ms、487×297）と jar サイズ（core 約 497 KiB）を追記した。
-- **残作業（M6-06）**: `0.5.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M6-06 完了**: バージョンを `0.5.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.5.0` は Maven Central への公開をスキップし（DECISIONS D-032）、タグ `0.5.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.6.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

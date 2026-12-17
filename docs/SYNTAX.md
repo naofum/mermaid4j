@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文に加え、v0.5 開発版では `flowchart` の P1 構文（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフ / エッジ ID のスタイル、最小長、追加の矢印組み合わせ、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）を実装します。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文に加え、v0.5 では `flowchart` の P1 構文（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフ / エッジ ID のスタイル、最小長、追加の矢印組み合わせ、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）を実装しています。
 
 v0.1〜v0.4 の構文はそのまま維持します。
 

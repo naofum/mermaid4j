@@ -16,6 +16,7 @@
 package io.github.naofum.mermaid4j.internal.flowchart;
 
 import io.github.naofum.mermaid4j.RenderWarning;
+import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.Curve;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
@@ -51,8 +52,10 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -82,7 +85,13 @@ public final class FlowchartLayout {
     private final String fontFamily;
     private final Map<String, NodeInfo> nodeInfos = new LinkedHashMap<>();
     private final Map<String, ClusterInfo> clusterInfos = new LinkedHashMap<>();
-    private final Map<String, String> nodeToCluster = new HashMap<>();
+    private final Map<String, FlowSubgraph> subgraphById = new LinkedHashMap<>();
+    private final Map<String, List<FlowSubgraph>> childSubgraphs = new LinkedHashMap<>();
+    private final Map<String, List<NodeInfo>> directNodesBySubgraph = new LinkedHashMap<>();
+    private final Map<String, Boolean> contentMemo = new HashMap<>();
+    private final Set<String> emptySubgraphs = new LinkedHashSet<>();
+    private final Map<String, Direction> effectiveDirections = new LinkedHashMap<>();
+    private final Map<Integer, EdgeRoute> edgeRoutes = new LinkedHashMap<>();
 
     private FlowchartLayout(FlowchartModel model, RenderContext ctx) {
         this.model = model;
@@ -102,29 +111,32 @@ public final class FlowchartLayout {
 
     private DiagramLayout run() {
         buildNodeInfos();
-        buildClusters();
-        List<PlainNode> topNodes = new ArrayList<>();
+        if (!model.subgraphs().isEmpty()) {
+            buildClusterTree();
+        }
+        routeEdges();
+        for (FlowSubgraph sg : model.subgraphs()) {
+            if (sg.parentId() == null && !emptySubgraphs.contains(sg.id())) {
+                buildCluster(sg);
+            }
+        }
+        List<PlainNode> rootItems = new ArrayList<>();
         for (NodeInfo info : nodeInfos.values()) {
-            if (!nodeToCluster.containsKey(info.node.id())) {
-                topNodes.add(new PlainNode(info.node.id(), info.width, info.height, info.shape, info, null));
+            if (info.node.subgraphId() == null) {
+                rootItems.add(new PlainNode(info.node.id(), info.width, info.height, info.shape, info, null));
             }
         }
-        for (ClusterInfo cluster : clusterInfos.values()) {
-            topNodes.add(new PlainNode(cluster.id, cluster.boxWidth, cluster.boxHeight, Shape.RECT, null, cluster));
-        }
-        List<PlainEdge> topEdges = new ArrayList<>();
-        for (FlowEdge edge : model.edges()) {
-            String cf = nodeToCluster.get(edge.from());
-            String ct = nodeToCluster.get(edge.to());
-            if (cf != null && cf.equals(ct)) {
-                continue; // クラスタ内部のエッジは内部レイアウトで描画済み
+        for (FlowSubgraph sg : model.subgraphs()) {
+            if (sg.parentId() == null && !emptySubgraphs.contains(sg.id())) {
+                ClusterInfo cluster = clusterInfos.get(sg.id());
+                if (cluster != null) {
+                    rootItems.add(new PlainNode(cluster.id, cluster.boxWidth, cluster.boxHeight, Shape.RECT, null,
+                            cluster));
+                }
             }
-            String fromId = cf != null ? cf : edge.from();
-            String toId = ct != null ? ct : edge.to();
-            topEdges.add(new PlainEdge(edge.index(), fromId, toId, edge, FlowStyleResolver.edge(model, edge, ctx),
-                    cf != null, ct != null));
         }
-        RenderedGraph top = renderGraph(topNodes, topEdges);
+        List<PlainEdge> rootEdges = plainEdgesForOwner(null);
+        RenderedGraph top = renderGraph(rootItems, rootEdges, direction);
         return top.layout;
     }
 
@@ -132,68 +144,268 @@ public final class FlowchartLayout {
         for (FlowNode node : model.nodes()) {
             ctx.checkDeadline();
             NodeVisual visual = FlowStyleResolver.node(model, node, ctx);
-            List<String> lines = LabelNormalizer.normalize(node.label(), node.line(), node.column(), warnings,
-                    measurer, visual.font(), config.wrappingWidth());
-            TextBlock block = TextBlock.measure(measurer, visual.font(), lines);
-            ShapeGeometry.Size size = ShapeGeometry.size(node.shape(), block);
-            nodeInfos.put(node.id(), new NodeInfo(node, visual, node.shape(), lines, block, size.width(), size.height()));
+            String raw = node.label();
+            if (FlowRichLabel.isMarkdown(raw)) {
+                FlowRichLabel rich = FlowRichLabel.parse(raw.substring(1, raw.length() - 1), node.line(),
+                        node.column(), warnings, measurer, visual.font(), config.wrappingWidth());
+                ShapeGeometry.Size size = ShapeGeometry.size(node.shape(), rich.width(), rich.height());
+                nodeInfos.put(node.id(), new NodeInfo(node, visual, node.shape(), List.of(), null, rich, size.width(),
+                        size.height()));
+            } else {
+                List<String> lines = LabelNormalizer.normalize(raw, node.line(), node.column(), warnings, measurer,
+                        visual.font(), config.wrappingWidth(), true);
+                TextBlock block = TextBlock.measure(measurer, visual.font(), lines);
+                ShapeGeometry.Size size = ShapeGeometry.size(node.shape(), block);
+                nodeInfos.put(node.id(), new NodeInfo(node, visual, node.shape(), lines, block, null, size.width(),
+                        size.height()));
+            }
         }
     }
 
-    private void buildClusters() {
-        Map<String, List<NodeInfo>> members = new LinkedHashMap<>();
+    private void buildClusterTree() {
+        for (FlowSubgraph sg : model.subgraphs()) {
+            subgraphById.put(sg.id(), sg);
+            if (sg.parentId() != null) {
+                childSubgraphs.computeIfAbsent(sg.parentId(), k -> new ArrayList<>()).add(sg);
+            }
+        }
         for (NodeInfo info : nodeInfos.values()) {
             String sg = info.node.subgraphId();
             if (sg != null) {
-                members.computeIfAbsent(sg, k -> new ArrayList<>()).add(info);
+                directNodesBySubgraph.computeIfAbsent(sg, k -> new ArrayList<>()).add(info);
             }
         }
         for (FlowSubgraph sg : model.subgraphs()) {
-            List<NodeInfo> list = members.getOrDefault(sg.id(), List.of());
-            if (list.isEmpty()) {
+            Direction inherited = sg.parentId() == null ? direction : effectiveDirections.get(sg.parentId());
+            Direction effective = sg.direction() != null ? sg.direction() : inherited;
+            effectiveDirections.put(sg.id(), effective);
+        }
+        for (FlowSubgraph sg : model.subgraphs()) {
+            if (!hasContent(sg)) {
+                emptySubgraphs.add(sg.id());
+            }
+        }
+        for (FlowSubgraph sg : model.subgraphs()) {
+            if (emptySubgraphs.contains(sg.id())) {
                 warnings.add(new RenderWarning(WarningCodes.DIRECTIVE_IGNORED, sg.line(), sg.column(),
                         "Subgraph has no nodes and is not drawn: " + sg.id()));
-                continue;
-            }
-            FontSpec titleFont = new FontSpec(config.fontSize(), true, false);
-            List<String> titleLines = LabelNormalizer.normalize(sg.title(), sg.line(), sg.column(), warnings,
-                    measurer, titleFont, 0);
-            TextBlock titleBlock = TextBlock.measure(measurer, titleFont, titleLines);
-            Set<String> memberIds = new HashSet<>();
-            for (NodeInfo ni : list) {
-                memberIds.add(ni.node.id());
-            }
-            List<PlainNode> innerNodes = new ArrayList<>();
-            for (NodeInfo ni : list) {
-                innerNodes.add(new PlainNode(ni.node.id(), ni.width, ni.height, ni.shape, ni, null));
-            }
-            List<PlainEdge> innerEdges = new ArrayList<>();
-            for (FlowEdge edge : model.edges()) {
-                if (memberIds.contains(edge.from()) && memberIds.contains(edge.to())) {
-                    innerEdges.add(new PlainEdge(edge.index(), edge.from(), edge.to(), edge, FlowStyleResolver.edge(model, edge, ctx),
-                            false, false));
-                }
-            }
-            RenderedGraph inner = renderGraph(innerNodes, innerEdges);
-            ClusterInfo info = new ClusterInfo();
-            info.subgraph = sg;
-            info.id = sg.id();
-            info.titleBlock = titleBlock;
-            info.titleFont = titleFont;
-            info.titleBand = CLUSTER_TITLE_TOP + titleBlock.height() + CLUSTER_TITLE_GAP;
-            info.contentLayout = inner.layout;
-            info.memberLocalRects = inner.rects;
-            info.boxWidth = Math.max(inner.layout.width() + 2 * CLUSTER_PAD_X, titleBlock.width() + 2 * CLUSTER_PAD_X);
-            info.boxHeight = info.titleBand + inner.layout.height() + CLUSTER_BOTTOM_PAD;
-            clusterInfos.put(info.id, info);
-            for (NodeInfo ni : list) {
-                nodeToCluster.put(ni.node.id(), info.id);
             }
         }
     }
 
-    private LayoutDirection layoutDirection() {
-        return switch (direction) {
+    private boolean hasContent(FlowSubgraph sg) {
+        Boolean cached = contentMemo.get(sg.id());
+        if (cached != null) {
+            return cached;
+        }
+        boolean has = !directNodesBySubgraph.getOrDefault(sg.id(), List.of()).isEmpty();
+        for (FlowSubgraph child : childSubgraphs.getOrDefault(sg.id(), List.of())) {
+            if (hasContent(child)) {
+                has = true;
+            }
+        }
+        contentMemo.put(sg.id(), has);
+        return has;
+    }
+
+    private void routeEdges() {
+        for (FlowEdge edge : model.edges()) {
+            String fromEndpoint = edge.from();
+            String toEndpoint = edge.to();
+            String emptyEndpoint = null;
+            if (!nodeInfos.containsKey(fromEndpoint) && emptySubgraphs.contains(fromEndpoint)) {
+                emptyEndpoint = fromEndpoint;
+            } else if (!nodeInfos.containsKey(toEndpoint) && emptySubgraphs.contains(toEndpoint)) {
+                emptyEndpoint = toEndpoint;
+            }
+            if (emptyEndpoint != null) {
+                warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, edge.line(), edge.column(),
+                        "Edge to empty subgraph ignored: " + emptyEndpoint));
+                continue;
+            }
+            List<String> chainFrom = containerChain(fromEndpoint);
+            List<String> chainTo = containerChain(toEndpoint);
+            String owner = null;
+            for (String c : chainFrom) {
+                if (chainTo.contains(c)) {
+                    owner = c;
+                    break;
+                }
+            }
+            String fromItem = resolveItem(fromEndpoint, owner);
+            String toItem = resolveItem(toEndpoint, owner);
+            if (fromItem.equals(toItem)) {
+                boolean selfNode = nodeInfos.containsKey(fromEndpoint) && nodeInfos.containsKey(toEndpoint)
+                        && fromEndpoint.equals(toEndpoint);
+                if (!selfNode) {
+                    String target = nodeInfos.containsKey(fromEndpoint) ? toEndpoint : fromEndpoint;
+                    throw new InternalParseException(edge.line(), edge.column(),
+                            "Edge cannot connect a subgraph to itself or its descendant: " + target);
+                }
+            }
+            EdgeRoute route = new EdgeRoute();
+            route.ownerId = owner;
+            route.fromItemId = fromItem;
+            route.toItemId = toItem;
+            route.fromConnector = !fromItem.equals(fromEndpoint);
+            route.toConnector = !toItem.equals(toEndpoint);
+            edgeRoutes.put(edge.index(), route);
+        }
+    }
+
+    private List<String> containerChain(String endpointId) {
+        List<String> chain = new ArrayList<>();
+        if (nodeInfos.containsKey(endpointId)) {
+            String cur = nodeInfos.get(endpointId).node.subgraphId();
+            while (cur != null) {
+                chain.add(cur);
+                FlowSubgraph sg = subgraphById.get(cur);
+                cur = sg == null ? null : sg.parentId();
+            }
+        } else if (subgraphById.containsKey(endpointId)) {
+            FlowSubgraph sg = subgraphById.get(endpointId);
+            String cur = sg.parentId();
+            while (cur != null) {
+                chain.add(cur);
+                FlowSubgraph parent = subgraphById.get(cur);
+                cur = parent == null ? null : parent.parentId();
+            }
+        }
+        chain.add(null);
+        return chain;
+    }
+
+    private String resolveItem(String endpointId, String ownerId) {
+        if (nodeInfos.containsKey(endpointId)) {
+            String container = nodeInfos.get(endpointId).node.subgraphId();
+            if (Objects.equals(container, ownerId)) {
+                return endpointId;
+            }
+            String cur = container;
+            while (cur != null) {
+                FlowSubgraph sg = subgraphById.get(cur);
+                String parent = sg == null ? null : sg.parentId();
+                if (Objects.equals(parent, ownerId)) {
+                    return cur;
+                }
+                cur = parent;
+            }
+            return endpointId;
+        }
+        FlowSubgraph sg = subgraphById.get(endpointId);
+        if (sg == null) {
+            return endpointId;
+        }
+        if (Objects.equals(sg.parentId(), ownerId)) {
+            return endpointId;
+        }
+        String cur = sg.parentId();
+        while (cur != null) {
+            FlowSubgraph curSg = subgraphById.get(cur);
+            String parent = curSg == null ? null : curSg.parentId();
+            if (Objects.equals(parent, ownerId)) {
+                return cur;
+            }
+            cur = parent;
+        }
+        return endpointId;
+    }
+
+    private List<PlainEdge> plainEdgesForOwner(String ownerId) {
+        List<PlainEdge> edges = new ArrayList<>();
+        for (FlowEdge edge : model.edges()) {
+            EdgeRoute route = edgeRoutes.get(edge.index());
+            if (route == null || !Objects.equals(route.ownerId, ownerId)) {
+                continue;
+            }
+            edges.add(new PlainEdge(edge.index(), route.fromItemId, route.toItemId, edge,
+                    FlowStyleResolver.edge(model, edge, ctx), route.fromConnector, route.toConnector));
+        }
+        return edges;
+    }
+
+    private void buildCluster(FlowSubgraph sg) {
+        if (clusterInfos.containsKey(sg.id())) {
+            return;
+        }
+        for (FlowSubgraph child : childSubgraphs.getOrDefault(sg.id(), List.of())) {
+            if (!emptySubgraphs.contains(child.id())) {
+                buildCluster(child);
+            }
+        }
+        ctx.checkDeadline();
+        NodeVisual visual = FlowStyleResolver.subgraph(model, sg, ctx);
+        TextBlock titleBlock = null;
+        FlowRichLabel richTitle = null;
+        double titleW;
+        double titleH;
+        String rawTitle = sg.title();
+        if (FlowRichLabel.isMarkdown(rawTitle)) {
+            richTitle = FlowRichLabel.parse(rawTitle.substring(1, rawTitle.length() - 1), sg.line(), sg.column(),
+                    warnings, measurer, visual.font(), config.wrappingWidth());
+            titleW = richTitle.width();
+            titleH = richTitle.height();
+        } else {
+            List<String> titleLines = LabelNormalizer.normalize(rawTitle, sg.line(), sg.column(), warnings,
+                    measurer, visual.font(), 0, true);
+            titleBlock = TextBlock.measure(measurer, visual.font(), titleLines);
+            titleW = titleBlock.width();
+            titleH = titleBlock.height();
+        }
+        List<PlainNode> items = new ArrayList<>();
+        for (NodeInfo ni : directNodesBySubgraph.getOrDefault(sg.id(), List.of())) {
+            items.add(new PlainNode(ni.node.id(), ni.width, ni.height, ni.shape, ni, null));
+        }
+        for (FlowSubgraph child : childSubgraphs.getOrDefault(sg.id(), List.of())) {
+            if (emptySubgraphs.contains(child.id())) {
+                continue;
+            }
+            ClusterInfo ci = clusterInfos.get(child.id());
+            items.add(new PlainNode(ci.id, ci.boxWidth, ci.boxHeight, Shape.RECT, null, ci));
+        }
+        List<PlainEdge> edges = plainEdgesForOwner(sg.id());
+        RenderedGraph inner = renderGraph(items, edges, effectiveDirections.get(sg.id()));
+        ClusterInfo info = new ClusterInfo();
+        info.subgraph = sg;
+        info.id = sg.id();
+        info.visual = visual;
+        info.direction = effectiveDirections.get(sg.id());
+        info.titleBlock = titleBlock;
+        info.richTitle = richTitle;
+        info.titleBand = CLUSTER_TITLE_TOP + titleH + CLUSTER_TITLE_GAP;
+        info.contentLayout = inner.layout;
+        info.contentWidth = inner.layout.width();
+        info.contentHeight = inner.layout.height();
+        info.boxWidth = Math.max(info.contentWidth + 2 * CLUSTER_PAD_X, titleW + 2 * CLUSTER_PAD_X);
+        info.boxHeight = info.titleBand + info.contentHeight + CLUSTER_BOTTOM_PAD;
+        info.entityRects = buildEntityRects(items, inner.rects);
+        clusterInfos.put(info.id, info);
+    }
+
+    private Map<String, Rect> buildEntityRects(List<PlainNode> items, Map<String, Rect> itemRects) {
+        Map<String, Rect> result = new LinkedHashMap<>();
+        for (PlainNode n : items) {
+            Rect r = itemRects.get(n.id);
+            if (r == null) {
+                continue;
+            }
+            if (n.real != null) {
+                result.put(n.id, r);
+            } else if (n.cluster != null) {
+                result.put(n.id, r);
+                ClusterInfo c = n.cluster;
+                double offX = r.x() + (r.width() - c.contentWidth) / 2.0;
+                double offY = r.y() + c.titleBand;
+                for (Map.Entry<String, Rect> me : c.entityRects.entrySet()) {
+                    result.put(me.getKey(), me.getValue().translate(offX, offY));
+                }
+            }
+        }
+        return result;
+    }
+
+    private LayoutDirection layoutDirection(Direction dir) {
+        return switch (dir) {
             case TB -> LayoutDirection.TB;
             case BT -> LayoutDirection.BT;
             case LR -> LayoutDirection.LR;
@@ -201,7 +413,7 @@ public final class FlowchartLayout {
         };
     }
 
-    private RenderedGraph renderGraph(List<PlainNode> nodes, List<PlainEdge> edges) {
+    private RenderedGraph renderGraph(List<PlainNode> nodes, List<PlainEdge> edges, Direction levelDirection) {
         ctx.checkDeadline();
         Map<String, PlainNode> nodeById = new LinkedHashMap<>();
         List<LayeredLayout.LNode> lnodes = new ArrayList<>();
@@ -211,10 +423,9 @@ public final class FlowchartLayout {
         }
         List<LayeredLayout.LEdge> ledges = new ArrayList<>();
         for (PlainEdge e : edges) {
-            ledges.add(new LayeredLayout.LEdge(e.index, e.fromId, e.toId));
+            ledges.add(new LayeredLayout.LEdge(e.index, e.fromId, e.toId, e.original.minLength()));
         }
-        LayoutDirection ld = layoutDirection();
-        LayeredLayout.Result layout = LayeredLayout.layout(lnodes, ledges, ld, ctx);
+        LayeredLayout.Result layout = LayeredLayout.layout(lnodes, ledges, layoutDirection(levelDirection), ctx);
         Map<String, Rect> rects = new LinkedHashMap<>(layout.rects());
 
         // ポート割当
@@ -225,7 +436,7 @@ public final class FlowchartLayout {
             }
             LayeredLayout.EdgePath info = layout.edges().get(e.index);
             boolean forward = info != null && info.forward();
-            Side outSide = flowSide(forward);
+            Side outSide = flowSide(forward, levelDirection);
             Side inSide = outSide.opposite();
             Rect fromRect = rects.get(e.fromId);
             Rect toRect = rects.get(e.toId);
@@ -270,10 +481,10 @@ public final class FlowchartLayout {
                 Placement p = new Placement();
                 p.cluster = n.cluster;
                 p.box = r;
-                p.offsetX = r.x() + (r.width() - n.cluster.contentLayout.width()) / 2.0;
+                p.offsetX = r.x() + (r.width() - n.cluster.contentWidth) / 2.0;
                 p.offsetY = r.y() + n.cluster.titleBand;
                 p.memberRects = new HashMap<>();
-                for (Map.Entry<String, Rect> me : n.cluster.memberLocalRects.entrySet()) {
+                for (Map.Entry<String, Rect> me : n.cluster.entityRects.entrySet()) {
                     p.memberRects.put(me.getKey(), me.getValue().translate(p.offsetX, p.offsetY));
                 }
                 placements.put(n.id, p);
@@ -293,8 +504,12 @@ public final class FlowchartLayout {
                 clusterVisuals.add(renderCluster(n.cluster, r, placements.get(n.id)));
             } else {
                 NodeInfo info = n.real;
-                freeVisuals.add(ShapeGeometry.render(r, info.shape, info.labelBlock, info.visual.font(),
-                        info.visual, fontFamily));
+                if (info.richLabel != null) {
+                    freeVisuals.add(ShapeGeometry.renderRich(r, info.shape, info.richLabel, info.visual, fontFamily));
+                } else {
+                    freeVisuals.add(ShapeGeometry.render(r, info.shape, info.labelBlock, info.visual.font(),
+                            info.visual, fontFamily));
+                }
             }
         }
 
@@ -304,7 +519,8 @@ public final class FlowchartLayout {
                 continue;
             }
             if (e.fromId.equals(e.toId)) {
-                renderSelfLoop(e, nodeById, rects, selfLoopCounts, edgeGroups, labelGroups, placedLabels);
+                renderSelfLoop(e, nodeById, rects, selfLoopCounts, edgeGroups, labelGroups, placedLabels,
+                        levelDirection);
                 continue;
             }
             LayeredLayout.EdgePath info = layout.edges().get(e.index);
@@ -319,10 +535,10 @@ public final class FlowchartLayout {
                 waypoints.addAll(info.vias());
             }
             waypoints.add(tp);
-            Path rawPath = buildPath(waypoints);
+            Path rawPath = buildPath(waypoints, levelDirection);
             EdgeVisual visual = e.visual;
-            boolean drawStart = !e.fromCluster && visual.style().start() != Marker.NONE;
-            boolean drawEnd = !e.toCluster && visual.style().end() != Marker.NONE;
+            boolean drawStart = !e.fromConnector && visual.style().start() != Marker.NONE;
+            boolean drawEnd = !e.toConnector && visual.style().end() != Marker.NONE;
             double startBackoff = drawStart ? markerBackoff(visual.style().start()) : 0.0;
             double endBackoff = drawEnd ? markerBackoff(visual.style().end()) : 0.0;
             Path strokePath = rawPath;
@@ -333,10 +549,9 @@ public final class FlowchartLayout {
                 strokePath = PathUtils.trimStart(strokePath, startBackoff);
             }
             List<SceneNode> group = new ArrayList<>();
-            // 始点クラスタの内部コネクタ
-            if (e.fromCluster) {
+            if (e.fromConnector) {
                 List<SceneNode> connector = renderConnectorForCluster(e, true, placements, rects, sp, visual,
-                        nodeById);
+                        nodeById, levelDirection);
                 group.addAll(connector);
             }
             group.add(new PathNode(strokePath, null, visual.stroke()));
@@ -348,26 +563,33 @@ public final class FlowchartLayout {
                 double[] endTravel = PathUtils.tangentAtEnd(rawPath);
                 group.addAll(markerNodes(tp, endTravel[0], endTravel[1], visual.style().end(), visual));
             }
-            // 終点クラスタの内部コネクタ
-            if (e.toCluster) {
+            if (e.toConnector) {
                 List<SceneNode> connector = renderConnectorForCluster(e, false, placements, rects, tp, visual,
-                        nodeById);
+                        nodeById, levelDirection);
                 group.addAll(connector);
             }
             if (!group.isEmpty()) {
                 edgeGroups.add(Group.identified(group));
             }
-            // ラベル
             if (e.original.label() != null) {
-                List<String> lines = LabelNormalizer.normalize(e.original.label(), e.original.line(),
-                        e.original.column(), warnings, measurer, visual.labelFont(), 0);
-                boolean hasText = lines.stream().anyMatch(s -> !s.isEmpty());
-                if (hasText) {
-                    TextBlock block = TextBlock.measure(measurer, visual.labelFont(), lines);
-                    List<Rect> avoid = new ArrayList<>(rects.values());
-                    SceneNode labelNode = placeEdgeLabel(rawPath, block, visual, avoid, placedLabels,
-                            labelGroups);
-                    // labelGroups へ追加済み
+                String raw = FlowRichLabel.unwrapEdgeLabel(e.original.label());
+                if (FlowRichLabel.isMarkdown(raw)) {
+                    FlowRichLabel rich = FlowRichLabel.parse(raw.substring(1, raw.length() - 1),
+                            e.original.line(), e.original.column(), warnings, measurer, visual.labelFont(),
+                            config.wrappingWidth());
+                    if (rich.hasText()) {
+                        List<Rect> avoid = new ArrayList<>(rects.values());
+                        placeRichEdgeLabel(rawPath, rich, visual, avoid, placedLabels, labelGroups);
+                    }
+                } else {
+                    List<String> lines = LabelNormalizer.normalize(e.original.label(), e.original.line(),
+                            e.original.column(), warnings, measurer, visual.labelFont(), 0, true);
+                    boolean hasText = lines.stream().anyMatch(s -> !s.isEmpty());
+                    if (hasText) {
+                        TextBlock block = TextBlock.measure(measurer, visual.labelFont(), lines);
+                        List<Rect> avoid = new ArrayList<>(rects.values());
+                        placeEdgeLabel(rawPath, block, visual, avoid, placedLabels, labelGroups);
+                    }
                 }
             }
         }
@@ -395,29 +617,31 @@ public final class FlowchartLayout {
 
     private List<SceneNode> renderConnectorForCluster(PlainEdge e, boolean sourceSide, Map<String, Placement> placements,
                                                       Map<String, Rect> rects, Pt clusterBoundary, EdgeVisual visual,
-                                                      Map<String, PlainNode> nodeById) {
+                                                      Map<String, PlainNode> nodeById, Direction levelDirection) {
         String clusterId = sourceSide ? e.fromId : e.toId;
         String memberId = sourceSide ? e.original.from() : e.original.to();
         Placement placement = placements.get(clusterId);
-        NodeInfo info = nodeInfos.get(memberId);
-        if (placement == null || info == null) {
+        if (placement == null) {
             return List.of();
         }
         Rect memberRect = placement.memberRects.get(memberId);
         if (memberRect == null) {
             return List.of();
         }
-        Side side = chooseSide(memberRect, clusterBoundary);
-        Pt memberPort = ShapeGeometry.port(memberRect, info.shape, side, 0.5);
+        NodeInfo info = nodeInfos.get(memberId);
+        Shape shape = info == null ? Shape.RECT : info.shape;
+        Side side = chooseSide(memberRect, clusterBoundary, levelDirection);
+        Pt memberPort = ShapeGeometry.port(memberRect, shape, side, 0.5);
         Marker marker = sourceSide ? visual.style().start() : visual.style().end();
         if (sourceSide) {
-            return renderConnector(memberPort, clusterBoundary, true, marker, visual);
+            return renderConnector(memberPort, clusterBoundary, true, marker, visual, levelDirection);
         }
-        return renderConnector(clusterBoundary, memberPort, false, marker, visual);
+        return renderConnector(clusterBoundary, memberPort, false, marker, visual, levelDirection);
     }
 
-    private List<SceneNode> renderConnector(Pt from, Pt to, boolean markerAtFrom, Marker marker, EdgeVisual visual) {
-        Path raw = buildPath(List.of(from, to));
+    private List<SceneNode> renderConnector(Pt from, Pt to, boolean markerAtFrom, Marker marker, EdgeVisual visual,
+                                            Direction levelDirection) {
+        Path raw = buildPath(List.of(from, to), levelDirection);
         List<SceneNode> nodes = new ArrayList<>();
         Path strokePath = raw;
         if (marker != Marker.NONE) {
@@ -441,15 +665,15 @@ public final class FlowchartLayout {
         return nodes;
     }
 
-    private Side chooseSide(Rect memberRect, Pt boundaryPoint) {
-        if (direction.horizontal()) {
+    private Side chooseSide(Rect memberRect, Pt boundaryPoint, Direction levelDirection) {
+        if (levelDirection.horizontal()) {
             return boundaryPoint.x() < memberRect.centerX() ? Side.LEFT : Side.RIGHT;
         }
         return boundaryPoint.y() < memberRect.centerY() ? Side.TOP : Side.BOTTOM;
     }
 
-    private Side flowSide(boolean forward) {
-        return switch (direction) {
+    private Side flowSide(boolean forward, Direction levelDirection) {
+        return switch (levelDirection) {
             case TB -> forward ? Side.BOTTOM : Side.TOP;
             case BT -> forward ? Side.TOP : Side.BOTTOM;
             case LR -> forward ? Side.RIGHT : Side.LEFT;
@@ -459,12 +683,15 @@ public final class FlowchartLayout {
 
     private SceneNode renderCluster(ClusterInfo cluster, Rect rect, Placement placement) {
         List<SceneNode> items = new ArrayList<>();
-        Fill fill = Fill.of(palette.clusterFill());
-        Stroke stroke = new Stroke(palette.clusterStroke(), 1.0, 1.2, List.of(), LineCap.ROUND, LineJoin.ROUND);
-        items.add(RectNode.rounded(rect.x(), rect.y(), rect.width(), rect.height(), 8.0, fill, stroke));
-        TextNode title = TextNode.fromBlock(rect.x() + CLUSTER_PAD_X, rect.y() + CLUSTER_TITLE_TOP, Anchor.START,
-                cluster.titleBlock, cluster.titleFont, fontFamily, Fill.of(palette.clusterText()));
-        items.add(title);
+        items.add(RectNode.rounded(rect.x(), rect.y(), rect.width(), rect.height(), 8.0, cluster.visual.fill(),
+                cluster.visual.stroke()));
+        if (cluster.richTitle != null) {
+            cluster.richTitle.render(items, rect.x() + CLUSTER_PAD_X, rect.y() + CLUSTER_TITLE_TOP, Anchor.START,
+                    cluster.visual.font(), fontFamily, cluster.visual.textFill());
+        } else {
+            items.add(TextNode.fromBlock(rect.x() + CLUSTER_PAD_X, rect.y() + CLUSTER_TITLE_TOP, Anchor.START,
+                    cluster.titleBlock, cluster.visual.font(), fontFamily, cluster.visual.textFill()));
+        }
         for (SceneNode n : cluster.contentLayout.nodes()) {
             items.add(SceneOps.translate(n, placement.offsetX, placement.offsetY));
         }
@@ -478,13 +705,45 @@ public final class FlowchartLayout {
                                      List<Rect> placedLabels, List<SceneNode> labelGroups) {
         double padX = 4.0;
         double padY = 2.0;
+        Rect bestBox = chooseLabelBox(path, block.width(), block.height(), nodeRects, placedLabels);
+        placedLabels.add(bestBox);
+        List<SceneNode> items = new ArrayList<>();
+        items.add(RectNode.rounded(bestBox.x(), bestBox.y(), bestBox.width(), bestBox.height(), 3.0,
+                visual.labelBackground(), null));
+        TextNode text = TextNode.fromBlock(bestBox.centerX(), bestBox.centerY() - block.height() / 2.0,
+                Anchor.MIDDLE, block, visual.labelFont(), fontFamily, visual.textFill());
+        items.add(text);
+        Group g = Group.identified(items);
+        labelGroups.add(g);
+        return g;
+    }
+
+    private SceneNode placeRichEdgeLabel(Path path, FlowRichLabel label, EdgeVisual visual, List<Rect> nodeRects,
+                                         List<Rect> placedLabels, List<SceneNode> labelGroups) {
+        double padY = 2.0;
+        Rect bestBox = chooseLabelBox(path, label.width(), label.height(), nodeRects, placedLabels);
+        placedLabels.add(bestBox);
+        List<SceneNode> items = new ArrayList<>();
+        items.add(RectNode.rounded(bestBox.x(), bestBox.y(), bestBox.width(), bestBox.height(), 3.0,
+                visual.labelBackground(), null));
+        label.render(items, bestBox.centerX(), bestBox.y() + padY, Anchor.MIDDLE, visual.labelFont(), fontFamily,
+                visual.textFill());
+        Group g = Group.identified(items);
+        labelGroups.add(g);
+        return g;
+    }
+
+    private Rect chooseLabelBox(Path path, double labelW, double labelH, List<Rect> nodeRects,
+                                List<Rect> placedLabels) {
+        double padX = 4.0;
+        double padY = 2.0;
         List<Pt> samples = PathUtils.flatten(path, 12);
         double bestScore = Double.POSITIVE_INFINITY;
         Rect bestBox = null;
         for (double f : LABEL_FRACTIONS) {
             Pt p = PathUtils.pointAtFraction(samples, f);
-            Rect box = new Rect(p.x() - block.width() / 2.0 - padX, p.y() - block.height() / 2.0 - padY,
-                    block.width() + 2 * padX, block.height() + 2 * padY);
+            Rect box = new Rect(p.x() - labelW / 2.0 - padX, p.y() - labelH / 2.0 - padY,
+                    labelW + 2 * padX, labelH + 2 * padY);
             double score = 0;
             for (Rect nr : nodeRects) {
                 if (box.intersects(nr.expand(2.0))) {
@@ -503,18 +762,9 @@ public final class FlowchartLayout {
         }
         if (bestBox == null) {
             Pt p = PathUtils.pointAtFraction(samples, 0.5);
-            bestBox = new Rect(p.x() - block.width() / 2.0, p.y() - block.height() / 2.0, block.width(), block.height());
+            bestBox = new Rect(p.x() - labelW / 2.0, p.y() - labelH / 2.0, labelW, labelH);
         }
-        placedLabels.add(bestBox);
-        List<SceneNode> items = new ArrayList<>();
-        items.add(RectNode.rounded(bestBox.x(), bestBox.y(), bestBox.width(), bestBox.height(), 3.0,
-                visual.labelBackground(), null));
-        TextNode text = TextNode.fromBlock(bestBox.centerX(), bestBox.centerY() - block.height() / 2.0,
-                Anchor.MIDDLE, block, visual.labelFont(), fontFamily, visual.textFill());
-        items.add(text);
-        Group g = Group.identified(items);
-        labelGroups.add(g);
-        return g;
+        return bestBox;
     }
 
     private static double overlapArea(Rect a, Rect b) {
@@ -525,7 +775,7 @@ public final class FlowchartLayout {
 
     private void renderSelfLoop(PlainEdge e, Map<String, PlainNode> nodeById, Map<String, Rect> rects,
                                 Map<String, Integer> selfLoopCounts, List<SceneNode> edgeGroups,
-                                List<SceneNode> labelGroups, List<Rect> placedLabels) {
+                                List<SceneNode> labelGroups, List<Rect> placedLabels, Direction levelDirection) {
         PlainNode node = nodeById.get(e.fromId);
         if (node == null || node.cluster != null) {
             return;
@@ -536,7 +786,7 @@ public final class FlowchartLayout {
         Shape shape = node.real.shape;
         Path raw;
         Pt labelCenter;
-        boolean horizontal = direction.horizontal();
+        boolean horizontal = levelDirection.horizontal();
         double extension = 30.0 + 18.0 * k;
         if (!horizontal) {
             Pt start = ShapeGeometry.port(r, shape, Side.RIGHT, 0.32);
@@ -582,8 +832,35 @@ public final class FlowchartLayout {
         }
         edgeGroups.add(Group.identified(group));
         if (e.original.label() != null) {
+            String rawLabel = FlowRichLabel.unwrapEdgeLabel(e.original.label());
+            if (FlowRichLabel.isMarkdown(rawLabel)) {
+                FlowRichLabel rich = FlowRichLabel.parse(rawLabel.substring(1, rawLabel.length() - 1),
+                        e.original.line(), e.original.column(), warnings, measurer, visual.labelFont(),
+                        config.wrappingWidth());
+                if (rich.hasText()) {
+                    double padX = 4.0;
+                    double padY = 2.0;
+                    Rect box;
+                    if (!horizontal) {
+                        box = new Rect(labelCenter.x() - padX, labelCenter.y() - rich.height() / 2.0 - padY,
+                                rich.width() + 2 * padX, rich.height() + 2 * padY);
+                    } else {
+                        box = new Rect(labelCenter.x() - rich.width() / 2.0 - padX, labelCenter.y() - padY,
+                                rich.width() + 2 * padX, rich.height() + 2 * padY);
+                    }
+                    placedLabels.add(box);
+                    List<SceneNode> items = new ArrayList<>();
+                    items.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), 3.0,
+                            visual.labelBackground(), null));
+                    double top = horizontal ? labelCenter.y() : labelCenter.y() - rich.height() / 2.0;
+                    rich.render(items, labelCenter.x(), top, horizontal ? Anchor.MIDDLE : Anchor.START,
+                            visual.labelFont(), fontFamily, visual.textFill());
+                    labelGroups.add(Group.identified(items));
+                }
+                return;
+            }
             List<String> lines = LabelNormalizer.normalize(e.original.label(), e.original.line(), e.original.column(),
-                    warnings, measurer, visual.labelFont(), 0);
+                    warnings, measurer, visual.labelFont(), 0, true);
             if (lines.stream().anyMatch(s -> !s.isEmpty())) {
                 TextBlock block = TextBlock.measure(measurer, visual.labelFont(), lines);
                 double padX = 4.0;
@@ -591,13 +868,11 @@ public final class FlowchartLayout {
                 Rect box;
                 TextNode labelText;
                 if (!horizontal) {
-                    // ループの右側に左揃えで置く
                     box = new Rect(labelCenter.x() - padX, labelCenter.y() - block.height() / 2.0 - padY,
                             block.width() + 2 * padX, block.height() + 2 * padY);
                     labelText = TextNode.fromBlock(labelCenter.x(), labelCenter.y() - block.height() / 2.0,
                             Anchor.START, block, visual.labelFont(), fontFamily, visual.textFill());
                 } else {
-                    // ループの下に中央揃えで置く
                     box = new Rect(labelCenter.x() - block.width() / 2.0 - padX, labelCenter.y() - padY,
                             block.width() + 2 * padX, block.height() + 2 * padY);
                     labelText = TextNode.fromBlock(labelCenter.x(), labelCenter.y(), Anchor.MIDDLE,
@@ -605,7 +880,8 @@ public final class FlowchartLayout {
                 }
                 placedLabels.add(box);
                 List<SceneNode> items = new ArrayList<>();
-                items.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), 3.0, visual.labelBackground(), null));
+                items.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), 3.0, visual.labelBackground(),
+                        null));
                 items.add(labelText);
                 labelGroups.add(Group.identified(items));
             }
@@ -663,7 +939,6 @@ public final class FlowchartLayout {
         }
         double px = -dirY;
         double py = dirX;
-        double[] dash = new double[0];
         Stroke markerStroke = new Stroke(visual.stroke().color(), visual.stroke().opacity(),
                 Math.max(1.5, visual.stroke().width()), List.of(), LineCap.ROUND, LineJoin.ROUND);
         switch (marker) {
@@ -701,7 +976,7 @@ public final class FlowchartLayout {
     /**
      * 経路点から曲線設定に応じたパスを作る。
      */
-    private Path buildPath(List<Pt> pts) {
+    private Path buildPath(List<Pt> pts, Direction levelDirection) {
         Path.Builder b = Path.builder();
         Pt first = pts.get(0);
         b.moveTo(first.x(), first.y());
@@ -730,17 +1005,17 @@ public final class FlowchartLayout {
             }
             case STEP, STEP_BEFORE, STEP_AFTER -> {
                 for (int i = 0; i + 1 < pts.size(); i++) {
-                    addStep(b, pts.get(i), pts.get(i + 1));
+                    addStep(b, pts.get(i), pts.get(i + 1), levelDirection);
                 }
             }
         }
         return b.build();
     }
 
-    private void addStep(Path.Builder b, Pt a, Pt c) {
+    private void addStep(Path.Builder b, Pt a, Pt c, Direction levelDirection) {
         double dx = c.x() - a.x();
         double dy = c.y() - a.y();
-        boolean horizontal = direction.horizontal();
+        boolean horizontal = levelDirection.horizontal();
         if (Math.abs(dx) < 0.5 || Math.abs(dy) < 0.5) {
             b.lineTo(c.x(), c.y());
             return;
@@ -792,16 +1067,18 @@ public final class FlowchartLayout {
         Shape shape;
         List<String> labelLines;
         TextBlock labelBlock;
+        FlowRichLabel richLabel;
         double width;
         double height;
 
         NodeInfo(FlowNode node, NodeVisual visual, Shape shape, List<String> labelLines, TextBlock labelBlock,
-                 double width, double height) {
+                 FlowRichLabel richLabel, double width, double height) {
             this.node = node;
             this.visual = visual;
             this.shape = shape;
             this.labelLines = labelLines;
             this.labelBlock = labelBlock;
+            this.richLabel = richLabel;
             this.width = width;
             this.height = height;
         }
@@ -810,11 +1087,15 @@ public final class FlowchartLayout {
     private static final class ClusterInfo {
         FlowSubgraph subgraph;
         String id;
+        NodeVisual visual;
+        Direction direction;
         TextBlock titleBlock;
-        FontSpec titleFont;
+        FlowRichLabel richTitle;
         double titleBand;
         DiagramLayout contentLayout;
-        Map<String, Rect> memberLocalRects;
+        double contentWidth;
+        double contentHeight;
+        Map<String, Rect> entityRects;
         double boxWidth;
         double boxHeight;
     }
@@ -843,19 +1124,27 @@ public final class FlowchartLayout {
         final String toId;
         final FlowEdge original;
         final EdgeVisual visual;
-        final boolean fromCluster;
-        final boolean toCluster;
+        final boolean fromConnector;
+        final boolean toConnector;
 
         PlainEdge(int index, String fromId, String toId, FlowEdge original, EdgeVisual visual,
-                  boolean fromCluster, boolean toCluster) {
+                  boolean fromConnector, boolean toConnector) {
             this.index = index;
             this.fromId = fromId;
             this.toId = toId;
             this.original = original;
             this.visual = visual;
-            this.fromCluster = fromCluster;
-            this.toCluster = toCluster;
+            this.fromConnector = fromConnector;
+            this.toConnector = toConnector;
         }
+    }
+
+    private static final class EdgeRoute {
+        String ownerId;
+        String fromItemId;
+        String toItemId;
+        boolean fromConnector;
+        boolean toConnector;
     }
 
     private record RenderedGraph(DiagramLayout layout, Map<String, Rect> rects) {

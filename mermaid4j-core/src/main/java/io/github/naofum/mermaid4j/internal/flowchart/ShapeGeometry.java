@@ -48,8 +48,10 @@ final class ShapeGeometry {
     }
 
     static Size size(Shape shape, TextBlock block) {
-        double textW = block.width();
-        double textH = block.height();
+        return size(shape, block.width(), block.height());
+    }
+
+    static Size size(Shape shape, double textW, double textH) {
         return switch (shape) {
             case RECT -> new Size(Math.max(40, textW + 32), Math.max(36, textH + 20));
             case ROUND -> new Size(Math.max(40, textW + 32), Math.max(36, textH + 20));
@@ -136,15 +138,31 @@ final class ShapeGeometry {
      * ノードの図形とラベルをシーンノードとして描画する。
      */
     static Group render(Rect rect, Shape shape, TextBlock label, FontSpec font, NodeVisual visual, String fontFamily) {
+        List<SceneNode> nodes = new ArrayList<>();
+        appendShape(rect, shape, visual.fill(), visual.stroke(), nodes);
+        double topY = rect.centerY() + textOffsetY(shape, rect) - label.height() / 2.0;
+        TextNode text = TextNode.fromBlock(rect.centerX(), topY, Anchor.MIDDLE, label, font, fontFamily,
+                visual.textFill());
+        nodes.add(text);
+        return Group.identified(nodes);
+    }
+
+    /** Markdown ラベルのノードを描画する。 */
+    static Group renderRich(Rect rect, Shape shape, FlowRichLabel label, NodeVisual visual, String fontFamily) {
+        List<SceneNode> nodes = new ArrayList<>();
+        appendShape(rect, shape, visual.fill(), visual.stroke(), nodes);
+        double topY = rect.centerY() + textOffsetY(shape, rect) - label.height() / 2.0;
+        label.render(nodes, rect.centerX(), topY, Anchor.MIDDLE, visual.font(), fontFamily, visual.textFill());
+        return Group.identified(nodes);
+    }
+
+    private static void appendShape(Rect rect, Shape shape, Fill fill, Stroke stroke, List<SceneNode> nodes) {
         double x = rect.x();
         double y = rect.y();
         double w = rect.width();
         double h = rect.height();
         double cx = rect.centerX();
         double cy = rect.centerY();
-        Fill fill = visual.fill();
-        Stroke stroke = visual.stroke();
-        List<SceneNode> nodes = new ArrayList<>();
         switch (shape) {
             case RECT -> nodes.add(RectNode.plain(x, y, w, h, fill, stroke));
             case ROUND -> nodes.add(RectNode.rounded(x, y, w, h, roundRadius(h), fill, stroke));
@@ -218,10 +236,6 @@ final class ShapeGeometry {
             }
             default -> throw new IllegalStateException("Unknown shape: " + shape);
         }
-        double topY = cy + textOffsetY(shape, rect) - label.height() / 2.0;
-        TextNode text = TextNode.fromBlock(cx, topY, Anchor.MIDDLE, label, font, fontFamily, visual.textFill());
-        nodes.add(text);
-        return Group.identified(nodes);
     }
 
     private static PathNode lineNode(double x1, double y1, double x2, double y2, Stroke stroke) {

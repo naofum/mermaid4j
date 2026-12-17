@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt` に加え、v0.4 では `sequenceDiagram` の P1 構文（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分）を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文に加え、v0.5 開発版では `flowchart` の P1 構文（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフ / エッジ ID のスタイル、最小長、追加の矢印組み合わせ、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）を実装します。
 
-v0.1〜v0.3 の P0 構文はそのまま維持します。
+v0.1〜v0.4 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -155,6 +155,25 @@ flowchart LR
 | `x--x` | 実線 | 両端にクロス |
 | `~~~` | 不可視 | なし（レイアウトにのみ参加） |
 
+#### 追加の終端と最小長（P1）
+
+- 左端の記号 `<`（矢印）、`o`（円）、`x`（クロス）と、右端の記号 `>`（矢印）、`o`（円）、`x`（クロス）を、実線 `-`・太線 `=`・点線 `-.` と自由に組み合わせられます（例: `<-.->`、`o-->`、`x==x`、`o-.->`、`<==>`）。左端だけ（`<--`）、右端だけ（`--o`）、両端なし（`---`）も書けます。
+- 線の記号を余分に重ねると、そのエッジの最小長（層の数）を指定できます。長さは 1〜10 です。`--->` / `---->` は 2 / 3、`-..->` は 2、`===>` は 2 です。長さ 1 を超える長さは 10 を上限とし、超える場合は `MermaidParseException` になります。
+- インラインラベルでは、閉じる側の記号で長さを指定します（例: `B -- No ----> E`）。
+
+#### エッジ ID（P1）
+
+```mermaid
+flowchart LR
+  A e1@--> B
+  B e2@-- ラベル --> C
+  linkStyle e1 stroke:#d32f2f,stroke-width:2px
+  style e2 stroke:#1565c0
+```
+
+- 送信元ノードの後に `エッジID@` を置いて演算子を続けます。エッジ ID は `[A-Za-z_][A-Za-z0-9_-]*` で、図全体で一意かつノード・サブグラフ ID と重複しない必要があります。
+- エッジ ID は `linkStyle` / `style` / `class` の対象にできます（後述）。
+
 #### ラベル
 
 ```mermaid
@@ -185,27 +204,35 @@ flowchart LR
 - 同じノード対への複数のエッジ宣言は、別々の多重エッジとして描きます。
 - 自己ループ（`A --> A`）に対応します。
 
-### 2.4 サブグラフ（P0: フラットのみ）
+### 2.4 サブグラフ
 
 ```mermaid
 flowchart TB
   subgraph front [フロントエンド]
-    A[画面] --> B[状態管理]
+    direction LR
+    subgraph ui [UI]
+      A[画面] --> B[状態管理]
+    end
+    subgraph logic [ロジック]
+      C[検証]
+    end
+    B --> C
   end
   subgraph back [バックエンド]
-    C[API] --> D[(DB)]
+    D[API] --> E[(DB)]
   end
-  B --> C
+  front --> back
+  C --> D
 ```
 
-- 書式は `subgraph ID [タイトル]`、`subgraph ID`、`subgraph タイトル`。`end` で閉じます。
-- サブグラフ内で参照・宣言されたノードは、そのサブグラフに属します。
-- 外で宣言済みのノードをサブグラフ内で参照すると、そのサブグラフに移ります。複数のサブグラフ内で参照された場合は、最後に参照されたサブグラフに属します。
-- サブグラフをまたぐエッジを描けます。
-- ノードを持たないサブグラフは描画せず、`DIRECTIVE_IGNORED` 警告を出します。
-- サブグラフ ID とノード ID の重複はエラーです。
-
-P1 以降: 入れ子サブグラフ、`direction` によるサブグラフ内の方向指定、サブグラフ ID を端点とするエッジ、サブグラフへのスタイル適用。
+- 書式は `subgraph ID [タイトル]`、`subgraph ID`、`subgraph タイトル`。`end` で閉じます。サブグラフは任意の深さに入れ子にできます。
+- サブグラフ内で参照・宣言されたノードは、その時点で最も内側のサブグラフに属します。外側のサブグラフで再参照すると外側に移り、トップレベルで再参照しても所属は変わりません（P0 のフラットなサブグラフと同じ規則）。
+- サブグラフ ID はノード ID と重複してはならず、図全体で一意です（重複は `MermaidParseException`）。
+- サブグラフ内では `direction TB` / `TD` / `BT` / `LR` / `RL` を指定できます。指定しないサブグラフは親の方向（トップレベルはヘッダーの方向）を引き継ぎます。`direction` はサブグラフ内でのみ書けます。
+- サブグラフをまたぐエッジ、入れ子のサブグラフをまたぐエッジを描けます。サブグラフの外側にあるノードは、最も外側のサブグラフの境界に接続し、内部のノードへは境界からコネクタで結びます。
+- サブグラフ ID をエッジの端点にできます（例: `front --> back`、`front --> D`）。サブグラフを端点にするには、そのサブグラフを先に宣言しておく必要があります。サブグラフ自体を自分の子孫（自分自身を含む）に接続するエッジは `MermaidParseException` です。入れ子のサブグラフを外から指す場合も、外側のサブグラフ境界から対象サブグラフの境界へコネクタを描きます。
+- 空のサブグラフ（直接のノードも、内容のある子サブグラフも持たないサブグラフ）は描画せず、`DIRECTIVE_IGNORED` 警告を出します。空のサブグラフを端点とするエッジは `REFERENCE_UNKNOWN` 警告を出して無視します。
+- サブグラフには `style サブグラフID プロパティ...` と `class` / `classDef` を適用できます（塗り・枠線・タイトル文字の色とフォント）。指定できるプロパティは §2.5 と [SPEC.md](SPEC.md) §9.2 の許可リストのみです。
 
 ### 2.5 スタイル
 
@@ -227,11 +254,18 @@ flowchart LR
 | `style ノード プロパティ...` | ノードにインラインスタイルを適用（クラスより優先） |
 | `linkStyle default プロパティ...` | 全エッジの既定スタイル |
 | `linkStyle 番号 プロパティ...` | 番号（0 始まり、宣言順）のエッジに適用 |
+| `linkStyle 番号[,番号...] プロパティ...` | 複数の番号・エッジ ID をカンマ区切りで指定して適用（P1） |
+| `linkStyle エッジID[,エッジID...] プロパティ...` | エッジ ID で指定して適用（P1） |
+| `style サブグラフID プロパティ...` | サブグラフのインラインスタイルを適用（P1） |
+| `class サブグラフID 名前` | サブグラフにクラスを適用（P1） |
+| `style エッジID プロパティ...` | エッジ ID にインラインスタイルを適用（P1） |
+| `class エッジID 名前` | エッジ ID にクラスを適用（P1） |
 
-- 指定できるプロパティは [SPEC.md](SPEC.md) §9.2 の許可リストのみです。
+- 指定できるプロパティは [SPEC.md](SPEC.md) §9.2 の許可リストのみです。エッジに適用するプロパティは [SPEC.md](SPEC.md) §9.3 の範囲だけを使い、それ以外は `STYLE_UNSUPPORTED` 警告で無視します。
 - プロパティはカンマ区切りで、`rgb(255, 0, 0)` のような括弧内のカンマは区切りとして扱いません。
-- 存在しないクラス・ノード・エッジ番号への指定は無視して `REFERENCE_UNKNOWN` 警告を出します。
-- P1: `linkStyle` の複数番号指定。
+- 存在しないクラス・ノード・サブグラフ・エッジ番号・エッジ ID への指定は無視して `REFERENCE_UNKNOWN` 警告を出します。
+- エッジのスタイル適用順は「テーマ → `linkStyle default` → `class` で付けたクラス（指定順） → `style`（インライン） → `linkStyle` の個別指定（後勝ち）」です。サブグラフは「テーマ → `class`（指定順） → `style`（インライン）」で、後勝ちです。
+- `classDef` をエッジに適用した場合、エッジに意味のあるプロパティだけを使います。
 
 ### 2.6 無視するディレクティブ
 
@@ -240,16 +274,44 @@ click A "https://example.com" "説明"
 ```
 
 - `click` によるリンク、コールバック、`href`、`call` は出力せず、`DIRECTIVE_IGNORED` 警告を出します（P0）。
-- `accTitle`、`accDescr` は P1。
 
-### 2.7 flowchart の P1 / P2 構文
+### 2.7 Markdown 文字列とエンティティコード（P1）
+
+```mermaid
+flowchart LR
+  A["`**太字**と*斜体*の
+  2 行目`"] -->|"`**エッジ**`"| B["A #quot;quoted#quot; / #9829;"]
+  subgraph s ["`サブグラフの **名前**`"]
+    B
+  end
+```
+
+- Markdown 文字列は二重引用符で囲み、その内容をさらにバッククォート 1 個で囲んだ文字列です（ノード・エッジ・サブグラフタイトルで使えます）。エッジの `|...|` やインラインラベルでは `"`...`"` のように書きます。
+- 内容の実際の改行と `<br>` 系は改行として扱い、長い行は `flowchart.wrappingWidth` で折り返します。`**太字**`、`*斜体*`、`_斜体_` を解釈し、SVG では太字・斜体のテキスト断片として描きます。`\*`、`\_`、`\\` はエスケープです。対応しない記号や閉じていないマーカーはそのまま表示します。
+- エンティティコードは `#名前;` または 10 進数の `#番号;` で、ラベル・サブグラフタイトル・Markdown 文字列の中に書けます。名前は `quot` / `amp` / `lt` / `gt` / `apos`、`nbsp` / `copy` / `reg` / `trade` / `hellip` / `mdash` / `ndash` / `lsquo` / `rsquo` / `ldquo` / `rdquo` / `bull` / `times` / `divide` / `deg` / `plusmn` / `hearts` / `spades` / `clubs` / `diams` / `larr` / `rarr` / `uarr` / `darr` / `harr` / `infin` / `le` / `ge` / `ne` / `middot` / `laquo` / `raquo` / `euro` / `pound` / `yen` / `cent` / `sect` / `para` / `micro` に対応します。
+- エンティティコードは HTML タグ除去の後に 1 回だけ文字へ変換され、マークアップとして再解釈されません。未知の名前や XML 1.0 で許されない番号はそのまま表示します。
+
+### 2.8 アクセシビリティ（`accTitle` / `accDescr`）（P1）
+
+```mermaid
+flowchart LR
+  accTitle: 処理の流れ
+  accDescr {
+    2 行目の説明も書けます。
+  }
+  A --> B
+```
+
+- `accTitle: テキスト` / `accTitle テキスト` と `accDescr: テキスト` / `accDescr テキスト` を指定できます。`{` ... `}` で複数行のテキストを囲むこともできます（複数行は改行を保ちます）。空のテキストはエラーです。
+- 複数回指定した場合は最後のものを採用します。
+- `accTitle` は SVG の `<title>`、`accDescr` は SVG の `<desc>` に出力します。図の上部に描くタイトル（Front Matter の `title`）とは独立で、視覚的なタイトルはそのまま描画されます。`accTitle` がない場合は従来どおり図のタイトルを `<title>` に使います。
+
+### 2.9 flowchart の P1 / P2 構文
 
 | 区分 | 構文 |
 |---|---|
-| P1 | 入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID へのエッジ、サブグラフへの `style` / `class` |
-| P1 | エッジ ID（`A e1@--> B`）、エッジの最小長（`---->` などの余分なダッシュ）、追加の双方向・円端・クロス端の組み合わせ、`linkStyle` の複数番号 |
-| P1 | エンティティコード（`#quot;`、`#9829;` など）、Markdown 文字列（`` "`**太字**`" ``）、`accTitle` / `accDescr` |
-| P2 | 生 HTML ラベル、`<b>` などのインライン書式、アイコン、FontAwesome、`@{ shape: ... }` の新図形構文、`flowchart-elk` |
+| P1（実装済み） | 入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID へのエッジ、サブグラフへの `style` / `class`、エッジ ID、最小長（1〜10）、追加の双方向・円端・クロス端の組み合わせ、`linkStyle` の複数番号・エッジ ID、エンティティコード、Markdown 文字列、`accTitle` / `accDescr` |
+| P2 | 生 HTML ラベル、`<b>` などのインライン書式、アイコン、FontAwesome、`@{ shape: ... }` の新図形構文、collapsible subgraph、`flowchart-elk` |
 
 ## 3. Sequence Diagram
 

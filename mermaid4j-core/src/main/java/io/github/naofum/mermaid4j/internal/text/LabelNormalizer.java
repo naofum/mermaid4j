@@ -49,6 +49,17 @@ public final class LabelNormalizer {
      */
     public static List<String> normalize(String raw, int line, int column, List<RenderWarning> warnings,
                                          TextMeasurer measurer, FontSpec font, double maxWidth) {
+        return normalize(raw, line, column, warnings, measurer, font, maxWidth, false);
+    }
+
+    /**
+     * ラベルを正規化し、行のリストを返す。
+     *
+     * @param decodeEntities true なら HTML タグ除去後にエンティティコードを変換する
+     */
+    public static List<String> normalize(String raw, int line, int column, List<RenderWarning> warnings,
+                                         TextMeasurer measurer, FontSpec font, double maxWidth,
+                                         boolean decodeEntities) {
         String value = raw == null ? "" : raw;
         value = XmlUtil.sanitize(value).replace("\r\n", "\n").replace('\r', '\n');
         value = BR.matcher(value).replaceAll("\n");
@@ -59,6 +70,9 @@ public final class LabelNormalizer {
                         "HTML tags in labels are ignored; only line breaks are supported"));
             }
             value = withoutTags;
+        }
+        if (decodeEntities) {
+            value = EntityCodes.decode(value);
         }
         List<String> explicit = new ArrayList<>();
         for (String part : value.split("\n", -1)) {

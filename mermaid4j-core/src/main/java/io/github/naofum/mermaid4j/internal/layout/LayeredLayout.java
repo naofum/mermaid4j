@@ -38,8 +38,17 @@ public final class LayeredLayout {
     public record LNode(String id, double width, double height) {
     }
 
-    /** レイアウト対象のエッジ。index は一意。 */
-    public record LEdge(int index, String from, String to) {
+    /** レイアウト対象のエッジ。index は一意。minLength は層間の最小長（1 以上）。 */
+    public record LEdge(int index, String from, String to, int minLength) {
+        public LEdge {
+            if (minLength < 1) {
+                minLength = 1;
+            }
+        }
+
+        public LEdge(int index, String from, String to) {
+            this(index, from, to, 1);
+        }
     }
 
     /**
@@ -191,8 +200,9 @@ public final class LayeredLayout {
         for (int u : topo) {
             for (int e : outOriented.get(u)) {
                 int v = to[e];
-                if (rank[v] < rank[u] + 1) {
-                    rank[v] = rank[u] + 1;
+                int needed = rank[u] + edges.get(e).minLength();
+                if (rank[v] < needed) {
+                    rank[v] = needed;
                 }
             }
         }

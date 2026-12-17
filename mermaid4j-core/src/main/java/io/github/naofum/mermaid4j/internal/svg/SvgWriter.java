@@ -48,6 +48,19 @@ public final class SvgWriter {
      * @return 完全な SVG 文書
      */
     public static String write(Scene scene, String title, String idPrefix) {
+        return write(scene, title, null, idPrefix);
+    }
+
+    /**
+     * SVG 文書を生成する。
+     *
+     * @param scene       シーン
+     * @param title       アクセシブルタイトル（null 可）
+     * @param description アクセシブル説明（null 可）
+     * @param idPrefix    SVG ID の接頭辞
+     * @return 完全な SVG 文書
+     */
+    public static String write(Scene scene, String title, String description, String idPrefix) {
         StringBuilder sb = new StringBuilder(4096);
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(scene.width())
@@ -55,6 +68,9 @@ public final class SvgWriter {
                 .append("\" viewBox=\"0 0 ").append(scene.width()).append(' ').append(scene.height()).append("\">\n");
         if (title != null && !title.isBlank()) {
             sb.append("  <title>").append(XmlUtil.escape(title)).append("</title>\n");
+        }
+        if (description != null && !description.isBlank()) {
+            sb.append("  <desc>").append(XmlUtil.escape(description)).append("</desc>\n");
         }
         Writer w = new Writer(sb, idPrefix == null ? "m4j" : idPrefix);
         w.writeNode(scene.root(), 1);

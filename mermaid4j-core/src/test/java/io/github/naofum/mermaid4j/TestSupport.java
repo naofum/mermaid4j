@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 final class TestSupport {
 
-    static final Set<String> ALLOWED_ELEMENTS = Set.of("svg", "title", "g", "rect", "circle", "ellipse", "line",
+    static final Set<String> ALLOWED_ELEMENTS = Set.of("svg", "title", "desc", "g", "rect", "circle", "ellipse", "line",
             "polyline", "polygon", "path", "text", "tspan");
 
     private TestSupport() {

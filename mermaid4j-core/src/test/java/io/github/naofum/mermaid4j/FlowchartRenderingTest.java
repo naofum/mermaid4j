@@ -16,8 +16,10 @@
 package io.github.naofum.mermaid4j;
 
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
+import io.github.naofum.mermaid4j.internal.geom.Rect;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 import java.util.List;
 
@@ -215,17 +217,181 @@ class FlowchartRenderingTest {
     }
 
     @Test
-    void nestedSubgraphAndDirectionAreExplicitErrors() {
-        String nested = "flowchart TB\n  subgraph outer [外]\n    subgraph inner [内]\n      A --> B\n    end\n  end\n";
-        assertThatThrownBy(() -> MermaidRenderer.create().render(nested))
-                .isInstanceOf(MermaidParseException.class)
-                .hasMessageContaining("nested")
-                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(3));
-        String direction = "flowchart TB\n  subgraph s [S]\n    direction LR\n    A --> B\n  end\n";
-        assertThatThrownBy(() -> MermaidRenderer.create().render(direction))
-                .isInstanceOf(MermaidParseException.class)
-                .hasMessageContaining("direction")
-                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(3));
+    void nestedSubgraphsDirectionsAndContainment() throws Exception {
+        String source = """
+                flowchart TB
+                  subgraph outer [外側]
+                    direction LR
+                    subgraph left [左]
+                      direction LR
+                      A[開始] --> B[処理]
+                    end
+                    subgraph right [右]
+                      direction TB
+                      C[確認] --> D[完了]
+                    end
+                    left --> right
+                  end
+                  E[終了] --> outer
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        Document doc = TestSupport.parse(d.svg());
+        String text = TestSupport.allText(doc);
+        assertThat(text).contains("外側", "左", "右", "開始", "処理", "確認", "完了", "終了");
+        List<Element> clusters = TestSupport.elementsByLocalName(doc, "rect").stream()
+                .filter(r -> r.getAttribute("rx").equals("8")).toList();
+        assertThat(clusters).hasSize(3);
+        Rect outer = rectOf(clusters.get(0));
+        Rect left = rectOf(clusters.get(1));
+        Rect right = rectOf(clusters.get(2));
+        assertThat(containsRect(outer, left)).isTrue();
+        assertThat(containsRect(outer, right)).isTrue();
+        assertThat(left.intersects(right)).isFalse();
+        assertThat(left.width()).isGreaterThan(left.height());
+        assertThat(right.height()).isGreaterThan(right.width());
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(2.0), d.width() * 2, d.height() * 2);
+    }
+
+    private static Rect rectOf(Element e) {
+        return new Rect(Double.parseDouble(e.getAttribute("x")), Double.parseDouble(e.getAttribute("y")),
+                Double.parseDouble(e.getAttribute("width")), Double.parseDouble(e.getAttribute("height")));
+    }
+
+    private static boolean containsRect(Rect outer, Rect inner) {
+        return inner.x() >= outer.x() && inner.y() >= outer.y()
+                && inner.right() <= outer.right() && inner.bottom() <= outer.bottom();
+    }
+
+    @Test
+    void subgraphEndpointsAndSubgraphStylesRender() throws Exception {
+        String source = """
+                flowchart TB
+                  subgraph front [フロント]
+                    A[画面] --> B[状態]
+                  end
+                  subgraph back [バック]
+                    C[API]
+                  end
+                  classDef accent fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+                  class front accent
+                  style front stroke:#d32f2f
+                  front --> back
+                  back --> D[利用者]
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        String svg = d.svg();
+        assertThat(svg).contains("fill=\"#e3f2fd\"").contains("stroke=\"#d32f2f\"").contains("fill=\"#0d47a1\"");
+        Document doc = TestSupport.parse(svg);
+        String text = TestSupport.allText(doc);
+        assertThat(text).contains("フロント", "バック", "画面", "状態", "API", "利用者");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(2.0), d.width() * 2, d.height() * 2);
+    }
+
+    @Test
+    void emptySubgraphsAndTheirEdgesAreWarnedAndIgnored() throws Exception {
+        String source = """
+                flowchart LR
+                  subgraph empty [空]
+                  end
+                  A --> B
+                  A --> empty
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).extracting(RenderWarning::code)
+                .contains(WarningCodes.DIRECTIVE_IGNORED, WarningCodes.REFERENCE_UNKNOWN);
+        assertThat(TestSupport.allText(TestSupport.parse(d.svg()))).doesNotContain("空");
+        TestSupport.assertCompatibleSvg(d);
+    }
+
+    @Test
+    void edgeIdsMarkersMinLengthAndStylesRender() throws Exception {
+        String source = """
+                flowchart LR
+                  A e1@--> B
+                  B e2@<-.-> C
+                  C o==x D
+                  D ----> E
+                  classDef hot stroke:#1565c0,stroke-width:2px
+                  class e1 hot
+                  style e1 stroke:#2e7d32
+                  linkStyle default stroke:#555555
+                  linkStyle e1,2 stroke:#d32f2f,stroke-width:3px
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        String svg = d.svg();
+        assertThat(svg).contains("stroke=\"#d32f2f\"").contains("stroke-width=\"3\"").contains("stroke=\"#555555\"");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(1.0), d.width(), d.height());
+    }
+
+    @Test
+    void markdownEntityCodesAndAccessibilityRender() throws Exception {
+        String source = """
+                ---
+                title: 視覚タイトル
+                ---
+                flowchart LR
+                  accTitle: アクセシブル名
+                  accDescr {
+                    説明 1
+                    説明 2
+                  }
+                  A["`**太字**と*斜体*の
+                  2 行目`"] -->|"`**強調**`"| B["A #quot;q#quot; #9829; #lt;tag#gt; #bogus;"]
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        Document doc = TestSupport.parse(d.svg());
+        List<Element> titles = TestSupport.elementsByLocalName(doc, "title");
+        assertThat(titles).hasSize(1);
+        assertThat(titles.get(0).getTextContent()).isEqualTo("アクセシブル名");
+        List<Element> descs = TestSupport.elementsByLocalName(doc, "desc");
+        assertThat(descs).hasSize(1);
+        assertThat(descs.get(0).getTextContent()).contains("説明 1").contains("説明 2");
+        String text = TestSupport.allText(doc);
+        assertThat(text).contains("視覚タイトル", "太字", "斜体", "2 行目", "強調", "A \"q\" ♥ <tag> #bogus;");
+        String svg = d.svg();
+        assertThat(svg).contains("font-weight=\"bold\"").contains("font-style=\"italic\"");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(2.0), d.width() * 2, d.height() * 2);
+    }
+
+    @Test
+    void markdownSubgraphTitleAndInlineEdgeLabelRender() throws Exception {
+        String source = """
+                flowchart LR
+                  subgraph s ["`**見出し**`"]
+                    A -- "`**線**`" --> B
+                  end
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        String text = TestSupport.allText(TestSupport.parse(d.svg()));
+        assertThat(text).contains("見出し", "線");
+        assertThat(d.svg()).contains("font-weight=\"bold\"");
+        TestSupport.assertCompatibleSvg(d);
+    }
+
+    @Test
+    void accessibilityDescriptionOnlyAndRepeatedTitle() throws Exception {
+        MermaidDiagram onlyDesc = MermaidRenderer.create().render(
+                "flowchart LR\n  accDescr: 説明のみ\n  A --> B\n");
+        Document doc1 = TestSupport.parse(onlyDesc.svg());
+        assertThat(TestSupport.elementsByLocalName(doc1, "title")).isEmpty();
+        assertThat(TestSupport.elementsByLocalName(doc1, "desc")).hasSize(1);
+        assertThat(TestSupport.elementsByLocalName(doc1, "desc").get(0).getTextContent()).isEqualTo("説明のみ");
+        TestSupport.assertCompatibleSvg(onlyDesc);
+
+        MermaidDiagram repeated = MermaidRenderer.create().render(
+                "flowchart LR\n  accTitle: 旧タイトル\n  accTitle: 新タイトル\n  A --> B\n");
+        assertThat(TestSupport.elementsByLocalName(TestSupport.parse(repeated.svg()), "title").get(0)
+                .getTextContent()).isEqualTo("新タイトル");
+        TestSupport.assertCompatibleSvg(repeated);
     }
 
     @Test
@@ -251,20 +417,46 @@ class FlowchartRenderingTest {
     }
 
     @Test
-    void unsupportedSubgraphEndpointIsAnError() {
-        String source = "flowchart TB\n  subgraph s [S]\n    A --> B\n  end\n  s --> C\n";
-        assertThatThrownBy(() -> MermaidRenderer.create().render(source))
+    void p1SubgraphAndSyntaxErrorsReportLines() {
+        String selfEdge = "flowchart TB\n  subgraph s [S]\n    A --> B\n  end\n  s --> s\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(selfEdge))
                 .isInstanceOf(MermaidParseException.class)
-                .hasMessageContaining("subgraph");
+                .hasMessageContaining("subgraph")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(5));
+        String descendant = "flowchart TB\n  subgraph s [S]\n    A --> B\n  end\n  s --> A\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(descendant))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("subgraph")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(5));
+        String tooLong = "flowchart LR\n  A " + "-".repeat(12) + "> B\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(tooLong))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("minimum link length")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(2));
+        String duplicateEdgeId = "flowchart LR\n  A e1@--> B\n  B e1@--> C\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(duplicateEdgeId))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("Duplicate")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(3));
+        String topDirection = "flowchart LR\n  direction TB\n  A --> B\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(topDirection))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("direction")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(2));
+        String emptyAcc = "flowchart LR\n  accTitle:\n  A --> B\n";
+        assertThatThrownBy(() -> MermaidRenderer.create().render(emptyAcc))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("accTitle")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(2));
     }
 
     @Test
     void unsupportedFlowchartSyntaxIsRejectedNotMisparsed() {
         assertThatThrownBy(() -> MermaidRenderer.create().render("flowchart-elk LR\n  A --> B\n"))
                 .isInstanceOf(UnsupportedDiagramException.class);
-        assertThatThrownBy(() -> MermaidRenderer.create().render("flowchart LR\n  accTitle: title\n  A --> B\n"))
+        assertThatThrownBy(() -> MermaidRenderer.create().render("flowchart LR\n  A --> B\n  end\n"))
                 .isInstanceOf(MermaidParseException.class)
-                .hasMessageContaining("Unsupported syntax");
+                .hasMessageContaining("Unexpected 'end'");
     }
 
     @Test

@@ -1,5 +1,32 @@
 # 変更履歴
 
+## 0.5.0（開発中・未公開）
+
+`0.5.0-SNAPSHOT` で `flowchart` の P1 構文と入れ子サブグラフを追加しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - 入れ子サブグラフ（任意の深さ）とサブグラフ内 `direction`（未指定は親から継承）
+  - サブグラフ ID を端点とするエッジ（先に宣言されたサブグラフ、入れ子は境界コネクタ、サブグラフ自身・子孫への接続はエラー、空サブグラフは警告して無視）
+  - サブグラフへの `classDef` / `class` / `style`
+  - エッジ ID（`A e1@--> B`）と `class` / `style` / `linkStyle` のエッジ ID 指定、`linkStyle` の複数番号・ID 指定
+  - 追加の終端組み合わせ（左端 `[<ox]`・右端 `[>ox]` と実線・点線・太線）と最小長 1〜10（`LayeredLayout.LEdge` の最小長対応）
+  - エンティティコード（`#name;` / `#10進;`。HTML タグ除去後に 1 回変換）
+  - Markdown 文字列（`` "`**太字** *斜体*`" ``、`_斜体_`、エスケープ、改行、折り返し、太字・斜体の SVG テキスト断片）
+  - `accTitle` / `accDescr`（`{}` 複数行対応）と SVG `<desc>` 出力
+  - 既存のフラットな P0 入力のシーン順・座標・既存 9 スナップショットは不変（D-030 / D-031）
+- テスト・ドキュメント
+  - core 158 テスト、アダプター 6 テスト。`FlowchartP1ParserTest`、`FlowchartP1LayoutTest`、`FlowchartRenderingTest` の P1 正常系・異常系、`LayeredLayoutTest` の最小長テストを追加
+  - 固定メトリクスの SVG スナップショットに `flowchart-p1` を追加（計 10 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- フローチャートの生 HTML ラベル、インライン書式タグ、アイコン、`@{ shape: ... }`、collapsible subgraph は未対応です。
+- Markdown 文字列は太字・斜体・改行・折り返しの範囲に対応し、表やリンクは対象外です。
+- 未対応図種（`journey`、`gitGraph`、`mindmap`、`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.4.0（2026-12-17）
 
 `sequenceDiagram` の P1 構文を追加しました。

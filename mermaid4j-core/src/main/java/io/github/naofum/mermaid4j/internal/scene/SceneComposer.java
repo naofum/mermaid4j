@@ -36,7 +36,7 @@ import java.util.List;
 public final class SceneComposer {
 
     /** 合成結果。 */
-    public record Composed(Scene scene, String documentTitle) {
+    public record Composed(Scene scene, String documentTitle, String description) {
     }
 
     private static final double TITLE_GAP = 12.0;
@@ -57,6 +57,25 @@ public final class SceneComposer {
      */
     public static Composed compose(DiagramLayout layout, String rawTitle, RenderConfig config,
                                    ThemePalette palette, TextMeasurer measurer, List<RenderWarning> warnings) {
+        return compose(layout, rawTitle, null, null, config, palette, measurer, warnings);
+    }
+
+    /**
+     * アクセシビリティ用タイトル・説明を併せてシーンを合成する。
+     *
+     * @param layout    図種別レイアウト
+     * @param rawTitle  視覚的なタイトル（null 可）
+     * @param accTitle  アクセシブルタイトル（null 可）
+     * @param accDescr  アクセシブル説明（null 可）
+     * @param config    解決済み設定
+     * @param palette   テーマパレット
+     * @param measurer  テキスト計測器
+     * @param warnings  警告の追加先
+     * @return 合成結果
+     */
+    public static Composed compose(DiagramLayout layout, String rawTitle, String accTitle, String accDescr,
+                                   RenderConfig config, ThemePalette palette, TextMeasurer measurer,
+                                   List<RenderWarning> warnings) {
         double padding = Limits.DEFAULT_PADDING;
         FontSpec titleFont = new FontSpec(Math.min(96.0, config.fontSize() + 4.0), true, false);
         List<String> titleLines = List.of();
@@ -67,6 +86,23 @@ public final class SceneComposer {
             if (any) {
                 titleLines = normalized;
                 titleBlock = TextBlock.measure(measurer, titleFont, titleLines);
+            }
+        }
+        String documentTitle = titleBlock == null ? null : String.join(" ", titleLines).trim();
+        if (accTitle != null && !accTitle.isBlank()) {
+            List<String> normalized = LabelNormalizer.normalize(accTitle, 0, 0, warnings, measurer, titleFont, 0, true);
+            String joined = joinNonEmpty(normalized, " ");
+            if (!joined.isEmpty()) {
+                documentTitle = joined;
+            }
+        }
+        String description = null;
+        if (accDescr != null && !accDescr.isBlank()) {
+            List<String> normalized = LabelNormalizer.normalize(accDescr, 0, 0, warnings, measurer,
+                    FontSpec.normal(config.fontSize()), 0, true);
+            String joined = joinNonEmpty(normalized, "\n");
+            if (!joined.isEmpty()) {
+                description = joined;
             }
         }
         double contentW = Math.max(1.0, layout.width());
@@ -100,8 +136,21 @@ public final class SceneComposer {
         }
         roots.add(new Group(content, false));
         Scene scene = new Scene(finalW, finalH, new Group(roots, false));
-        String documentTitle = titleBlock == null ? null : String.join(" ", titleLines).trim();
-        return new Composed(scene, documentTitle);
+        return new Composed(scene, documentTitle, description);
+    }
+
+    private static String joinNonEmpty(List<String> lines, String separator) {
+        StringBuilder sb = new StringBuilder();
+        for (String line : lines) {
+            if (line.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(separator);
+            }
+            sb.append(line);
+        }
+        return sb.toString();
     }
 
     /** フォールバック警告を追加するためのヘルパー。 */

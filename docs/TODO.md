@@ -152,13 +152,32 @@
 - **テスト・確認**: `SequenceRenderingTest`（P1 の正常系・異常系・リンク警告）と `SequenceP1LayoutTest`（生成/破棄位置・入れ子 `rect` の包含・背景の重なり順・両端矢印数）を追加し、`sequence-p1.svg` スナップショットを追加（計 9 件）。`verify` 成功（core 141 テスト、アダプター 6 テスト）。ギャラリーの `sequence-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Sequence P1（render 3.19 ms、2 倍 PNG 59.6 ms、478×517）と jar サイズ（core 約 470 KiB）を追記した。
 - **M5-05 完了**: バージョンを `0.4.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.4.0` は Maven Central への公開をスキップし（DECISIONS D-029）、タグ `0.4.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.5.0-SNAPSHOT`。
 
+## M6 Flowchart P1 構文と入れ子サブグラフ（v0.5）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M6-01 | Flowchart の P1 仕様を追記する | M5-05 | 入れ子サブグラフ・`direction`・サブグラフ端点・スタイル、エッジ ID・最小長・追加終端・複数 `linkStyle`、エンティティコード・Markdown・`accTitle` / `accDescr` を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M6-02 | Flowchart の P1 モデルとパーサーを実装する | M6-01 | サブグラフ木・方向・スタイル、エッジ ID・最小長・一般化した演算子、`linkStyle` 複数対象、サブグラフ端点、`accTitle` / `accDescr` を解析し、不正入力を明示エラーにする |
+| [x] | M6-03 | 入れ子サブグラフの階層クラスタレイアウトを実装する（B-03） | M6-02 | 再帰的な超ノードレイアウト、LCA によるエッジ帰属、入れ子の `direction`、境界コネクタ、空サブグラフ処理を実装し、フラットな P0 の出力を変えない |
+| [x] | M6-04 | Flowchart P1 の描画を実装する | M6-03 | サブグラフスタイル、エッジ ID スタイル、最小長の層制約、追加終端、Markdown の太字・斜体断片、エンティティコード、`<desc>` を含むアクセシビリティ出力を描画する |
+| [x] | M6-05 | Flowchart P1 のテスト・スナップショット・ドキュメントを更新する | M6-04 | 正常系・異常系・入れ子包含・非重複・決定性のテスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M6-06 | v0.5.0 を確定してリリースする | M6-05 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §2・`docs/SPEC.md` §5.1・§7.2・§9 に P1 の構文、入れ子サブグラフ、ラベル、スタイル、`<desc>` を先に追記し、`docs/DECISIONS.md` に D-030（入れ子クラスタの再帰レイアウトと LCA 帰属）と D-031（演算子・ラベル・アクセシビリティの安全なサブセット）を記録した。
+- **パーサー/モデル**: `FlowSubgraph` を親子・方向・クラス付きに拡張し、`FlowEdge` に ID と最小長を追加。エッジ演算子を「左端 `[<ox]`・線・右端 `[>ox]`」の文法に一般化し、エッジ ID、`linkStyle` の複数番号・ID、サブグラフ・エッジの `class` / `style` 解決、`accTitle` / `accDescr`（`{}` 複数行）、エンティティコードを含む文境界（`#...;` のセミコロンを区切りにしない）を実装した。
+- **レイアウト/描画**: サブグラフ木を内容の有無で絞り、再帰的な超ノードレイアウトと LCA によるエッジ帰属、入れ子の有効方向（`direction` または継承）、ノード・サブグラフ双方への境界コネクタを実装（D-030）。`FlowRichLabel` と `EntityCodes` を追加し、Markdown の太字・斜体断片、折り返し、エンティティコード、`accTitle` / `accDescr` の `<title>` / `<desc>` 出力を実装した（D-031）。`LayeredLayout.LEdge` の最小長を層割り当てとダミーノード挿入に反映した。
+- **テスト・確認**: `FlowchartP1ParserTest`（5 件）、`FlowchartP1LayoutTest`（5 件）、`FlowchartRenderingTest` の P1 正常系・異常系、`LayeredLayoutTest` の最小長テストを追加し、`flowchart-p1.svg` スナップショットを追加（計 10 件）。`verify` 成功（core 158 テスト、アダプター 6 テスト）。既存 9 スナップショットは不変。ギャラリーの `flowchart-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Flowchart P1（render 5.15 ms、2 倍 PNG 88.4 ms、487×297）と jar サイズ（core 約 497 KiB）を追記した。
+- **残作業（M6-06）**: `0.5.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
 |---|---|---|---|
-| [ ] | B-01 | Flowchart の P1 構文を追加する | 入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフのスタイル、エッジ ID、最小長、追加の双方向・円端・クロス端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr` |
+| [x] | B-01 | Flowchart の P1 構文を追加する | M6-01〜M6-05 で実装（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフのスタイル、エッジ ID、最小長、追加の双方向・円端・クロス端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`） |
 | [x] | B-02 | Sequence の P1 構文を追加する | M5-01〜M5-04 で実装（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分） |
-| [ ] | B-03 | 入れ子サブグラフ用の階層クラスタレイアウトを設計・実装する | クラスタの入れ子、方向、またぐエッジ、スタイルを扱えるようにし、[ARCHITECTURE.md](ARCHITECTURE.md) とテストを更新する |
+| [x] | B-03 | 入れ子サブグラフ用の階層クラスタレイアウトを設計・実装する | M6-03 で実装（クラスタの入れ子、方向、またぐエッジ、スタイル、[ARCHITECTURE.md](ARCHITECTURE.md) とテスト更新） |
 | [ ] | B-04 | `mindmap` を追加する | 仕様追記、ツリー／放射レイアウト、ノード形状、枝の太さ、アイコンなしの P0、スナップショット |
 | [ ] | B-05 | `journey` を追加する | セクション、タスク、スコア、アクター、顔アイコンなしの代替表示、仕様とテスト |
 | [ ] | B-06 | `gitGraph` を追加する | コミット、ブランチ、マージ、タグ、cherry-pick、向き、テーマ、仕様とテスト |

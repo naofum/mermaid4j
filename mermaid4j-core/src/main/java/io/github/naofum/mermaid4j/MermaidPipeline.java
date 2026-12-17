@@ -92,11 +92,15 @@ final class MermaidPipeline {
             DiagramType type = DiagramDetector.detect(pre);
             DiagramLayout layout;
             String title;
+            String accTitle = null;
+            String accDescr = null;
             switch (type) {
                 case FLOWCHART -> {
                     FlowchartModel model = FlowchartParser.parse(pre, ctx);
                     layout = FlowchartLayout.layout(model, ctx);
                     title = pre.title();
+                    accTitle = model.accTitle();
+                    accDescr = model.accDescr();
                 }
                 case SEQUENCE -> {
                     SequenceModel model = SequenceParser.parse(pre, ctx);
@@ -130,9 +134,11 @@ final class MermaidPipeline {
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }
-            SceneComposer.Composed composed = SceneComposer.compose(layout, title, config, ctx.palette(), measurer, warnings);
+            SceneComposer.Composed composed = SceneComposer.compose(layout, title, accTitle, accDescr, config,
+                    ctx.palette(), measurer, warnings);
             ctx.checkDeadline();
-            String svg = SvgWriter.write(composed.scene(), composed.documentTitle(), config.idPrefix());
+            String svg = SvgWriter.write(composed.scene(), composed.documentTitle(), composed.description(),
+                    config.idPrefix());
             return new MermaidDiagram(svg, composed.scene().width(), composed.scene().height(), type,
                     List.copyOf(warnings), composed.scene(), measurer);
         } catch (InternalParseException e) {

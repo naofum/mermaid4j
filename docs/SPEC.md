@@ -1,10 +1,10 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5 開発版（`0.5.0-SNAPSHOT`）では `flowchart` の P1 構文を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.4.0`
+- 対象バージョン: `0.5.0-SNAPSHOT`（直前の確定版は `0.4.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
 - 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`
 - 将来の図種（`journey`、`gitGraph` など）は §14 で概要のみ示す
@@ -175,25 +175,37 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `click` などのリンク指定は無視して `DIRECTIVE_IGNORED` 警告を出す。`<a>` やイベント属性は出力しない。
 - 曲線: §9.4 の 5 種類。ノードラベルの自動折り返し（既定 200 px、`wrappingWidth=0` で無効）。
 
+#### v0.5 で追加した P1 構文
+
+- **入れ子サブグラフ**: 任意の深さのサブグラフ。所属はその時点で最も内側のサブグラフ、外側での再参照は外側へ移動、トップレベルでの再参照では変えない。空のサブグラフ（直接ノードも内容のある子サブグラフもない）は `DIRECTIVE_IGNORED` 警告で描画しない。
+- **サブグラフ内 `direction`**: `TB` / `TD` / `BT` / `LR` / `RL`。指定したサブグラフの内部レイアウトだけに適用し、指定のないサブグラフは親の方向を引き継ぐ。
+- **サブグラフ ID を端点とするエッジ**: 先に宣言されたサブグラフをエッジの端点にできる。サブグラフ自身とその子孫を結ぶエッジはエラー。入れ子のサブグラフを外側から指すエッジは、外側の境界から対象サブグラフの境界へコネクタで結ぶ。空のサブグラフを端点とするエッジは `REFERENCE_UNKNOWN` 警告で無視する。
+- **サブグラフのスタイル**: サブグラフに `classDef` / `class` / `style` を適用できる。適用順はテーマ → クラス（指定順） → インラインスタイル。
+- **エッジ ID**: `送信元 エッジID@ 演算子 送信先`。ID は図全体で一意で、ノード・サブグラフ ID と重複できない。`class` / `style` / `linkStyle` の対象にできる。
+- **最小長**: 線の記号を重ねて層の最小長を 1〜10 で指定できる。10 を超える場合は `MermaidParseException`。
+- **追加の終端の組み合わせ**: 左端 `[<ox]`、右端 `[>ox]` と実線・点線・太線のすべての組み合わせ。
+- **複数 `linkStyle`**: カンマ区切りの複数番号とエッジ ID を指定できる。適用順はテーマ → `linkStyle default` → エッジのクラス → エッジの `style` → 個別 `linkStyle`。
+- **エンティティコード**: `#名前;` / `#10 進番号;` を HTML タグ除去後に文字へ変換する。未知の名前・不正な番号はそのまま表示する。
+- **Markdown 文字列**: 二重引用符内のバッククォート囲み文字列で、`**太字**`、`*斜体*`、`_斜体_`、エスケープ、実際の改行と `<br>`、自動折り返しに対応する。太字・斜体は別々の `<text>` 断片としてフォント属性で描く。
+- **アクセシビリティ**: `accTitle` / `accDescr`（インラインまたは `{}` の複数行）。`accTitle` は SVG の `<title>`、`accDescr` は `<desc>` に出力し、視覚的なタイトルとは独立。
+
 #### 挙動の規定
 
 - ノードが 1 つもないフローチャートは `MermaidParseException`。
 - エッジが参照する未宣言ノードは、その出現位置で暗黙に宣言する（ラベルは ID と同じ）。暗黙宣言の図形は四角。
-- サブグラフ ID はノード ID と重複してはならない（重複は `MermaidParseException`）。
-- 入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID を端点にするエッジは v0.1 では未対応の構文エラーとする（P1）。
+- サブグラフ ID はノード ID と重複してはならず、図全体で一意（重複は `MermaidParseException`）。
+- サブグラフを端点とするエッジは、そのサブグラフが宣言済みである必要がある。未宣言 ID は暗黙のノードとして扱われるため、後から同じ ID のサブグラフを宣言すると重複エラーになる。
 - レイアウトは次の不変条件を満たす。
   - ノードの矩形は互いに重ならない。
-  - フラットなサブグラフの矩形は互いに重ならず、所属ノードとタイトルを内包する。
+  - サブグラフの矩形は入れ子の親子で内側に収まり、兄弟・無関係なサブグラフと重ならない。各サブグラフは直接属するノードとタイトルを内包する。
   - エッジは端点ノード以外のノードを貫通しない。
+  - サブグラフを端点とするエッジは、対象サブグラフの境界（または入れ子の境界へ至るコネクタ）に接続する。
   - すべての座標は有限で、全要素がキャンバス内に収まる。
 - 図形の内部に収まらないラベルは、折り返しまたは図形の拡大で対応する。テキストがあふれてはならない。
 
-#### v0.1 の対象外（P1/P2）
+#### v0.5 の対象外（P1/P2）
 
-- 入れ子サブグラフ、サブグラフの方向指定、サブグラフ ID へのエッジ、サブグラフへのスタイル適用（P1）
-- エッジ ID（`A e1@--> B`）、エッジの最小長（余分なダッシュ）、双方向・円端・クロス端の追加組み合わせ、`linkStyle` の複数インデックス（P1）
-- `accTitle` / `accDescr`、エンティティコード（`#quot;` など）、Markdown 文字列（P1）
-- 生 HTML ラベル、インライン書式（太字など）、アイコン、`@{ shape: ... }` の新図形構文（P2）
+- 生 HTML ラベル、インライン書式タグ（`<b>` など）、アイコン、FontAwesome、`@{ shape: ... }` の新図形構文、collapsible subgraph（P2）
 - `flowchart-elk`、ELK レイアウト（対象外）
 
 ### 5.2 Sequence Diagram（`sequenceDiagram`）
@@ -466,7 +478,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 ### 7.2 使用してよい要素と属性
 
-- 要素: `svg`、`title`、`g`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`path`、`text`、`tspan` のみ。
+- 要素: `svg`、`title`、`desc`、`g`、`rect`、`circle`、`ellipse`、`line`、`polyline`、`polygon`、`path`、`text`、`tspan` のみ。
 - スタイルは `<style>` や `style` 属性ではなく、プレゼンテーション属性で直接指定する。主な属性は `fill`、`fill-opacity`、`stroke`、`stroke-opacity`、`stroke-width`、`stroke-dasharray`、`stroke-linecap`、`stroke-linejoin`、`font-family`、`font-size`、`font-weight`、`font-style`、`text-anchor`、`opacity`。
 - 色は `#rrggbb` に正規化し、透明度は `fill-opacity` / `stroke-opacity` に分離する。`rgb()` / `rgba()` / `hsl()` / `hsla()` や CSS 名前色は入力時に正規化する。
 - テキストは `<text>` と `<tspan>` で表現し、ベースラインは計測値から明示的に `y` 座標へ反映する。`dominant-baseline` や `alignment-baseline` に依存しない。
@@ -520,12 +532,14 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 色は `#rgb`、`#rrggbb`、`#rgba`、`#rrggbbaa`、`rgb()`、`rgba()`、`hsl()`、`hsla()`、CSS の基本色名（`black`、`white`、`red`、`green`、`blue`、`gray`、`orange`、`yellow`、`purple`、`pink`、`brown`、`transparent` など）を受け付ける。
 - `stroke-width` と `font-size` は負でない数値（`px` 接尾辞可）。`font-weight` は `normal` / `bold` / 100〜900。`opacity` 系は 0〜1。
 - 未対応のプロパティや解釈できない値は無視して `STYLE_UNSUPPORTED` 警告を出す。`url()`、計算式のような値、CSS 変数は常に拒否する。
-- 適用順は「テーマの既定 → `classDef` → `style`（インライン）」の順で、後勝ち。`classDef` の同名再定義は後勝ち。存在しないクラス・ノードへの指定は `REFERENCE_UNKNOWN` 警告。
+- 適用順は「テーマの既定 → `classDef`（クラス指定順） → `style`（インライン）」の順で、後勝ち。`classDef` の同名再定義は後勝ち。存在しないクラス・ノード・サブグラフ・エッジへの指定は `REFERENCE_UNKNOWN` 警告。
+- サブグラフにも同じ規則でスタイルを適用できる（`fill`、`stroke`、`stroke-width`、`stroke-dasharray`、`color`、`font-*`、`opacity` 系）。
 
 ### 9.3 エッジスタイル
 
-- `linkStyle default ...` は全エッジの既定スタイル、`linkStyle <番号> ...` はエッジの出現順（0 始まり）に対する上書き。
-- ノードと同様のプロパティのうち、線に意味のある `stroke`、`stroke-width`、`stroke-dasharray`、`opacity`、`stroke-opacity`、`color` を適用する。
+- `linkStyle default ...` は全エッジの既定スタイル、`linkStyle <対象>[,<対象>...] ...` は 0 始まりのエッジ番号またはエッジ ID に対する上書きです。
+- エッジに適用する順序は「テーマ → `linkStyle default` → `class`（指定順） → `style`（インライン） → 個別 `linkStyle`」で、後勝ちです。
+- ノードと同様のプロパティのうち、線に意味のある `stroke`、`stroke-width`、`stroke-dasharray`、`opacity`、`stroke-opacity`、`color` を適用します。`classDef` 経由で他のプロパティが書かれていても無視します。
 
 ### 9.4 曲線
 

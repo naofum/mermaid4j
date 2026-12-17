@@ -40,6 +40,8 @@ public final class FlowchartParser {
 
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_\\u0080-\\uFFFF][A-Za-z0-9_.\\-\\u0080-\\uFFFF]*");
     private static final Pattern CLASS_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
+    private static final Pattern EDGE_ID = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
+    private static final int MAX_MIN_LENGTH = 10;
 
     private FlowchartParser() {
     }
@@ -192,7 +194,8 @@ public final class FlowchartParser {
                             startColumn = col;
                         }
                         current.appendCodePoint(cp);
-                    } else if (cp == ';' && round == 0 && square == 0 && curly == 0) {
+                    } else if (cp == ';' && round == 0 && square == 0 && curly == 0
+                            && !endsWithEntityCode(current)) {
                         flush(out);
                     } else {
                         if (!started) {
@@ -217,6 +220,21 @@ public final class FlowchartParser {
                 flush(out);
             }
             return out;
+        }
+
+        private static boolean endsWithEntityCode(StringBuilder sb) {
+            int i = sb.length() - 1;
+            if (i < 0 || !isAsciiAlnum(sb.charAt(i))) {
+                return false;
+            }
+            while (i >= 0 && isAsciiAlnum(sb.charAt(i))) {
+                i--;
+            }
+            return i >= 0 && sb.charAt(i) == '#';
+        }
+
+        private static boolean isAsciiAlnum(char c) {
+            return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
         }
 
         List<Statement> finish() {
@@ -247,16 +265,20 @@ public final class FlowchartParser {
         }
     }
 
-    private record ClassApplication(List<String> nodeIds, String className, int line, int column) {
+    private record ClassApplication(List<String> targetIds, String className, int line, int column) {
     }
 
-    private record StyleApplication(String nodeId, StyleOverrides overrides, int line, int column) {
+    private record StyleApplication(String targetId, String props, int line, int column) {
     }
 
-    private record LinkStyleApplication(Integer index, StyleOverrides overrides, int line, int column) {
+    private record LinkStyleApplication(List<String> targets, boolean isDefault, StyleOverrides overrides,
+                                        int line, int column) {
     }
 
-    private record EdgeSpec(EdgeStyle style, String label) {
+    private record EdgeSpec(EdgeStyle style, String label, int minLength, String id) {
+        EdgeSpec(EdgeStyle style, String label) {
+            this(style, label, 1, null);
+        }
     }
 
     private static final class Builder {
@@ -266,13 +288,15 @@ public final class FlowchartParser {
         private final int headerLine;
         private final LinkedHashMap<String, FlowNode> nodes = new LinkedHashMap<>();
         private final List<FlowEdge> edges = new ArrayList<>();
+        private final LinkedHashMap<String, Integer> edgeIdToIndex = new LinkedHashMap<>();
         private final LinkedHashMap<String, FlowSubgraph> subgraphs = new LinkedHashMap<>();
+        private final List<FlowSubgraph> subgraphStack = new ArrayList<>();
         private final LinkedHashMap<String, StyleOverrides> classDefs = new LinkedHashMap<>();
         private final List<ClassApplication> classApps = new ArrayList<>();
         private final List<StyleApplication> styleApps = new ArrayList<>();
         private final List<LinkStyleApplication> linkApps = new ArrayList<>();
-        private String currentSubgraphId;
-        private FlowSubgraph currentSubgraph;
+        private String accTitle;
+        private String accDescr;
 
         Builder(RenderContext ctx, Direction direction, int headerLine) {
             this.ctx = ctx;
@@ -281,26 +305,32 @@ public final class FlowchartParser {
             this.headerLine = headerLine;
         }
 
+        private FlowSubgraph currentSubgraph() {
+            return subgraphStack.isEmpty() ? null : subgraphStack.get(subgraphStack.size() - 1);
+        }
+
+        private String currentSubgraphId() {
+            FlowSubgraph sg = currentSubgraph();
+            return sg == null ? null : sg.id();
+        }
+
         void process(Statement st) {
             String text = st.text();
             if (text.equals("end")) {
-                if (currentSubgraph == null) {
+                if (subgraphStack.isEmpty()) {
                     throw new InternalParseException(st.line(), st.column(), "Unexpected 'end' without a subgraph");
                 }
-                currentSubgraph = null;
-                currentSubgraphId = null;
+                subgraphStack.remove(subgraphStack.size() - 1);
                 return;
             }
             if (startsKeyword(text, "subgraph")) {
                 handleSubgraph(st);
-            } else if (startsKeyword(text, "direction")) {
-                throw new InternalParseException(st.line(), st.column(),
-                        "Unsupported syntax: direction inside a subgraph is not supported");
-            } else if (startsKeyword(text, "accTitle") || startsKeyword(text, "accDescr")
-                    || text.toLowerCase(Locale.ROOT).startsWith("acctitle:")
-                    || text.toLowerCase(Locale.ROOT).startsWith("accdescr:")) {
-                throw new InternalParseException(st.line(), st.column(),
-                        "Unsupported syntax: accTitle/accDescr are not supported");
+            } else if (isKeywordOrStarts(text, "direction")) {
+                handleDirection(st);
+            } else if (isAccKeyword(text, "accTitle")) {
+                handleAcc(st, "accTitle", true);
+            } else if (isAccKeyword(text, "accDescr")) {
+                handleAcc(st, "accDescr", false);
             } else if (startsKeyword(text, "click") || startsKeyword(text, "href") || startsKeyword(text, "call")) {
                 warnings.add(new RenderWarning(WarningCodes.DIRECTIVE_IGNORED, st.line(), st.column(),
                         "Interactive link directives are ignored"));
@@ -329,16 +359,48 @@ public final class FlowchartParser {
             return Character.isWhitespace(c);
         }
 
+        private static boolean isKeywordOrStarts(String text, String keyword) {
+            return text.equalsIgnoreCase(keyword) || startsKeyword(text, keyword);
+        }
+
+        private static boolean isAccKeyword(String text, String keyword) {
+            if (!text.regionMatches(true, 0, keyword, 0, keyword.length())) {
+                return false;
+            }
+            if (text.length() == keyword.length()) {
+                return true;
+            }
+            char c = text.charAt(keyword.length());
+            return c == ':' || Character.isWhitespace(c);
+        }
+
+        private void handleAcc(Statement st, String keyword, boolean title) {
+            String rest = st.text().substring(keyword.length()).trim();
+            if (rest.startsWith(":")) {
+                rest = rest.substring(1).trim();
+            }
+            String value;
+            if (rest.startsWith("{") && rest.endsWith("}")) {
+                value = rest.substring(1, rest.length() - 1).trim();
+            } else {
+                value = rest;
+            }
+            if (value.isEmpty()) {
+                throw new InternalParseException(st.line(), st.column(), keyword + " requires text");
+            }
+            if (title) {
+                accTitle = value;
+            } else {
+                accDescr = value;
+            }
+        }
+
         private String restAfterKeyword(Statement st, String keyword) {
             String t = st.text().substring(keyword.length()).trim();
             return t;
         }
 
         private void handleSubgraph(Statement st) {
-            if (currentSubgraph != null) {
-                throw new InternalParseException(st.line(), st.column(),
-                        "Unsupported syntax: nested subgraphs are not supported");
-            }
             String rest = restAfterKeyword(st, "subgraph");
             if (rest.isEmpty()) {
                 throw new InternalParseException(st.line(), st.column(), "subgraph requires a title or id");
@@ -364,10 +426,27 @@ public final class FlowchartParser {
             if (nodes.containsKey(id) || subgraphs.containsKey(id)) {
                 throw new InternalParseException(st.line(), st.column(), "Duplicate subgraph id: " + id);
             }
-            FlowSubgraph sg = new FlowSubgraph(id, title, subgraphs.size(), st.line(), st.column());
+            String parentId = subgraphStack.isEmpty() ? null : subgraphStack.get(subgraphStack.size() - 1).id();
+            FlowSubgraph sg = new FlowSubgraph(id, title, subgraphs.size(), st.line(), st.column(), parentId);
             subgraphs.put(id, sg);
-            currentSubgraph = sg;
-            currentSubgraphId = id;
+            subgraphStack.add(sg);
+        }
+
+        private void handleDirection(Statement st) {
+            FlowSubgraph sg = currentSubgraph();
+            if (sg == null) {
+                throw new InternalParseException(st.line(), st.column(),
+                        "direction is only allowed inside a subgraph");
+            }
+            String rest = st.text().substring("direction".length()).trim();
+            if (rest.isEmpty() || rest.indexOf(' ') >= 0 || rest.indexOf('\t') >= 0) {
+                throw new InternalParseException(st.line(), st.column(), "Invalid direction: " + rest);
+            }
+            Direction d = Direction.parse(rest);
+            if (d == null) {
+                throw new InternalParseException(st.line(), st.column(), "Unknown direction: " + rest);
+            }
+            sg.setDirection(d);
         }
 
         private static String stripOuterQuotes(String s) {
@@ -417,15 +496,14 @@ public final class FlowchartParser {
             String rest = restAfterKeyword(st, "style");
             int ws = firstWhitespace(rest);
             if (ws < 0) {
-                throw new InternalParseException(st.line(), st.column(), "style requires a node and properties");
+                throw new InternalParseException(st.line(), st.column(), "style requires a target and properties");
             }
             String target = rest.substring(0, ws).trim();
             String props = rest.substring(ws + 1).trim();
             if (!ID.matcher(target).matches() || props.isEmpty()) {
                 throw new InternalParseException(st.line(), st.column(), "Invalid style statement");
             }
-            StyleOverrides so = StyleParser.parse(props, false, st.line(), st.column(), warnings);
-            styleApps.add(new StyleApplication(target, so, st.line(), st.column()));
+            styleApps.add(new StyleApplication(target, props, st.line(), st.column()));
         }
 
         private void handleLinkStyle(Statement st) {
@@ -434,26 +512,43 @@ public final class FlowchartParser {
             if (ws < 0) {
                 throw new InternalParseException(st.line(), st.column(), "linkStyle requires a target and properties");
             }
-            String target = rest.substring(0, ws).trim();
+            String targetsPart = rest.substring(0, ws).trim();
             String props = rest.substring(ws + 1).trim();
             if (props.isEmpty()) {
                 throw new InternalParseException(st.line(), st.column(), "linkStyle requires properties");
             }
-            Integer index;
-            if (target.equalsIgnoreCase("default")) {
-                index = null;
-            } else {
-                try {
-                    index = Integer.parseInt(target);
-                } catch (NumberFormatException e) {
-                    throw new InternalParseException(st.line(), st.column(), "Invalid linkStyle target: " + target);
+            List<String> targetTokens = new ArrayList<>();
+            for (String part : targetsPart.split(",", -1)) {
+                String token = part.trim();
+                if (token.isEmpty()) {
+                    throw new InternalParseException(st.line(), st.column(), "Invalid linkStyle target: " + targetsPart);
                 }
-                if (index < 0) {
-                    throw new InternalParseException(st.line(), st.column(), "Invalid linkStyle target: " + target);
+                targetTokens.add(token);
+            }
+            boolean isDefault = false;
+            if (targetTokens.size() == 1 && targetTokens.get(0).equalsIgnoreCase("default")) {
+                isDefault = true;
+            } else {
+                for (String token : targetTokens) {
+                    if (token.equalsIgnoreCase("default")) {
+                        throw new InternalParseException(st.line(), st.column(),
+                                "linkStyle default cannot be combined with other targets");
+                    }
+                    if (token.matches("[0-9]+")) {
+                        try {
+                            Integer.parseInt(token);
+                        } catch (NumberFormatException e) {
+                            throw new InternalParseException(st.line(), st.column(),
+                                    "Invalid linkStyle target: " + token);
+                        }
+                    } else if (!EDGE_ID.matcher(token).matches()) {
+                        throw new InternalParseException(st.line(), st.column(),
+                                "Invalid linkStyle target: " + token);
+                    }
                 }
             }
             StyleOverrides so = StyleParser.parse(props, true, st.line(), st.column(), warnings);
-            linkApps.add(new LinkStyleApplication(index, so, st.line(), st.column()));
+            linkApps.add(new LinkStyleApplication(targetTokens, isDefault, so, st.line(), st.column()));
         }
 
         private static int firstWhitespace(String text) {
@@ -475,6 +570,14 @@ public final class FlowchartParser {
         }
 
         private FlowNode declareOrUpdate(String id, Shape shape, String label, Statement st) {
+            String currentSubgraphId = currentSubgraphId();
+            if (subgraphs.containsKey(id)) {
+                if (shape != null) {
+                    throw new InternalParseException(st.line(), st.column(),
+                            "Subgraph id cannot be used as a shaped node: " + id);
+                }
+                return null;
+            }
             FlowNode existing = nodes.get(id);
             if (existing != null) {
                 if (shape != null) {
@@ -485,10 +588,6 @@ public final class FlowchartParser {
                     existing.setSubgraphId(currentSubgraphId);
                 }
                 return existing;
-            }
-            if (subgraphs.containsKey(id)) {
-                throw new InternalParseException(st.line(), st.column(),
-                        "Using a subgraph id as a node or edge endpoint is not supported: " + id);
             }
             if (nodes.size() >= Limits.MAX_FLOWCHART_NODES) {
                 throw new MermaidRenderException("Flowchart exceeds maximum node count of " + Limits.MAX_FLOWCHART_NODES);
@@ -526,8 +625,15 @@ public final class FlowchartParser {
                                 throw new MermaidRenderException("Flowchart exceeds maximum edge count of "
                                         + Limits.MAX_FLOWCHART_EDGES);
                             }
-                            edges.add(new FlowEdge(edges.size(), from, to, edge.style(), edge.label(),
-                                    st.line(), st.column()));
+                            if (edge.id() != null) {
+                                if (edgeIdToIndex.containsKey(edge.id()) || nodes.containsKey(edge.id())
+                                        || subgraphs.containsKey(edge.id())) {
+                                    throw error("Duplicate or conflicting edge id: " + edge.id());
+                                }
+                                edgeIdToIndex.put(edge.id(), edges.size());
+                            }
+                            edges.add(new FlowEdge(edges.size(), edge.id(), from, to, edge.style(), edge.minLength(),
+                                    edge.label(), st.line(), st.column()));
                         }
                     }
                     sources = targets;
@@ -770,91 +876,220 @@ public final class FlowchartParser {
             }
 
             private EdgeSpec parseEdge() {
-                if (pos + 2 < s.length()) {
-                    if (s.startsWith("--", pos)) {
-                        char third = s.charAt(pos + 2);
-                        if (third != '>' && third != '-' && third != 'o' && third != 'x') {
-                            return parseInline(LineStyle.SOLID, "-->", "---");
+                String edgeId = null;
+                if (pos < s.length() && (Character.isLetter(s.charAt(pos)) || s.charAt(pos) == '_')) {
+                    int i = pos + 1;
+                    while (i < s.length() && (Character.isLetterOrDigit(s.charAt(i))
+                            || s.charAt(i) == '_' || s.charAt(i) == '-')) {
+                        i++;
+                    }
+                    if (i < s.length() && s.charAt(i) == '@') {
+                        edgeId = s.substring(pos, i);
+                        if (!EDGE_ID.matcher(edgeId).matches()) {
+                            throw error("Invalid edge id: " + edgeId);
                         }
-                    } else if (s.startsWith("-.", pos)) {
-                        char third = s.charAt(pos + 2);
-                        if (third != '-' && third != '>') {
-                            return parseInline(LineStyle.DOTTED, ".->", ".-");
-                        }
-                    } else if (s.startsWith("==", pos)) {
-                        char third = s.charAt(pos + 2);
-                        if (third != '>' && third != '=') {
-                            return parseInline(LineStyle.THICK, "==>", "===");
-                        }
+                        pos = i + 1;
+                        skipWs();
                     }
                 }
-                String[] ops = {"<-->", "o--o", "x--x", "-.->", "==>", "-->", "---", "-.-", "===", "--o", "--x", "~~~"};
-                for (String op : ops) {
-                    if (s.startsWith(op, pos)) {
-                        pos += op.length();
-                        EdgeStyle style = styleForOperator(op);
-                        skipWs();
-                        String label = null;
-                        if (peek('|')) {
-                            pos++;
-                            int close = s.indexOf('|', pos);
-                            if (close < 0) {
-                                throw error("Unterminated edge label: expected '|'");
-                            }
-                            label = s.substring(pos, close).trim();
-                            pos = close + 1;
+                EdgeSpec op = parseOperator();
+                return new EdgeSpec(op.style(), op.label(), op.minLength(), edgeId);
+            }
+
+            private EdgeSpec parseOperator() {
+                if (pos >= s.length()) {
+                    throw error("Expected edge operator");
+                }
+                if (s.startsWith("~~~", pos)) {
+                    pos += 3;
+                    return finishPipe(new EdgeSpec(new EdgeStyle(LineStyle.INVISIBLE, Marker.NONE, Marker.NONE), null));
+                }
+                Marker start = Marker.NONE;
+                char first = s.charAt(pos);
+                if (first == '<') {
+                    start = Marker.ARROW;
+                    pos++;
+                } else if ((first == 'o' || first == 'x') && pos + 1 < s.length()
+                        && (s.charAt(pos + 1) == '-' || s.charAt(pos + 1) == '=')) {
+                    start = first == 'o' ? Marker.CIRCLE : Marker.CROSS;
+                    pos++;
+                }
+                if (pos >= s.length()) {
+                    throw error("Expected edge operator");
+                }
+                char c = s.charAt(pos);
+                if (c == '-') {
+                    if (pos + 1 < s.length() && s.charAt(pos + 1) == '.') {
+                        int dotIdx = pos + 1;
+                        int dots = 0;
+                        while (dotIdx < s.length() && s.charAt(dotIdx) == '.') {
+                            dots++;
+                            dotIdx++;
                         }
-                        skipWs();
-                        return new EdgeSpec(style, label);
+                        if (dotIdx < s.length() && s.charAt(dotIdx) == '-') {
+                            pos = dotIdx + 1;
+                            Marker end = readRightMarker();
+                            validateMinLength(dots);
+                            EdgeStyle style = new EdgeStyle(LineStyle.DOTTED, start, end);
+                            return finishPipe(new EdgeSpec(style, null, dots, null));
+                        }
+                        if (start != Marker.NONE || dots != 1) {
+                            throw error("Invalid edge operator");
+                        }
+                        return parseInlineDotted();
                     }
+                    int runStart = pos;
+                    int n = 0;
+                    while (pos < s.length() && s.charAt(pos) == '-') {
+                        pos++;
+                        n++;
+                    }
+                    char after = pos < s.length() ? s.charAt(pos) : 0;
+                    if (n == 2 && start == Marker.NONE && markerForRight(after) == Marker.NONE) {
+                        pos = runStart;
+                        return parseInline(LineStyle.SOLID, '-');
+                    }
+                    Marker end = readRightMarker();
+                    if (n < 2 || (end == Marker.NONE && n < 3 && start == Marker.NONE)) {
+                        throw error("Invalid edge operator");
+                    }
+                    int minLen = end != Marker.NONE ? n - 1 : (n >= 3 ? n - 2 : n - 1);
+                    validateMinLength(minLen);
+                    EdgeStyle style = new EdgeStyle(LineStyle.SOLID, start, end);
+                    return finishPipe(new EdgeSpec(style, null, minLen, null));
+                }
+                if (c == '=') {
+                    int runStart = pos;
+                    int n = 0;
+                    while (pos < s.length() && s.charAt(pos) == '=') {
+                        pos++;
+                        n++;
+                    }
+                    char after = pos < s.length() ? s.charAt(pos) : 0;
+                    if (n == 2 && start == Marker.NONE && markerForRight(after) == Marker.NONE) {
+                        pos = runStart;
+                        return parseInline(LineStyle.THICK, '=');
+                    }
+                    Marker end = readRightMarker();
+                    if (n < 2 || (end == Marker.NONE && n < 3 && start == Marker.NONE)) {
+                        throw error("Invalid edge operator");
+                    }
+                    int minLen = end != Marker.NONE ? n - 1 : (n >= 3 ? n - 2 : n - 1);
+                    validateMinLength(minLen);
+                    EdgeStyle style = new EdgeStyle(LineStyle.THICK, start, end);
+                    return finishPipe(new EdgeSpec(style, null, minLen, null));
                 }
                 throw error("Expected edge operator");
             }
 
-            private EdgeStyle styleForOperator(String op) {
-                return switch (op) {
-                    case "<-->" -> new EdgeStyle(LineStyle.SOLID, Marker.ARROW, Marker.ARROW);
-                    case "o--o" -> new EdgeStyle(LineStyle.SOLID, Marker.CIRCLE, Marker.CIRCLE);
-                    case "x--x" -> new EdgeStyle(LineStyle.SOLID, Marker.CROSS, Marker.CROSS);
-                    case "-.->" -> EdgeStyle.of(LineStyle.DOTTED, Marker.ARROW);
-                    case "-.-" -> EdgeStyle.of(LineStyle.DOTTED, Marker.NONE);
-                    case "==>" -> EdgeStyle.of(LineStyle.THICK, Marker.ARROW);
-                    case "===" -> EdgeStyle.of(LineStyle.THICK, Marker.NONE);
-                    case "-->" -> EdgeStyle.of(LineStyle.SOLID, Marker.ARROW);
-                    case "---" -> EdgeStyle.of(LineStyle.SOLID, Marker.NONE);
-                    case "--o" -> EdgeStyle.of(LineStyle.SOLID, Marker.CIRCLE);
-                    case "--x" -> EdgeStyle.of(LineStyle.SOLID, Marker.CROSS);
-                    case "~~~" -> new EdgeStyle(LineStyle.INVISIBLE, Marker.NONE, Marker.NONE);
-                    default -> throw error("Unknown edge operator: " + op);
+            private Marker readRightMarker() {
+                if (pos < s.length()) {
+                    Marker m = markerForRight(s.charAt(pos));
+                    if (m != Marker.NONE) {
+                        pos++;
+                        return m;
+                    }
+                }
+                return Marker.NONE;
+            }
+
+            private Marker markerForRight(char c) {
+                return switch (c) {
+                    case '>' -> Marker.ARROW;
+                    case 'o' -> Marker.CIRCLE;
+                    case 'x' -> Marker.CROSS;
+                    default -> Marker.NONE;
                 };
             }
 
-            private EdgeSpec parseInline(LineStyle line, String arrowClose, String lineClose) {
+            private void validateMinLength(int value) {
+                if (value < 1 || value > MAX_MIN_LENGTH) {
+                    throw error("Unsupported syntax: minimum link length exceeds " + MAX_MIN_LENGTH);
+                }
+            }
+
+            private EdgeSpec finishPipe(EdgeSpec spec) {
+                skipWs();
+                String label = spec.label();
+                if (peek('|')) {
+                    pos++;
+                    int close = s.indexOf('|', pos);
+                    if (close < 0) {
+                        throw error("Unterminated edge label: expected '|'");
+                    }
+                    label = s.substring(pos, close).trim();
+                    pos = close + 1;
+                }
+                return new EdgeSpec(spec.style(), label, spec.minLength(), spec.id());
+            }
+
+            private EdgeSpec parseInline(LineStyle line, char dashChar) {
                 pos += 2;
-                int start = pos;
-                int i = pos;
-                boolean arrow = false;
-                int closePos = -1;
-                while (i < s.length()) {
-                    if (s.startsWith(arrowClose, i)) {
-                        closePos = i;
-                        arrow = true;
-                        break;
+                int labelStart = pos;
+                int scan = pos;
+                while (scan < s.length()) {
+                    if (s.charAt(scan) == dashChar) {
+                        int runStart = scan;
+                        int r = 0;
+                        while (scan < s.length() && s.charAt(scan) == dashChar) {
+                            scan++;
+                            r++;
+                        }
+                        char after = scan < s.length() ? s.charAt(scan) : 0;
+                        Marker end = markerForRight(after);
+                        if (end != Marker.NONE) {
+                            int minLen = r - 1;
+                            validateMinLength(minLen);
+                            String label = s.substring(labelStart, runStart).trim();
+                            pos = scan + 1;
+                            return new EdgeSpec(new EdgeStyle(line, Marker.NONE, end), label, minLen, null);
+                        }
+                        if (r >= 3) {
+                            int minLen = r - 2;
+                            validateMinLength(minLen);
+                            String label = s.substring(labelStart, runStart).trim();
+                            pos = scan;
+                            return new EdgeSpec(new EdgeStyle(line, Marker.NONE, Marker.NONE), label, minLen, null);
+                        }
+                    } else {
+                        scan++;
                     }
-                    if (s.startsWith(lineClose, i)) {
-                        closePos = i;
-                        arrow = false;
-                        break;
+                }
+                throw error("Unterminated edge label");
+            }
+
+            private EdgeSpec parseInlineDotted() {
+                pos += 2;
+                int labelStart = pos;
+                int scan = pos;
+                while (scan < s.length()) {
+                    if (s.charAt(scan) == '.') {
+                        int runStart = scan;
+                        int dots = 0;
+                        while (scan < s.length() && s.charAt(scan) == '.') {
+                            dots++;
+                            scan++;
+                        }
+                        if (scan < s.length() && s.charAt(scan) == '-') {
+                            scan++;
+                            char after = scan < s.length() ? s.charAt(scan) : 0;
+                            Marker end = markerForRight(after);
+                            validateMinLength(dots);
+                            String label = s.substring(labelStart, runStart).trim();
+                            if (end != Marker.NONE) {
+                                pos = scan + 1;
+                                return new EdgeSpec(new EdgeStyle(LineStyle.DOTTED, Marker.NONE, end), label, dots,
+                                        null);
+                            }
+                            pos = scan;
+                            return new EdgeSpec(new EdgeStyle(LineStyle.DOTTED, Marker.NONE, Marker.NONE), label,
+                                    dots, null);
+                        }
+                    } else {
+                        scan++;
                     }
-                    i++;
                 }
-                if (closePos < 0) {
-                    throw error("Unterminated edge label");
-                }
-                String label = s.substring(start, closePos).trim();
-                pos = closePos + (arrow ? arrowClose.length() : lineClose.length());
-                EdgeStyle style = new EdgeStyle(line, Marker.NONE, arrow ? Marker.ARROW : Marker.NONE);
-                return new EdgeSpec(style, label);
+                throw error("Unterminated edge label");
             }
 
             private boolean peek(char c) {
@@ -879,19 +1114,51 @@ public final class FlowchartParser {
         }
 
         FlowchartModel finish() {
-            if (currentSubgraph != null) {
-                throw new InternalParseException(currentSubgraph.line(), currentSubgraph.column(),
-                        "Unclosed subgraph: " + currentSubgraph.id());
+            if (!subgraphStack.isEmpty()) {
+                FlowSubgraph unclosed = subgraphStack.get(subgraphStack.size() - 1);
+                throw new InternalParseException(unclosed.line(), unclosed.column(),
+                        "Unclosed subgraph: " + unclosed.id());
             }
             if (nodes.isEmpty()) {
                 throw new InternalParseException(headerLine, 1, "Flowchart has no nodes");
             }
+            for (FlowEdge edge : edges) {
+                if (edge.id() != null && (nodes.containsKey(edge.id()) || subgraphs.containsKey(edge.id()))) {
+                    throw new InternalParseException(edge.line(), edge.column(),
+                            "Edge id conflicts with node or subgraph id: " + edge.id());
+                }
+                List<String> chainFrom = edgeContainerChain(edge.from());
+                List<String> chainTo = edgeContainerChain(edge.to());
+                String owner = null;
+                for (String c : chainFrom) {
+                    if (chainTo.contains(c)) {
+                        owner = c;
+                        break;
+                    }
+                }
+                String fromItem = edgeResolveItem(edge.from(), owner);
+                String toItem = edgeResolveItem(edge.to(), owner);
+                if (fromItem.equals(toItem)) {
+                    boolean selfNode = nodes.containsKey(edge.from()) && nodes.containsKey(edge.to())
+                            && edge.from().equals(edge.to());
+                    if (!selfNode) {
+                        String target = nodes.containsKey(edge.from()) ? edge.to() : edge.from();
+                        throw new InternalParseException(edge.line(), edge.column(),
+                                "Edge cannot connect a subgraph to itself or its descendant: " + target);
+                    }
+                }
+            }
             Map<String, List<String>> nodeClasses = new LinkedHashMap<>();
+            Map<String, List<String>> subgraphClasses = new LinkedHashMap<>();
+            Map<String, List<String>> edgeClasses = new LinkedHashMap<>();
             for (ClassApplication app : classApps) {
-                for (String nodeId : app.nodeIds()) {
-                    if (!nodes.containsKey(nodeId)) {
+                for (String targetId : app.targetIds()) {
+                    boolean isNode = nodes.containsKey(targetId);
+                    boolean isSubgraph = subgraphs.containsKey(targetId);
+                    boolean isEdge = edgeIdToIndex.containsKey(targetId);
+                    if (!isNode && !isSubgraph && !isEdge) {
                         warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, app.line(), app.column(),
-                                "Unknown node in class statement ignored: " + nodeId));
+                                "Unknown target in class statement ignored: " + targetId));
                         continue;
                     }
                     if (!classDefs.containsKey(app.className())) {
@@ -899,7 +1166,13 @@ public final class FlowchartParser {
                                 "Unknown class ignored: " + app.className()));
                         continue;
                     }
-                    nodeClasses.computeIfAbsent(nodeId, k -> new ArrayList<>()).add(app.className());
+                    if (isNode) {
+                        nodeClasses.computeIfAbsent(targetId, k -> new ArrayList<>()).add(app.className());
+                    } else if (isSubgraph) {
+                        subgraphClasses.computeIfAbsent(targetId, k -> new ArrayList<>()).add(app.className());
+                    } else {
+                        edgeClasses.computeIfAbsent(targetId, k -> new ArrayList<>()).add(app.className());
+                    }
                 }
             }
             for (FlowNode n : nodes.values()) {
@@ -910,34 +1183,65 @@ public final class FlowchartParser {
                     }
                 }
             }
+            for (FlowSubgraph sg : subgraphs.values()) {
+                List<String> list = subgraphClasses.get(sg.id());
+                if (list != null) {
+                    for (String cls : list) {
+                        sg.addClass(cls);
+                    }
+                }
+            }
             Map<String, StyleOverrides> nodeInline = new LinkedHashMap<>();
+            Map<String, StyleOverrides> subgraphInline = new LinkedHashMap<>();
+            Map<Integer, StyleOverrides> edgeInline = new LinkedHashMap<>();
             for (StyleApplication app : styleApps) {
-                if (!nodes.containsKey(app.nodeId())) {
+                String target = app.targetId();
+                if (nodes.containsKey(target)) {
+                    StyleOverrides parsed = StyleParser.parse(app.props(), false, app.line(), app.column(), warnings);
+                    mergeOverrides(nodeInline, target, parsed);
+                } else if (subgraphs.containsKey(target)) {
+                    StyleOverrides parsed = StyleParser.parse(app.props(), false, app.line(), app.column(), warnings);
+                    mergeOverrides(subgraphInline, target, parsed);
+                } else if (edgeIdToIndex.containsKey(target)) {
+                    StyleOverrides parsed = StyleParser.parse(app.props(), true, app.line(), app.column(), warnings);
+                    mergeOverrides(edgeInline, edgeIdToIndex.get(target), parsed);
+                } else {
                     warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, app.line(), app.column(),
-                            "Unknown node in style statement ignored: " + app.nodeId()));
-                    continue;
+                            "Unknown style target ignored: " + target));
                 }
-                StyleOverrides merged = nodeInline.get(app.nodeId());
-                if (merged == null) {
-                    merged = new StyleOverrides();
-                    nodeInline.put(app.nodeId(), merged);
-                }
-                merged.applyFrom(app.overrides());
             }
             StyleOverrides defaultLink = null;
             Map<Integer, StyleOverrides> linkStyles = new LinkedHashMap<>();
             for (LinkStyleApplication app : linkApps) {
-                if (app.index() == null) {
+                if (app.isDefault()) {
                     if (defaultLink == null) {
                         defaultLink = new StyleOverrides();
                     }
                     defaultLink.applyFrom(app.overrides());
-                } else {
-                    int idx = app.index();
-                    if (idx < 0 || idx >= edges.size()) {
-                        warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, app.line(), app.column(),
-                                "linkStyle index out of range ignored: " + idx));
-                        continue;
+                    continue;
+                }
+                for (String token : app.targets()) {
+                    Integer idx = null;
+                    if (token.matches("[0-9]+")) {
+                        int parsed;
+                        try {
+                            parsed = Integer.parseInt(token);
+                        } catch (NumberFormatException e) {
+                            parsed = -1;
+                        }
+                        if (parsed < 0 || parsed >= edges.size()) {
+                            warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, app.line(), app.column(),
+                                    "linkStyle index out of range ignored: " + token));
+                            continue;
+                        }
+                        idx = parsed;
+                    } else {
+                        idx = edgeIdToIndex.get(token);
+                        if (idx == null) {
+                            warnings.add(new RenderWarning(WarningCodes.REFERENCE_UNKNOWN, app.line(), app.column(),
+                                    "Unknown edge id in linkStyle ignored: " + token));
+                            continue;
+                        }
                     }
                     StyleOverrides merged = linkStyles.get(idx);
                     if (merged == null) {
@@ -948,11 +1252,74 @@ public final class FlowchartParser {
                 }
             }
             return new FlowchartModel(direction, new ArrayList<>(nodes.values()), edges,
-                    new ArrayList<>(subgraphs.values()), classDefs, nodeClasses, nodeInline, defaultLink, linkStyles);
+                    new ArrayList<>(subgraphs.values()), classDefs, nodeClasses, nodeInline, subgraphClasses,
+                    subgraphInline, edgeClasses, edgeInline, defaultLink, linkStyles, accTitle, accDescr);
         }
-    }
 
-    private static String stripOuterQuotesForParser(String s) {
-        return s;
+        private List<String> edgeContainerChain(String endpointId) {
+            List<String> chain = new ArrayList<>();
+            String cur = null;
+            FlowNode node = nodes.get(endpointId);
+            if (node != null) {
+                cur = node.subgraphId();
+            } else {
+                FlowSubgraph sg = subgraphs.get(endpointId);
+                if (sg != null) {
+                    cur = sg.parentId();
+                }
+            }
+            while (cur != null) {
+                chain.add(cur);
+                FlowSubgraph sg = subgraphs.get(cur);
+                cur = sg == null ? null : sg.parentId();
+            }
+            chain.add(null);
+            return chain;
+        }
+
+        private String edgeResolveItem(String endpointId, String ownerId) {
+            if (nodes.containsKey(endpointId)) {
+                String container = nodes.get(endpointId).subgraphId();
+                if (java.util.Objects.equals(container, ownerId)) {
+                    return endpointId;
+                }
+                String cur = container;
+                while (cur != null) {
+                    FlowSubgraph sg = subgraphs.get(cur);
+                    String parent = sg == null ? null : sg.parentId();
+                    if (java.util.Objects.equals(parent, ownerId)) {
+                        return cur;
+                    }
+                    cur = parent;
+                }
+                return endpointId;
+            }
+            FlowSubgraph sg = subgraphs.get(endpointId);
+            if (sg == null) {
+                return endpointId;
+            }
+            if (java.util.Objects.equals(sg.parentId(), ownerId)) {
+                return endpointId;
+            }
+            String cur = sg.parentId();
+            while (cur != null) {
+                FlowSubgraph curSg = subgraphs.get(cur);
+                String parent = curSg == null ? null : curSg.parentId();
+                if (java.util.Objects.equals(parent, ownerId)) {
+                    return cur;
+                }
+                cur = parent;
+            }
+            return endpointId;
+        }
+
+        private static <K> void mergeOverrides(Map<K, StyleOverrides> map, K key, StyleOverrides overrides) {
+            StyleOverrides merged = map.get(key);
+            if (merged == null) {
+                merged = new StyleOverrides();
+                map.put(key, merged);
+            }
+            merged.applyFrom(overrides);
+        }
     }
 }

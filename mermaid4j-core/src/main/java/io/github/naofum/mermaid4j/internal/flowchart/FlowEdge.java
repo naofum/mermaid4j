@@ -18,13 +18,16 @@ package io.github.naofum.mermaid4j.internal.flowchart;
 /**
  * フローチャートのエッジ。
  *
- * @param index   宣言順（0 始まり）
- * @param from    始点ノード ID
- * @param to      終点ノード ID
- * @param style   線種と印
- * @param label   ラベル（なければ null）
- * @param line    宣言行
- * @param column  宣言列
+ * @param index     宣言順（0 始まり）
+ * @param id        エッジ ID（なければ null）
+ * @param from      始点ノードまたはサブグラフ ID
+ * @param to        終点ノードまたはサブグラフ ID
+ * @param style     線種と印
+ * @param minLength 層間の最小長（1〜10）
+ * @param label     ラベル（なければ null）
+ * @param line      宣言行
+ * @param column    宣言列
  */
-public record FlowEdge(int index, String from, String to, EdgeStyle style, String label, int line, int column) {
+public record FlowEdge(int index, String id, String from, String to, EdgeStyle style, int minLength,
+                       String label, int line, int column) {
 }

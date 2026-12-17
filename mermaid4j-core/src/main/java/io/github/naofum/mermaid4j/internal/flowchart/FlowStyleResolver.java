@@ -57,6 +57,27 @@ final class FlowStyleResolver {
         return new NodeVisual(fill, stroke, textFill, new FontSpec(fontSize, bold, italic));
     }
 
+    static NodeVisual subgraph(FlowchartModel model, FlowSubgraph subgraph, RenderContext ctx) {
+        ThemePalette palette = ctx.palette();
+        RenderConfig config = ctx.config();
+        StyleOverrides o = model.resolveSubgraphOverrides(subgraph);
+        double opacity = o.opacity() != null ? o.opacity() : 1.0;
+        Rgba fillColor = o.fill() != null ? o.fill() : palette.clusterFill();
+        double fillOpacity = (o.fillOpacity() != null ? o.fillOpacity() : 1.0) * opacity;
+        Fill fill = new Fill(fillColor, fillOpacity);
+        Rgba strokeColor = o.stroke() != null ? o.stroke() : palette.clusterStroke();
+        double strokeOpacity = (o.strokeOpacity() != null ? o.strokeOpacity() : 1.0) * opacity;
+        double strokeWidth = o.strokeWidth() != null ? o.strokeWidth() : 1.2;
+        List<Double> dash = o.dashArray() != null ? o.dashArray() : List.of();
+        Stroke stroke = new Stroke(strokeColor, strokeOpacity, strokeWidth, dash, LineCap.ROUND, LineJoin.ROUND);
+        Rgba textColor = o.color() != null ? o.color() : palette.clusterText();
+        Fill textFill = new Fill(textColor, opacity);
+        double fontSize = o.fontSize() != null ? o.fontSize() : config.fontSize();
+        boolean bold = o.bold() == null || o.bold();
+        boolean italic = o.italic() != null && o.italic();
+        return new NodeVisual(fill, stroke, textFill, new FontSpec(fontSize, bold, italic));
+    }
+
     static EdgeVisual edge(FlowchartModel model, FlowEdge edge, RenderContext ctx) {
         ThemePalette palette = ctx.palette();
         RenderConfig config = ctx.config();

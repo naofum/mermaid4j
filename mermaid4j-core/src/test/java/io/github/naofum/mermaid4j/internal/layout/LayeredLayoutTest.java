@@ -59,6 +59,21 @@ class LayeredLayoutTest {
     }
 
     @Test
+    void minLengthExpandsRanksAndInsertsVias() {
+        List<LayeredLayout.LNode> nodes = List.of(node("A", 80, 40), node("B", 80, 40), node("C", 80, 40));
+        LayeredLayout.Result normal = LayeredLayout.layout(nodes,
+                List.of(edge(0, "A", "B"), edge(1, "B", "C")), LayoutDirection.TB, ctx());
+        LayeredLayout.Result spaced = LayeredLayout.layout(nodes,
+                List.of(edge(0, "A", "B"), new LayeredLayout.LEdge(1, "B", "C", 3)), LayoutDirection.TB, ctx());
+        double normalGap = normal.rects().get("C").centerY() - normal.rects().get("B").centerY();
+        double spacedGap = spaced.rects().get("C").centerY() - spaced.rects().get("B").centerY();
+        assertThat(spacedGap).isGreaterThan(normalGap * 2.0);
+        assertThat(spaced.edges().get(1).vias()).hasSize(2);
+        assertThat(spaced.edges().get(1).forward()).isTrue();
+        assertNoOverlap(spaced);
+    }
+
+    @Test
     void chainRespectsAllFourDirections() {
         List<LayeredLayout.LNode> nodes = List.of(node("A", 80, 40), node("B", 80, 40), node("C", 80, 40));
         List<LayeredLayout.LEdge> edges = List.of(edge(0, "A", "B"), edge(1, "B", "C"));

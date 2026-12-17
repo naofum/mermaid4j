@@ -76,6 +76,29 @@ public final class Gallery {
                   Note right of U: 再試行する
                   deactivate W
                 """);
+        samples.put("flowchart-p1", """
+                flowchart TB
+                  accTitle: Flowchart P1 サンプル
+                  accDescr: 入れ子サブグラフと P1 構文の例
+                  subgraph outer [外側]
+                    direction LR
+                    subgraph left [左]
+                      A["`**開始**`"] --> B[処理]
+                    end
+                    subgraph right [右]
+                      C{判定}
+                    end
+                    left --> right
+                  end
+                  B e1@--->|OK| C
+                  D[(DB)]
+                  classDef accent fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+                  class outer accent
+                  style left stroke:#d32f2f
+                  C -->|"`**Yes**`"| D
+                  D -.->|#9829;| A
+                  linkStyle e1 stroke:#2e7d32,stroke-width:2px
+                """);
         samples.put("sequence-p1", """
                 sequenceDiagram
                   autonumber 10 5

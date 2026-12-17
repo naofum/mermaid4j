@@ -293,6 +293,19 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("kanban-basic", """
+                ---
+                title: 開発ボード
+                ---
+                kanban
+                  todo[Todo]
+                    docs[Create Documentation]@{ assigned: 'knsv', priority: 'High' }
+                    [Review specification]@{ ticket: MC-2037 }
+                  progress[In Progress]
+                    dev[Implement layout]@{ assigned: '山田', priority: 'Very High' }
+                  done[Done]
+                    release[Release]
+                """);
         map.put("packet-basic", """
                 ---
                 title: UDP パケット

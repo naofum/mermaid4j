@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図、v0.17 では Architecture 図、v0.18 では Packet 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図、v0.17 では Architecture 図、v0.18 では Packet 図、v0.19 開発版では Kanban 図の P0 構文を実装しています。
 
 v0.1〜v0.15 の構文はそのまま維持します。
 
@@ -1507,13 +1507,47 @@ packet-beta
 - フィールドラベルはフィールドごとに 1 回だけ正規化し、各セグメント幅 `max(10, 幅 - 4)` px で折り返します。フォントは `max(10, fontSize - 6)` px・`nodeText` 色・中央揃えです。幅 `幅 - 4` 以下かつ高さ `27 - 0.5 × フォントサイズ - 2` 以下のときだけセグメント中央に描き、収まらないセグメントではラベルを描きません。
 - 描画順は行順のビット番号（行ごとに `Group.identified`）→ フィールド宣言順・行順のセグメント（矩形と任意のラベルを `Group.identified`）で、最後に `SceneOps.normalize` で原点へ移します。ビット番号は各行の帯に収まり、セグメントと重なりません。異なるフィールドのセグメントは重ならず、隙間のビットには矩形を描きません。描画したラベルはセグメント矩形内に収まり、すべての要素がキャンバス内に収まります。
 
-## 23. v0.18 で未対応の図種
+## 23. Kanban 図（`kanban` / `kanban-beta`）
+
+### 23.1 基本構文
+
+```mermaid
+kanban
+  todo[Todo]
+    docs[Create Documentation]@{ assigned: 'knsv', priority: 'High' }
+    [Review specification]
+  progress[In Progress]
+    dev[Implement layout]@{ ticket: MC-2037 }
+  done[Done]
+    release[Release]@{ priority: 'Very Low' }
+```
+
+- ヘッダーは `kanban` または `kanban-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- 本文は 1 行 1 項目です。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去されます。行中の `%%` は `[...]` と引用符の外ならコメントとして行末まで無視します。
+- インデントは先頭の空白（タブは 4 スペース）で数えます。最初の項目のインデントを列のインデントとし、同じインデントの行を列とします。深いインデントの最初の行でタスクのインデントを決め、タスクはそのインデントと一致する行だけを受理します。列より浅い行、列とタスクの間・タスクより深いインデント、列が 1 つもない図はエラーです。
+- 列は `ID[タイトル]`、`[タイトル]`、または裸のタイトルです。`ID` は省略可、タイトルは空にできません。列に `@{...}` を付けるとエラーです。ID は空不可・空白不可で `[]{}@,:` を含まない任意の識別子ですが、参照には使わないため重複を許します。
+- タスクは列の直後の深いインデント行に `[説明]` または `ID[説明]` で書きます。説明は空にできません。タスクは直前の列に属し、列より前にタスクは書けません。
+- タスクの説明の後ろに任意で `@{ key: value, ... }` のメタデータを付けます。キーは `assigned`、`ticket`、`priority` の 3 種（大文字小文字を無視、重複不可、未知キーはエラー）です。値は単一引用符・二重引用符付き（`\\` と対応する引用符のエスケープを解く）または引用符なしのトークンです。`priority` は `Very High` / `High` / `Low` / `Very Low`（大文字小文字を無視）だけを受理し、この表記に正規化します。空のメタデータ、空の値、閉じられない引用符や括弧はエラーです。
+- `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` 行は P1 として行・列付きの明示エラーです。
+- 図タイトルは Front Matter の `title` のみです。
+- 列タイトル・タスク説明・メタデータの値は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 資源上限: 列 100、タスク 1,000。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.kanban`（`ticketBaseUrl`）と `themeVariables` の上書きは未知設定として警告して無視します。チケットの外部リンク、スタイル指定、`click` / リンクは対象外です。
+
+### 23.2 レイアウトと描画
+
+- 列幅 280 px、列間 24 px で、列を宣言順に左から右へ上端揃えで並べます。列コンテナは角丸 10 px の `clusterFill` / `clusterStroke`（太さ 1.2 px）、タイトルは幅 256 px 折り返しの太字 `clusterText` を左上 12 px に置き、タイトル下 8 px に左右 12 px 余白の区切り線（`clusterStroke` 色・太さ 1 px）を引きます。タスク開始位置は区切り線の 12 px 下です。
+- タスクカードは幅 256 px・角丸 6 px の `nodeFill` / `nodeStroke`（太さ 1.2 px）で、内側パディングは上下左右 12 px です。説明は幅 232 px 折り返しの通常 `fontSize`・`nodeText` 色、メタデータは宣言順に 1 項目 1 行の `key: value`（`assigned` / `ticket` / `priority`）を `max(10, fontSize - 4)` px・`text` 色・幅 232 px 折り返しで、説明との間・項目間は 4 px です。カード間隔は 12 px、最後のカードの下は 12 px を空けます。
+- 描画順は列の宣言順で、各列の「コンテナ・タイトル・区切り線」の `Group.identified` → その列のタスクカード（宣言順、各カードを `Group.identified`）とし、最後に `SceneOps.normalize` で原点へ移します。列コンテナの高さは全列のうち最大の列高（区切り線からタスク・下余白 12 px まで）に揃えます。
+- 列同士・列内のタスクカードは重ならず、タスクカードは列コンテナ内、タイトルとカード内のテキストはそれぞれの矩形内に収まります。区切り線・タイトルとタスクカードは重ならず、すべての要素がキャンバス内に収まります。
+
+## 24. v0.19 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`kanban`、`flowchart-elk`
+`flowchart-elk`
 
-## 24. 対応構文の更新ルール
+## 25. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

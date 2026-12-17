@@ -47,6 +47,9 @@ import io.github.naofum.mermaid4j.internal.gitgraph.GitGraphParser;
 import io.github.naofum.mermaid4j.internal.journey.JourneyLayout;
 import io.github.naofum.mermaid4j.internal.journey.JourneyModel;
 import io.github.naofum.mermaid4j.internal.journey.JourneyParser;
+import io.github.naofum.mermaid4j.internal.kanban.KanbanLayout;
+import io.github.naofum.mermaid4j.internal.kanban.KanbanModel;
+import io.github.naofum.mermaid4j.internal.kanban.KanbanParser;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapLayout;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapModel;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapParser;
@@ -243,6 +246,11 @@ final class MermaidPipeline {
                     PacketModel model = PacketParser.parse(pre, ctx);
                     layout = PacketLayout.layout(model, ctx);
                     title = model.title() != null ? model.title() : pre.title();
+                }
+                case KANBAN -> {
+                    KanbanModel model = KanbanParser.parse(pre, ctx);
+                    layout = KanbanLayout.layout(model, ctx);
+                    title = pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

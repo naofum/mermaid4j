@@ -62,5 +62,7 @@ public enum DiagramType {
     /** Architecture 図（{@code architecture} / {@code architecture-beta}）。 */
     ARCHITECTURE,
     /** Packet 図（{@code packet} / {@code packet-beta}）。 */
-    PACKET
+    PACKET,
+    /** Kanban 図（{@code kanban} / {@code kanban-beta}）。 */
+    KANBAN
 }

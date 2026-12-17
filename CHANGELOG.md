@@ -1,5 +1,28 @@
 # 変更履歴
 
+## 0.19.0-SNAPSHOT（開発中・未公開）
+
+`0.19.0-SNAPSHOT` で Kanban 図を追加し、主要 22 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `KANBAN` を追加し、`kanban` / `kanban-beta` を検出・描画
+  - Kanban 図: 2 階層インデントの列・タスク、列 3 形式（`ID[タイトル]` / `[タイトル]` / 裸タイトル）、タスク 2 形式（`[説明]` / `ID[説明]`）、任意 ID
+  - タスクメタデータ `@{ key: value, ... }`（`assigned` / `ticket` / `priority`、priority の 4 値正規化、引用符・エスケープ）
+  - 固定列幅 280 px・列間 24 px・最大列高揃えのボード、列コンテナ・太字タイトル・区切り線、角丸タスクカード、説明・メタデータの折り返し
+  - 行中 `%%` コメント、P1 の `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` エラー、`config.kanban` と `themeVariables` は未知設定として警告して無視
+  - 資源上限: Kanban 列 100・タスク 1,000
+- テスト・ドキュメント
+  - core 353 テスト、アダプター 6 テスト。`KanbanRenderingTest`、`KanbanParserTest`、`KanbanLayoutTest` と 22 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `kanban-basic` を追加（計 25 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`README.md` を更新
+
+### 既知の制限
+
+- Kanban 図は `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` が P1 の明示エラーです。`config.kanban`（`ticketBaseUrl`）と `themeVariables` の上書きは未知設定として警告して無視し、チケットの外部リンクは対象外です。未知のメタデータキー・不正な priority・インデント違反はエラーになります。
+- 未対応図種（`flowchart-elk` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.18.0（2026-12-18）
 
 Packet 図を追加し、主要 21 図種に対応しました。

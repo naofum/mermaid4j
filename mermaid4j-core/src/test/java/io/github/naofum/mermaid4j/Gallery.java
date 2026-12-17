@@ -267,6 +267,19 @@ public final class Gallery {
                         "メンズ": 40
                         "レディース": 40
                 """);
+        samples.put("kanban", """
+                ---
+                title: 開発ボード
+                ---
+                kanban
+                  todo[Todo]
+                    docs[Create Documentation]@{ assigned: 'knsv', priority: 'High' }
+                    [Review specification]@{ ticket: MC-2037 }
+                  progress[In Progress]
+                    dev[Implement layout]@{ assigned: '山田', priority: 'Very High' }
+                  done[Done]
+                    release[Release]
+                """);
         samples.put("packet", """
                 ---
                 title: UDP パケット

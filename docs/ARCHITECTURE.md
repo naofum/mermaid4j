@@ -64,7 +64,8 @@ io.github.naofum.mermaid4j
    ├─ treemap                   TreemapNode、TreemapModel、TreemapParser、TreemapLayout
    ├─ block                     BlockShape、BlockItem、BlockLink、BlockModel、BlockParser、BlockShapes、BlockLayout
    ├─ architecture              ArchitectureIcon、ArchitectureSide、ArchitectureGroup、ArchitectureNode、ArchitectureEdge、ArchitectureModel、ArchitectureParser、ArchitectureLayout
-   └─ packet                    PacketField、PacketModel、PacketParser、PacketLayout
+   ├─ packet                    PacketField、PacketModel、PacketParser、PacketLayout
+   └─ kanban                    KanbanMetadata、KanbanTask、KanbanColumn、KanbanModel、KanbanParser、KanbanLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -103,7 +104,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout、C4Parser / C4Layout、SankeyParser / SankeyLayout、XychartParser / XychartLayout、RadarParser / RadarLayout、TreemapParser / TreemapLayout、BlockParser / BlockLayout、ArchitectureParser / ArchitectureLayout、PacketParser / PacketLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout、C4Parser / C4Layout、SankeyParser / SankeyLayout、XychartParser / XychartLayout、RadarParser / RadarLayout、TreemapParser / TreemapLayout、BlockParser / BlockLayout、ArchitectureParser / ArchitectureLayout、PacketParser / PacketLayout、KanbanParser / KanbanLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -178,6 +179,7 @@ Mermaid ソース（String）
 - **Block**: 最初の有効行を `block` / `block-beta` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行をスコープのスタック（トップレベルと開いている複合ブロック）で処理する。`columns` は現在のスコープの列数を上書きし、`block[:ID[:幅]]` で複合ブロックを開いて `end` で閉じる。葉行は空白区切りで各項目を読み、ID の後に最長一致で 12 形状の開始記号と二重引用符付きラベル（`\"` / `\\`）を解析し、任意の `:幅` を読む。`space[:幅]` は空き項目、`style` / `classDef` / `class`、ブロック矢印 `<[...]>(dir)`、台形は P1 として明示エラーにする。関係行は引用符の外で最初の `--` を見つけ、`-->` / `---` / `-- "ラベル" -->` に分解して、ID は全解析後に葉・複合ブロックの共通集合へ解決し、未定義・自己参照・`space` 参照を拒否する。スコープの列数（未指定なら項目幅の合計）に対する項目幅、ID 一意性、ブロック数・リンク数・入れ子深さを検証する。
 - **Architecture**: 最初の有効行を `architecture` / `architecture-beta` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、残りの行を先頭キーワードで `group` / `service` / `junction`、それ以外は辺として処理する。宣言はカーソルで ID を読み、任意の `(アイコン)`（5 種の組み込み名だけを受理）、任意の `[タイトル]`、任意の `in 親ID` を順に解析し、宣言済みグループへの所属と ID 一意性・グループ数・ノード数・入れ子深さを検証する。辺は `始点ID[{group}][:辺] [<]--[>] 辺:終点ID[{group}]` をカーソルで読み、辺の向き T/B/L/R の必須指定、矢印 4 形式、`{group}` 修飾子の対象（親グループを持つサービスだけ）、宣言済みサービス／ジャンクション端点、自己辺禁止、辺数を検証する。`align` / `style` / `classDef` / `class` は P1 として明示エラーにし、未知のアイコンや親・構文は行・列付きエラーにする。
 - **Packet**: 最初の有効行を `packet` / `packet-beta` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、各行から二重引用符の外の `%%` コメントを除去する。`title`（`title:` を含む）は引用符付き（`\"` / `\\`）または裸のテキストを読み、最後の指定を採用する。フィールドは `+COUNT`・`START-END`・`START` のいずれかのビット位置と必須の引用符付きラベル（`\"` / `\\`）を読み、`+COUNT` は直前の終端の次から解決し、明示開始位置は直前の終端より大きいこと（隙間は許可）、`START <= END`、0 以上、総ビット数 4,096 以下、フィールド数 1,000 以下を検証する。`style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` は P1 として明示エラーにし、未知の文・数値・引用符エラーは行・列付きで拒否する。
+- **Kanban**: 最初の有効行を `kanban` / `kanban-beta` ヘッダー（追加トークンなし、末尾の `;` 無視）として読み、各行の先頭空白（タブは 4）で列とタスクの 2 階層を判定する。最初の項目のインデントを列、深いインデントの最初の行をタスクの基準とし、それ以外の深さをエラーにする。列は `ID[タイトル]`・`[タイトル]`・裸タイトル、タスクは `[説明]`・`ID[説明]` と任意の `@{ key: value, ... }` をカーソルで読み、引用符・エスケープ・カンマを考慮してメタデータを分割する。メタデータキーは `assigned` / `ticket` / `priority` だけを受理し、`priority` を 4 値に正規化する。行中の `%%` は `[...]` と引用符の外で除去し、`style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` は P1 明示エラーにする。列数 100・タスク数 1,000 を検証する。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -433,7 +435,14 @@ Mermaid ソース（String）
 3. **セグメントと色**: 各フィールドを 32 ビットの行境界で分割し、`x = 行内開始列 × 32 + 2.5`、`y = 行 × 48 + 16`、幅 `セグメントビット数 × 32 - 5`、高さ 27 の `RectNode` を宣言順の `pieColors` 循環の塗り（不透明度 0.25）・同色枠線（太さ 1.2 px）で描く。
 4. **ラベルと正規化**: フィールドラベルはフィールドごとに 1 回だけ `LabelNormalizer`（エンティティコード変換を含む）で正規化し、セグメント幅 `max(10, 幅 - 4)` で `LabelNormalizer.wrapLine` により折り返して `TextBlock` を計測する。フォントは `max(10, fontSize - 6)` px・`nodeText` 色・中央揃え。幅 `幅 - 4`、高さ `27 - 0.5 × フォントサイズ - 2` に収まるセグメントだけ `Group.identified` の矩形にラベルを加え、収まらないセグメントは矩形のみとする。最後に `SceneOps.normalize` で原点へ移す。
 
-### 6.22 テキスト計測と折り返し
+### 6.22 Kanban レイアウト
+
+1. **モデル**: `KanbanParser` が列（任意 ID、タイトル、タスク）とタスク（任意 ID、説明、メタデータ）を宣言順の不変な `KanbanModel` に変換する。`KanbanLayout` は列幅 280 px・列間 24 px の固定ボードを使う。
+2. **計測**: 列タイトルは太字・幅 256 px 折り返しで計測し、区切り線を `12 + タイトル高 + 8`、タスク開始位置を区切り線の 12 px 下とする。タスク説明は通常フォント・幅 232 px、メタデータは `key: value` を `max(10, fontSize - 4)` px・幅 232 px で計測し、カード高を上下パディング 24 px + 説明高 + メタデータ高（説明との間・項目間 4 px）とする。列の自然高はタスク開始位置 + カード合計（カード間 12 px）+ 下余白 12 px とし、全列の最大高を列コンテナの高さに揃える。
+3. **描画**: 列を宣言順に左から `x = 列番号 × (280 + 24)` へ置く。列グループは角丸 10 px の `clusterFill` / `clusterStroke`（1.2 px）コンテナ、左上 12 px の太字 `clusterText` タイトル、`clusterStroke` 1 px の区切り線を `Group.identified` にまとめる。各タスクは列の 12 px 内側に幅 256 px・角丸 6 px の `nodeFill` / `nodeStroke`（1.2 px）カードを置き、内側 12 px に `nodeText` の説明と `text` 色のメタデータを 4 px 間隔で並べて `Group.identified` にまとめる。
+4. **正規化**: 最後に `SceneOps.normalize` で原点へ移し、列同士・カード同士の非重複、列内包、テキストの矩形内包とキャンバス内包を保証する。
+
+### 6.23 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -499,16 +508,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 21 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 22 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey / XY Chart / Radar / Treemap / Block / Architecture / Packet レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、XY Chart の縦横 2 方向・軸写像・棒の非重複とクリップ・値目盛り・カテゴリラベルの間引きと非重複・凡例・キャンバス内包、Radar の同心グリッド・軸角度・クランプした値と頂点半径の比例・凡例の非重複・キャンバス内包、Treemap の値比例面積・兄弟の非重複と被覆・親子の内包・ラベルのはみ出し禁止・キャンバス内包、Block の列幅・行折り返し・space 消費・複合ブロックの再帰配置と内包・ヘッダーと子の非重複・12 形状・辺の等分ポート・外向きスタブ・矢印と経路短縮・リンクラベルの非重複とキャンバス内包、Architecture のグループ入れ子の内包・同一スコープ項目の非重複・ヘッダーと内容の非重複・5 種アイコンの描画・指定辺ポートの等分・ジャンクション円周固定ポート・グループ境界端点・両端矢印と経路短縮・キャンバス内包、Packet の 32 ビット行グリッド・ビット番号とセグメントの非重複・行分割セグメントの比例幅・フィールド色・収容時のみ描くラベル・隙間の空きビット・キャンバス内包、各方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、21 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey / XY Chart / Radar / Treemap / Block / Architecture / Packet / Kanban レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、XY Chart の縦横 2 方向・軸写像・棒の非重複とクリップ・値目盛り・カテゴリラベルの間引きと非重複・凡例・キャンバス内包、Radar の同心グリッド・軸角度・クランプした値と頂点半径の比例・凡例の非重複・キャンバス内包、Treemap の値比例面積・兄弟の非重複と被覆・親子の内包・ラベルのはみ出し禁止・キャンバス内包、Block の列幅・行折り返し・space 消費・複合ブロックの再帰配置と内包・ヘッダーと子の非重複・12 形状・辺の等分ポート・外向きスタブ・矢印と経路短縮・リンクラベルの非重複とキャンバス内包、Architecture のグループ入れ子の内包・同一スコープ項目の非重複・ヘッダーと内容の非重複・5 種アイコンの描画・指定辺ポートの等分・ジャンクション円周固定ポート・グループ境界端点・両端矢印と経路短縮・キャンバス内包、Packet の 32 ビット行グリッド・ビット番号とセグメントの非重複・行分割セグメントの比例幅・フィールド色・収容時のみ描くラベル・隙間の空きビット・キャンバス内包、Kanban の固定列幅・列とカードの非重複・列内包・タイトル／区切り線とカードの非重複・説明／メタデータの矩形内包・折り返し・CJK・キャンバス内包、各方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、22 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 24 件）。更新時は差分を目視確認してからコミットする。
-- v0.18 のテストは core 342 件、アダプター 6 件。既存 20 図種の回帰テストに、Packet の 2 ヘッダー、`title`（引用符・裸・最終優先・Front Matter フォールバック）、行中 `%%` コメント、ビット範囲・単一ビット・`+COUNT`、隙間・非重複検証、32 ビット行グリッド、ビット番号、行分割セグメント、収容時のみ描くラベル、1 回だけの HTML 警告、P1 のスタイル・`click`・`accTitle`・`accDescr` エラー、未知設定、上限、異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 25 件）。更新時は差分を目視確認してからコミットする。
+- v0.19 のテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

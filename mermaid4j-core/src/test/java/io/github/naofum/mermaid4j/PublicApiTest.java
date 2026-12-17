@@ -39,14 +39,14 @@ class PublicApiTest {
     }
 
     @Test
-    void supportedTypesAreAllTwentyOneAndImmutable() {
+    void supportedTypesAreAllTwentyTwoAndImmutable() {
         MermaidRenderer r = MermaidRenderer.create();
         assertThat(r.supportedTypes()).containsExactlyInAnyOrder(DiagramType.FLOWCHART, DiagramType.SEQUENCE,
                 DiagramType.PIE, DiagramType.CLASS, DiagramType.STATE, DiagramType.ER, DiagramType.GANTT,
                 DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH, DiagramType.TIMELINE,
                 DiagramType.QUADRANTCHART, DiagramType.REQUIREMENT, DiagramType.C4, DiagramType.SANKEY,
                 DiagramType.XYCHART, DiagramType.RADAR, DiagramType.TREEMAP, DiagramType.BLOCK,
-                DiagramType.ARCHITECTURE, DiagramType.PACKET);
+                DiagramType.ARCHITECTURE, DiagramType.PACKET, DiagramType.KANBAN);
         assertThatThrownBy(() -> r.supportedTypes().add(DiagramType.PIE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
@@ -117,11 +117,11 @@ class PublicApiTest {
 
     @Test
     void unsupportedAndUnknownDiagramsAreDistinguished() {
-        assertThatThrownBy(() -> MermaidRenderer.create().render("kanban\n  title A\n"))
+        assertThatThrownBy(() -> MermaidRenderer.create().render("flowchart-elk\n  A --> B\n"))
                 .isInstanceOf(UnsupportedDiagramException.class)
-                .hasMessageContaining("kanban")
+                .hasMessageContaining("flowchart-elk")
                 .satisfies(e -> assertThat(((UnsupportedDiagramException) e).diagramKeyword())
-                        .isEqualTo("kanban"));
+                        .isEqualTo("flowchart-elk"));
         assertThatThrownBy(() -> MermaidRenderer.create().render("hello world"))
                 .isInstanceOf(MermaidParseException.class)
                 .hasMessageContaining("line 1");

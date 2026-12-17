@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="264" viewBox="0 0 920 264">
+  <title>開発ボード</title>
+  <g>
+    <rect x="0" y="0" width="920" height="264" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="435" y="31">開発ボード</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="16" y="48" width="280" height="200" rx="10" ry="10" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="28" y="72">Todo</tspan>
+        </text>
+        <path d="M 28 84 L 284 84" fill="none" stroke="#aaaa33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-3">
+        <rect x="28" y="96" width="256" height="72" rx="6" ry="6" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="40" y="120">Create Documentation</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="40" y="137">assigned: knsv</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="40" y="153">priority: High</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="28" y="180" width="256" height="56" rx="6" ry="6" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="40" y="204">Review specification</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="40" y="221">ticket: MC-2037</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="320" y="48" width="280" height="200" rx="10" ry="10" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="332" y="72">In Progress</tspan>
+        </text>
+        <path d="M 332 84 L 588 84" fill="none" stroke="#aaaa33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-6">
+        <rect x="332" y="96" width="256" height="72" rx="6" ry="6" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="344" y="120">Implement layout</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="344" y="137">assigned: 山田</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="12" fill="#333333">
+          <tspan x="344" y="153">priority: Very High</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <rect x="624" y="48" width="280" height="200" rx="10" ry="10" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="636" y="72">Done</tspan>
+        </text>
+        <path d="M 636 84 L 892 84" fill="none" stroke="#aaaa33" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-8">
+        <rect x="636" y="96" width="256" height="40" rx="6" ry="6" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="648" y="120">Release</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

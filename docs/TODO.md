@@ -385,6 +385,23 @@
 - **テスト・確認**: `BlockRenderingTest`（4 件）、`BlockParserTest`（3 件）、`BlockLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 19 図種・114 並列描画・4 テーマへ、`PublicApiTest` を 19 図種へ、`Mermaid4jDiagramRendererTest` を 19 図種の生成・docx 統合へ更新した。`block-basic.svg` を追加（計 22 件）。`verify` 成功（core 320 テスト、アダプター 6 テスト）。`docs/PERFORMANCE.md` に Block（render 1.62 ms、2 倍 PNG 21.4 ms、436×246）と jar サイズ（core 約 809 KiB）を追記した。
 - **M18-05 完了**: バージョンを `0.16.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.16.0` は Block 図を含み、Maven Central への公開をスキップし（DECISIONS D-055）、タグ `0.16.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.17.0-SNAPSHOT`。
 
+## M19 Architecture 図（v0.17）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M19-01 | Architecture 図の仕様を追記する | M18-05 | `architecture` / `architecture-beta`、group / service / junction、アイコン 5 種、`in` の入れ子、辺 4 形式・辺の向き・`{group}`、P1 エラー、階層スコープ配置・形状・色・辺・ポート・矢印・不変条件、上限を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M19-02 | Architecture 図のモデルとパーサーを実装する | M19-01 | 2 ヘッダー、group / service / junction と任意アイコン・タイトル・`in` 親、ID 一意性・宣言順参照・深さ、辺の始点終点・辺の向き・矢印 4 形式・`{group}`、P1 align / スタイルエラー、`DiagramType.ARCHITECTURE` と検出・パイプライン、上限を実装する |
+| [x] | M19-03 | Architecture 図のレイアウトと描画を実装する | M19-02 | 階層ごとのスコープ計測・BFS 層と棚詰め、グループの再帰配置とヘッダー、5 種の組み込みアイコン、辺のポート等分・ジャンクション固定ポート・3 次ベジェ・両端矢印、不変条件を実装する |
+| [x] | M19-04 | Architecture 図のテスト・スナップショット・ドキュメントを更新する | M19-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M19-05 | v0.17.0 を確定してリリースする | M19-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-18、Architecture 図）
+
+- **仕様**: `docs/SYNTAX.md` §21・`docs/SPEC.md` §5.21・§11.5 に `architecture` / `architecture-beta`、group / service / junction、アイコン 5 種、`in` の入れ子、`T/B/L/R` 辺・矢印 4 形式・`{group}`、P1 エラー、スコープ配置・形状・色・辺・ポート・矢印・不変条件、上限を追記し、`docs/DECISIONS.md` に D-056 を記録した。
+- **パーサー/モデル**: `internal.architecture` に `ArchitectureIcon`・`ArchitectureSide`・`ArchitectureGroup`・`ArchitectureNode`・`ArchitectureEdge`・`ArchitectureModel`・`ArchitectureParser` を追加。`DiagramType.ARCHITECTURE`、`DiagramDetector`、`MermaidPipeline`、`Limits`（グループ 200・ノード 1,000・辺 2,000・深さ 20）を配線した。任意アイコン・タイトル、`in` 親の宣言順参照、辺の 4 形式・`{group}`、P1 の `align` / スタイルエラー、空図エラーを実装した。
+- **レイアウト/描画**: `ArchitectureLayout` で階層ごとの自然サイズ計測、同一スコープ辺からの連結成分・BFS 層・縦積み・棚詰め、グループの再帰配置とヘッダー、5 種のベクターアイコン、サービスカード・ジャンクション、同一辺のポート等分・ジャンクション円周固定ポート・外向き 24 px スタブの 3 次ベジェ・両端矢印と 9 px 経路短縮を実装した。
+- **テスト・確認**: `ArchitectureRenderingTest`（4 件）、`ArchitectureParserTest`（3 件）、`ArchitectureLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 20 図種・120 並列描画・4 テーマへ、`PublicApiTest` を 20 図種へ、`Mermaid4jDiagramRendererTest` を 20 図種の生成・docx 統合へ更新した。`architecture-basic.svg` を追加（計 23 件）。`verify` 成功（core 331 テスト、アダプター 6 テスト）。Gallery で `architecture` の生成を確認し、`docs/PERFORMANCE.md` に Architecture（render 1.66 ms、2 倍 PNG 33.2 ms、952×297）と jar サイズ（core 約 849 KiB）を追記した。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -400,7 +417,7 @@
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [x] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）、`radar-beta` は M16、`treemap-beta` は M17（v0.15）。 |
-| [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
+| [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17 開発版）。`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
 | [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う |

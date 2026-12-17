@@ -1,5 +1,28 @@
 # 変更履歴
 
+## 0.17.0-SNAPSHOT（開発中・未公開）
+
+`0.17.0-SNAPSHOT` で Architecture 図を追加し、主要 20 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `ARCHITECTURE` を追加し、`architecture` / `architecture-beta` を検出・描画
+  - Architecture 図: `group` / `service` / `junction`、`in` による入れ子グループ、任意の組み込みアイコン 5 種（`cloud` / `database` / `disk` / `internet` / `server`）とタイトル
+  - `T` / `B` / `L` / `R` の辺指定、`--` / `<--` / `-->` / `<-->` の 4 形式、`{group}` による親グループ境界の端点
+  - 階層スコープの BFS 層配置・棚詰め、5 種のベクターアイコン、辺の等分ポート・ジャンクション固定ポート・3 次ベジェ・両端矢印
+  - `align` / `style` / `classDef` / `class` は P1 の明示エラー、`config.architecture` と `themeVariables` の上書きは未知設定として警告して無視
+  - 資源上限: Architecture グループ 200・ノード 1,000・辺 2,000・入れ子深さ 20
+- テスト・ドキュメント
+  - core 331 テスト、アダプター 6 テスト。`ArchitectureRenderingTest`、`ArchitectureParserTest`、`ArchitectureLayoutTest` と 20 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `architecture-basic` を追加（計 23 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`README.md` を更新
+
+### 既知の制限
+
+- Architecture 図は `align row|column`、`style` / `classDef` / `class` が P1 の明示エラーです。組み込み外のアイコン名・カスタムアイコンパックはエラー、`config.architecture` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンクは対象外です。
+- 未対応図種（`packet-beta` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.16.0（2026-12-18）
 
 Block 図を追加し、主要 19 図種に対応しました。

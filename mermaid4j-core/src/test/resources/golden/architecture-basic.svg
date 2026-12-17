@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="952" height="290" viewBox="0 0 952 290">
+  <title>システム構成</title>
+  <g>
+    <rect x="0" y="0" width="952" height="290" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="446" y="31">システム構成</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="40" y="48" width="466" height="106" rx="10" ry="10" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-3">
+        <rect x="570" y="48" width="356" height="106" rx="10" ry="10" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-4">
+        <path d="M 186 112 C 210 112 242 112 266 112" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-5">
+        <path d="M 332 140 C 332 164 485 81 485 96" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 485 105 L 480.5 96 L 489.5 96 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-6">
+        <path d="M 485 119 C 485 143 650 60 650 75" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 650 84 L 645.5 75 L 654.5 75 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 912 112 C 936 112 16 101 31 101" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 40 101 L 31 105.5 L 31 96.5 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-8">
+        <path d="M 58.5 71.5 C 55.5 71.5 54.75 68.5 57 67 C 57 62.5 63 61 65.25 64.75 C 69 64 71.25 67 69.75 69.25 C 69.75 70.75 68.25 71.5 66.75 71.5 Z" fill="#aaaa33" fill-opacity="0.16" stroke="#aaaa33" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="78" y="71">API</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <path d="M 585.5 62.5 C 585.5 59 600.5 59 600.5 62.5 L 600.5 71.5 C 600.5 75 585.5 75 585.5 71.5 Z" fill="#aaaa33" fill-opacity="0.16" stroke="#aaaa33" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="593" cy="62.5" rx="7.5" ry="2.63" fill="none" stroke="#aaaa33" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="608" y="71">データ層</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="54" y="84" width="132" height="56" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="68" y="104" width="20" height="7" rx="2" ry="2" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="68" y="113" width="20" height="7" rx="2" ry="2" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="98" y="116">Web</tspan>
+        </text>
+      </g>
+      <g id="m4j-11">
+        <rect x="266" y="84" width="132" height="56" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="280" y="104" width="20" height="7" rx="2" ry="2" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="280" y="113" width="20" height="7" rx="2" ry="2" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="310" y="116">App</tspan>
+        </text>
+      </g>
+      <g id="m4j-12">
+        <rect x="584" y="84" width="132" height="56" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 598 106 C 598 101.33 618 101.33 618 106 L 618 118 C 618 122.67 598 122.67 598 118 Z" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="608" cy="106" rx="10" ry="3.5" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="628" y="116">DB</tspan>
+        </text>
+      </g>
+      <g id="m4j-13">
+        <rect x="780" y="84" width="132" height="56" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="794" y="104" width="20" height="16" rx="3" ry="3" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="804" cy="112" rx="5" ry="5" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="824" y="116">Cache</tspan>
+        </text>
+      </g>
+      <g id="m4j-14">
+        <rect x="40" y="218" width="132" height="56" rx="8" ry="8" fill="#ececff" stroke="#9370db" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="64" cy="246" rx="10" ry="10" fill="#9370db" fill-opacity="0.16" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="64" cy="246" rx="4" ry="10" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="64" cy="246" rx="10" ry="4" fill="none" stroke="#9370db" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="84" y="250">Gateway</tspan>
+        </text>
+      </g>
+      <g id="m4j-15">
+        <ellipse cx="485" cy="112" rx="7" ry="7" fill="#333333"/>
+      </g>
+    </g>
+  </g>
+</svg>

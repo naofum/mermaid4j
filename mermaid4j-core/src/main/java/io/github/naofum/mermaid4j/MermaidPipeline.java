@@ -19,6 +19,9 @@ import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.ApiOptions;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
+import io.github.naofum.mermaid4j.internal.architecture.ArchitectureLayout;
+import io.github.naofum.mermaid4j.internal.architecture.ArchitectureModel;
+import io.github.naofum.mermaid4j.internal.architecture.ArchitectureParser;
 import io.github.naofum.mermaid4j.internal.block.BlockLayout;
 import io.github.naofum.mermaid4j.internal.block.BlockModel;
 import io.github.naofum.mermaid4j.internal.block.BlockParser;
@@ -226,6 +229,11 @@ final class MermaidPipeline {
                 case BLOCK -> {
                     BlockModel model = BlockParser.parse(pre, ctx);
                     layout = BlockLayout.layout(model, ctx);
+                    title = pre.title();
+                }
+                case ARCHITECTURE -> {
+                    ArchitectureModel model = ArchitectureParser.parse(pre, ctx);
+                    layout = ArchitectureLayout.layout(model, ctx);
                     title = pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());

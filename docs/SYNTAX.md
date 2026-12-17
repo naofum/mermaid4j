@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 では Block 図、v0.17 開発版では Architecture 図の P0 構文を実装しています。
 
 v0.1〜v0.15 の構文はそのまま維持します。
 
@@ -1428,13 +1428,56 @@ block
 - リンクラベルは幅 160 px で折り返し、`edgeLabelBackground` の角丸 3 px 背景に `text` 色で、ブロック矩形・既存ラベルと重ならない位置に置きます。
 - レイアウトは、ブロック同士の非重複、複合ブロックの子の内包、ヘッダーと子の非重複、端点のブロック辺上配置と対象側の矢印、リンク先ラベルの非重複とキャンバス内包を満たします。
 
-## 21. v0.16 で未対応の図種
+## 21. Architecture 図（`architecture` / `architecture-beta`）
+
+### 21.1 基本構文
+
+```mermaid
+architecture-beta
+  group api(cloud)[API]
+  group data(database)[データ層]
+  service web(server)[Web] in api
+  service app(server)[App] in api
+  service db(database)[DB] in data
+  service cache(disk)[Cache] in data
+  service gateway(internet)[Gateway]
+  junction j1 in api
+  web:R -- L:app
+  app:B --> T:j1
+  j1:B --> T:db
+  cache:R --> L:app{group}
+```
+
+- ヘッダーは `architecture` または `architecture-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- 本文は 1 行 1 文です。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去されます。キーワード（`group` / `service` / `junction` / `in`）は大文字小文字を無視し、ID は大文字小文字を区別します。
+- ID は空不可・空白不可で、構造文字 `(` `)` `[` `]` `{` `}` `:` `<` `>` を含みません。グループ・サービス・ジャンクションを通じて図全体で一意で、親や辺の端点は宣言済みの項目だけを参照できます。
+- グループ: `group ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `cloud`、タイトルは省略時 ID です。タイトルは `[...]` 内に書き、空にできません。親を指定する場合は宣言済みグループで、入れ子は深さ 20 までです。
+- サービス: `service ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `server`、タイトルは省略時 ID です。タイトルは `[...]` 内に書き、空にできません。親を指定する場合は宣言済みグループです。
+- ジャンクション: `junction ID [in 親ID]`。アイコン・タイトルは持ちません。親は宣言済みグループです。
+- アイコンは `cloud`、`database`、`disk`、`internet`、`server` の 5 種です（大文字小文字を無視）。それ以外のアイコン名やカスタムアイコンパック指定は、行・列付きの明示エラーになります。
+- 辺は `始点 [<]--[>] 終点` と書きます。始点は `ID[{group}][:辺]`、終点は `辺:ID[{group}]` で、辺は `T` / `B` / `L` / `R` のいずれか（必須）です。矢印は `--`（なし）、`<--`（始点側）、`-->`（終点側）、`<-->`（両側）の 4 形式だけを受理します。端点は宣言済みのサービスまたはジャンクションで、グループ ID・未定義 ID・自己辺はエラーです。`{group}` は親グループを持つサービスにだけ付けられ、そのサービスが属する直接の親グループの境界を端点にします（ジャンクション・親なしサービス・重複指定はエラー）。
+- `align row|column`、`style`、`classDef`、`class` 行は P1 として行・列付きの明示エラーです。未知の文、辺の向き・矢印の誤り、余分なトークン、`accTitle` / `accDescr` / `click` / リンクはエラーです。
+- 図タイトルは Front Matter の `title` のみです。本文の `title` 行は辺として解釈されエラーになります。
+- タイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 資源上限: グループ 200、ノード（サービス＋ジャンクション）1,000、辺 2,000、グループの入れ子深さ 20。グループ・サービス・ジャンクションが 1 つもない図はエラーです。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視します。カスタムアイコンパック、`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
+
+### 21.2 レイアウトと描画
+
+- サービスカードはタイトルを幅 140 px で折り返し、アイコン 24×24 px・左余白 12 px・間隔 8 px・右余白 12 px、最小幅 132 px、最小高 56 px、自然幅 `max(132, 12 + 24 + 8 + タイトル幅 + 12)`、自然高 `max(56, タイトル高 + 24)` です。ジャンクションは半径 7 px の円です。
+- グループはヘッダー（18×18 px アイコンと 6 px 間隔の太字タイトル、タイトルは幅 180 px 折り返し、高さ `max(18, タイトル高)`、幅 `18 + 6 + タイトル幅`）、左右・下余白 14 px、上余白 10 px、ヘッダーと内容の間隔 8 px を持ちます。自然幅は `max(内容幅, ヘッダー幅) + 28 px`、自然高は `10 + ヘッダー高 + 8 + 内容高 + 14` です。
+- 各スコープの直属項目を宣言順に並べ、同一スコープの直属サービス／ジャンクション間の辺（`{group}` なし）から無向隣接を作ります。宣言順の連結成分ごとに最初の項目を起点とする BFS 層を左から右の列にし、層内は宣言順の縦積み（項目間 36 px、層間 80 px、列は垂直中央揃え）にします。成分は行幅 960 px で棚詰めし、成分間・行間は 64 px です。ルートスコープを (0, 0) に置き、グループの内容は左右中央・ヘッダーの下（上から `10 + ヘッダー高 + 8`）に再帰的に置きます。
+- グループは角丸 10 px の `clusterFill` / `clusterStroke`（太さ 1.2 px）、サービスカードは角丸 8 px の `nodeFill` / `nodeStroke`（太さ 1.2 px）、ジャンクションは `line` 色の円で描きます。タイトルはグループが太字 `clusterText`、サービスが `nodeText` です。アイコンは `nodeStroke`（グループは `clusterStroke`）の線と不透明度 0.16 の塗りによるベクター図形で描き、外部画像や絵文字フォントを使いません。
+- 辺は指定辺上のポートから外向き 24 px の制御点を持つ 3 次ベジェ（`line` 色・太さ 1.4 px）です。サービス・グループ境界の同じ辺に複数端点がある場合は相手端点の中心座標昇順（同値は宣言順・始点優先）で並べて辺上を等分し、ジャンクションは指定辺の円周中央を固定ポートにします。`<` は始点ポートを先端とする長さ 9 px・半幅 4.5 px の塗りつぶし三角形とし経路始点を外向きに 9 px 短縮、`>` は終点ポートを先端とする同寸の三角形とし経路終点を外向きに 9 px 短縮します。
+- 描画順はグループコンテナ（外側から内側）→ 辺 → グループヘッダー（外側から内側）→ サービスカード・ジャンクション（宣言順）です。同一スコープの直属項目は重ならず、子は親グループ内に含まれ、ヘッダーと内容は重なりません。各辺の端点は指定辺の対象境界上にあり、矢印は指定側に置かれます。すべての要素と辺の制御点はキャンバス内に収まります。
+
+## 22. v0.17 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk`
+`packet-beta`、`kanban`、`flowchart-elk`
 
-## 22. 対応構文の更新ルール
+## 23. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

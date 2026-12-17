@@ -293,6 +293,24 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("architecture-basic", """
+                ---
+                title: システム構成
+                ---
+                architecture-beta
+                  group api(cloud)[API]
+                  group data(database)[データ層]
+                  service web(server)[Web] in api
+                  service app(server)[App] in api
+                  service db(database)[DB] in data
+                  service cache(disk)[Cache] in data
+                  service gateway(internet)[Gateway]
+                  junction j1 in api
+                  web:R -- L:app
+                  app:B --> T:j1
+                  j1:B --> T:db
+                  cache:R --> L:app{group}
+                """);
         map.put("block-basic", """
                 ---
                 title: ブロック構成

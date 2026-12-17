@@ -39,13 +39,14 @@ class PublicApiTest {
     }
 
     @Test
-    void supportedTypesAreAllNineteenAndImmutable() {
+    void supportedTypesAreAllTwentyAndImmutable() {
         MermaidRenderer r = MermaidRenderer.create();
         assertThat(r.supportedTypes()).containsExactlyInAnyOrder(DiagramType.FLOWCHART, DiagramType.SEQUENCE,
                 DiagramType.PIE, DiagramType.CLASS, DiagramType.STATE, DiagramType.ER, DiagramType.GANTT,
                 DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH, DiagramType.TIMELINE,
                 DiagramType.QUADRANTCHART, DiagramType.REQUIREMENT, DiagramType.C4, DiagramType.SANKEY,
-                DiagramType.XYCHART, DiagramType.RADAR, DiagramType.TREEMAP, DiagramType.BLOCK);
+                DiagramType.XYCHART, DiagramType.RADAR, DiagramType.TREEMAP, DiagramType.BLOCK,
+                DiagramType.ARCHITECTURE);
         assertThatThrownBy(() -> r.supportedTypes().add(DiagramType.PIE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
@@ -116,11 +117,11 @@ class PublicApiTest {
 
     @Test
     void unsupportedAndUnknownDiagramsAreDistinguished() {
-        assertThatThrownBy(() -> MermaidRenderer.create().render("architecture-beta\n  title A\n"))
+        assertThatThrownBy(() -> MermaidRenderer.create().render("packet-beta\n  title A\n"))
                 .isInstanceOf(UnsupportedDiagramException.class)
-                .hasMessageContaining("architecture-beta")
+                .hasMessageContaining("packet-beta")
                 .satisfies(e -> assertThat(((UnsupportedDiagramException) e).diagramKeyword())
-                        .isEqualTo("architecture-beta"));
+                        .isEqualTo("packet-beta"));
         assertThatThrownBy(() -> MermaidRenderer.create().render("hello world"))
                 .isInstanceOf(MermaidParseException.class)
                 .hasMessageContaining("line 1");

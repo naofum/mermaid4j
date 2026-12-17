@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17 開発版（`0.17.0-SNAPSHOT`）では Architecture 図（`architecture` / `architecture-beta`）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.16.0`（直前の確定版は `0.15.0`）
+- 対象バージョン: `0.17.0-SNAPSHOT`（直前の確定版は `0.16.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`、`block` / `block-beta`
-- 将来の図種（`architecture-beta` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`、`block` / `block-beta`、`architecture` / `architecture-beta`
+- 将来の図種（`packet-beta` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`、`ARCHITECTURE`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`、`radar-beta` / `radar` → `RADAR`、`treemap-beta` / `treemap` → `TREEMAP`、`block-beta` / `block` → `BLOCK`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`、`radar-beta` / `radar` → `RADAR`、`treemap-beta` / `treemap` → `TREEMAP`、`block-beta` / `block` → `BLOCK`、`architecture-beta` / `architecture` → `ARCHITECTURE`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`packet-beta`、`kanban`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -853,6 +853,36 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - リンクラベルはブロック矩形と互いに重ならず、キャンバス内に収まる。
   - すべての項目がキャンバス内に収まる。
 
+### 5.21 Architecture 図（`architecture` / `architecture-beta`、v0.17）
+
+#### 必須構文（P0）
+
+- ヘッダー: `architecture` または `architecture-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）。
+- 本文は 1 行 1 文。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去される。キーワード（`group` / `service` / `junction` / `in`）は大文字小文字を無視し、ID は大文字小文字を区別する。
+- ID は空不可・空白不可で構造文字 `(` `)` `[` `]` `{` `}` `:` `<` `>` を含まない。グループ・サービス・ジャンクションを通じて図全体で一意。親グループや辺の端点は宣言済みの項目だけを参照できる（前方参照はエラー）。
+- グループ: `group ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `cloud`、タイトルは省略時 ID。タイトルは `[...]` 内に書き、空はエラー。親を指定する場合は宣言済みグループで、入れ子は深さ 20 まで。
+- サービス: `service ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `server`、タイトルは省略時 ID。タイトルは `[...]` 内に書き、空はエラー。親を指定する場合は宣言済みグループ。
+- ジャンクション: `junction ID [in 親ID]`。アイコン・タイトルは持たない。親は宣言済みグループ。
+- アイコン: `cloud`、`database`、`disk`、`internet`、`server` の 5 種（大文字小文字を無視して正規化）。それ以外のアイコン名やアイコンパック指定（`logos:...` など）は行・列付きの明示エラー。
+- 辺: `始点 [<]--[>] 終点`。始点は `ID[{group}][:辺]`、終点は `辺:ID[{group}]` と書き、辺は `T` / `B` / `L` / `R` のいずれか（必須）。`<` は始点側、`>` は終点側の矢印を表し、`--`（矢印なし）、`<--`、`-->`、`<-->` の 4 形式だけを受理する。端点は宣言済みのサービスまたはジャンクションで、グループ ID・未定義 ID・自己辺はエラー。`{group}` は親グループを持つサービスにだけ付けられ、そのサービスが属する直接の親グループの境界を端点にする（ジャンクション・親なしサービス・`{group}` の重複指定はエラー）。
+- `align row|column`、`style`、`classDef`、`class` 行は P1 として行・列付きの明示エラー。未知の文、辺の向き・矢印の誤り、余分なトークン、`accTitle` / `accDescr` / `click` / リンクはエラー。
+- 図タイトルは Front Matter の `title` のみ。本文の `title` 行は辺として解釈されエラーになる。
+- グループ・サービスのタイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 資源上限: グループ 200、ノード（サービス＋ジャンクション）1,000、辺 2,000、グループの入れ子深さ 20。グループ・サービス・ジャンクションが 1 つもない図はエラー。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視する。カスタムアイコンパック、`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外。
+
+#### 挙動の規定
+
+- **階層と計測**: グループは子グループと直属のサービス・ジャンクションを宣言順に持つ。サービスカードはタイトルを幅 140 px で折り返し、アイコン 24×24 px・左余白 12 px・アイコンと文字の間隔 8 px・右余白 12 px、自然幅 `max(132, 12 + 24 + 8 + タイトル幅 + 12)`、自然高 `max(56, タイトル高 + 24)` とする。ジャンクションは直径 14 px の円（半径 7 px）とする。グループはヘッダー高 `max(18, タイトル高)`（タイトルは太字・幅 180 px 折り返し）、ヘッダー幅 `18 + 6 + タイトル幅`、左右・下余白 14 px、上余白 10 px、ヘッダーと内容の間隔 8 px とし、自然幅を `max(内容幅, ヘッダー幅) + 28 px`、自然高を `10 + ヘッダー高 + 8 + 内容高 + 14` とする。内容幅・高は直属項目のスコープ配置の外接寸法で、空のグループでは 0 とする。
+- **スコープ配置**: 各スコープの直属項目（子グループ・サービス・ジャンクション）を宣言順に並べる。同一スコープの直属サービス／ジャンクション間の辺（`{group}` なし）から無向隣接を作り、宣言順で連結成分に分ける。各成分は最初に宣言された項目を起点に BFS 層を割り当て、層を左から右の列、層内の項目を宣言順の縦積みとし、層内の項目間 36 px、層間 80 px を空ける。各列は成分内で垂直中央揃えにし、成分の外接矩形を得る。成分は宣言順に棚詰めし、行幅 960 px を超える位置で改行、成分間 64 px、行間 64 px とする。ルートスコープを (0, 0) に置き、グループの内容は `x = グループ左 + (グループ幅 - 内容幅) / 2`、`y = グループ上 + 10 + ヘッダー高 + 8` に置いて再帰的に配置する。
+- **形状と色**: グループコンテナは角丸 10 px の `clusterFill` 塗り・`clusterStroke` 枠線（太さ 1.2 px）、ヘッダーは左上 14 px・上 10 px に 18×18 px のアイコンと太字 `clusterText` のタイトル（間隔 6 px）を描く。サービスカードは角丸 8 px の `nodeFill` 塗り・`nodeStroke` 枠線（太さ 1.2 px）、左 12 px に 24×24 px のアイコン、右に `nodeText` のタイトルを垂直中央で描く。ジャンクションは半径 7 px の円を `line` 色で塗る。アイコンは `cloud` / `database` / `disk` / `internet` / `server` をアクセント色（サービスは `nodeStroke`、グループは `clusterStroke`）の線と不透明度 0.16 の塗りで 24×24 px の領域に収まるベクター図形として描く。外部画像・絵文字フォントは使わない。
+- **辺とポート**: サービスカードとグループ境界は矩形の指定辺に端点を置く。同じ対象（サービス、ジャンクション、グループ境界）の同じ辺に複数の端点がある場合、サービスとグループでは相手端点の中心座標（左右辺は y、上下辺は x）昇順・同値は宣言順と始点優先で並べ、辺上を `(順位 + 1) / (件数 + 1)` の位置で等分する。ジャンクションは指定辺の円周中央（上端・下端・左端・右端）を固定ポートとする。辺の経路は両端点から外向き 24 px の制御点を持つ 3 次ベジェを `line` 色・太さ 1.4 px で描き、始点の `<` は始点ポートを先端とする長さ 9 px・半幅 4.5 px の塗りつぶし三角形とし経路の始点を外向きに 9 px 短縮、終点の `>` は終点ポートを先端とする同寸の三角形とし経路の終点を外向きに 9 px 短縮する。矢印のない側は短縮しない。
+- **描画順と不変条件**:
+  - 描画順はグループコンテナ（外側から内側）→ 辺 → グループヘッダー（外側から内側）→ サービスカード・ジャンクション（宣言順）とする。
+  - 同じスコープの直属項目は互いに重ならず、子グループと直属ノードは親グループの矩形内に含まれる。グループヘッダーと内容項目は重ならない。
+  - 各辺の端点は指定した辺のサービスカード上、ジャンクションの円周上、または `{group}` 指定時の直接の親グループ矩形の辺上にあり、矢印は指定側の端点に一致する。
+  - サービスカード・ジャンクション・グループ・ヘッダー・辺の描画と制御点を含むすべての要素がキャンバス内に収まる。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -1094,6 +1124,10 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Block のリンク数 | 2,000 |
 | Block の入れ子深さ | 20 |
 | Block の列数 | 100 |
+| Architecture のグループ数 | 200 |
+| Architecture のノード数（サービス＋ジャンクション） | 1,000 |
+| Architecture の辺数 | 2,000 |
+| Architecture のグループ入れ子深さ | 20 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -1155,7 +1189,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 19 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 20 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1199,6 +1233,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.14.0` | XY Chart | `xychart` / `xychart-beta`、title、カテゴリ・数値 x 軸、y 軸範囲、bar / line、凡例、縦横 2 方向 |
 | `0.15.0` | Radar 図・Treemap 図 | `radar` / `radar-beta`（軸・曲線・オプション・凡例）、`treemap` / `treemap-beta`（インデント階層・葉の値・スクワリファイド配置・入れ子矩形） |
 | `0.16.0` | Block 図 | `block` / `block-beta`、columns、葉 12 形状、space、複合ブロックの入れ子、矢印・線・ラベル付きリンク |
-| 以降 | その他 | `architecture-beta`、`packet-beta`、`kanban` など |
+| `0.17.0`（開発中） | Architecture 図 | `architecture` / `architecture-beta`、group / service / junction、組み込みアイコン 5 種、`in` による入れ子、`T/B/L/R` 辺・矢印・`{group}` 指定の辺 |
+| 以降 | その他 | `packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

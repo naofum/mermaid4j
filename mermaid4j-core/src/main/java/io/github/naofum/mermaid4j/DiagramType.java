@@ -58,5 +58,7 @@ public enum DiagramType {
     /** Treemap 図（{@code treemap} / {@code treemap-beta}）。 */
     TREEMAP,
     /** Block 図（{@code block} / {@code block-beta}）。 */
-    BLOCK
+    BLOCK,
+    /** Architecture 図（{@code architecture} / {@code architecture-beta}）。 */
+    ARCHITECTURE
 }

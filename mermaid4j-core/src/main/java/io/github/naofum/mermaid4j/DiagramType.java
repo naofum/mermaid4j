@@ -60,5 +60,7 @@ public enum DiagramType {
     /** Block 図（{@code block} / {@code block-beta}）。 */
     BLOCK,
     /** Architecture 図（{@code architecture} / {@code architecture-beta}）。 */
-    ARCHITECTURE
+    ARCHITECTURE,
+    /** Packet 図（{@code packet} / {@code packet-beta}）。 */
+    PACKET
 }

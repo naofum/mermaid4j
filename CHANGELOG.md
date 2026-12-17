@@ -1,5 +1,28 @@
 # 変更履歴
 
+## 0.18.0-SNAPSHOT（開発中・未公開）
+
+`0.18.0-SNAPSHOT` で Packet 図を追加し、主要 21 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `PACKET` を追加し、`packet` / `packet-beta` を検出・描画
+  - Packet 図: `title`（本文・引用符付き・裸テキスト・最終優先）、ビット範囲 `START-END`、単一ビット `START`、ビット数 `+COUNT`、必須引用符付きラベル、行中 `%%` コメント
+  - 固定 32 ビット行グリッド（1 ビット 32 px、行幅 1,024 px、行間隔 48 px、ブロック高 27 px）と 32 列のビット番号
+  - 行境界でのセグメント分割、`pieColors` 循環（塗り不透明度 0.25・枠線 1.2 px）、フィールドごとの 1 回正規化と収容時のみ描くラベル
+  - `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` は P1 の明示エラー、`config.packet` と `themeVariables` の上書きは未知設定として警告して無視
+  - 資源上限: Packet フィールド 1,000・ビット数 4,096
+- テスト・ドキュメント
+  - core 342 テスト、アダプター 6 テスト。`PacketRenderingTest`、`PacketParserTest`、`PacketLayoutTest` と 21 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `packet-basic` を追加（計 24 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`README.md` を更新
+
+### 既知の制限
+
+- Packet 図は固定 32 ビット行グリッドのみで、`config.packet`（`bitsPerRow` / `bitWidth` / `rowHeight` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の上書きは未知設定として警告して無視します。`style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` は P1 の明示エラーです。
+- 未対応図種（`kanban` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.17.0（2026-12-18）
 
 Architecture 図を追加し、主要 20 図種に対応しました。

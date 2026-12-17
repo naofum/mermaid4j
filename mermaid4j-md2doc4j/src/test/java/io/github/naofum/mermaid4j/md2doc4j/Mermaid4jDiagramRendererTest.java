@@ -61,6 +61,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String TREEMAP = "treemap\n\"Root\"\n  \"A\": 10\n  \"B\": 20\n";
     private static final String BLOCK = "block\n  columns 2\n  a[\"ブロックA\"] b[\"ブロックB\"]\n  a --> b\n";
     private static final String ARCHITECTURE = "architecture-beta\n  group api(cloud)[API]\n  service web(server)[Web] in api\n  service app(server)[App] in api\n  web:R --> L:app\n";
+    private static final String PACKET = "packet-beta\n  title UDP\n  +16: \"Source Port\"\n  +16: \"Destination Port\"\n  32-47: \"Length\"\n  +16: \"Checksum\"\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -79,10 +80,11 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllTwentyDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllTwentyOneDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
         for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY, XYCHART, RADAR, TREEMAP, BLOCK, ARCHITECTURE}) {
+                TIMELINE, QUADRANT, REQUIREMENT, C4, SANKEY, XYCHART, RADAR, TREEMAP, BLOCK, ARCHITECTURE,
+                PACKET}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -126,9 +128,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "packet-beta\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "kanban\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("packet-beta")
+                .hasMessageContaining("kanban")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -152,7 +154,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllTwentyDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllTwentyOneDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -318,6 +320,14 @@ class Mermaid4jDiagramRendererTest {
                 ```
 
                 ```mermaid
+                packet-beta
+                  title UDP
+                  +16: "送信元ポート"
+                  +16: "宛先ポート"
+                  32-47: "長さ"
+                ```
+
+                ```mermaid
                 treemap
                 "Root"
                   "A": 10
@@ -352,8 +362,8 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(20);
-        assertThat(svgCount).isEqualTo(20);
+        assertThat(pngCount).isEqualTo(21);
+        assertThat(svgCount).isEqualTo(21);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
                 .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能")
                 .contains("出社").contains("仕事").contains("init").contains("develop").contains("ブログ")
@@ -362,6 +372,7 @@ class Mermaid4jDiagramRendererTest {
                 .contains("Bars").contains("Line").contains("c1").contains("c2")
                 .contains("ブロックA").contains("ブロックB")
                 .contains("基盤システム").contains("Web画面").contains("App処理")
+                .contains("送信元ポート").contains("宛先ポート").contains("長さ")
                 .contains("Root").contains("A").contains("B");
     }
 }

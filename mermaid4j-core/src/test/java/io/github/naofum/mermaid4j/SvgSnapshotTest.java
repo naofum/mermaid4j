@@ -293,6 +293,18 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("packet-basic", """
+                ---
+                title: UDP パケット
+                ---
+                packet-beta
+                  title UDP Packet
+                  +16: "送信元ポート"
+                  +16: "宛先ポート"
+                  32-47: "長さ"
+                  +16: "チェックサム"
+                  +2: "フラグ"
+                """);
         map.put("architecture-basic", """
                 ---
                 title: システム構成

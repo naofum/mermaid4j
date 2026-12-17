@@ -267,6 +267,18 @@ public final class Gallery {
                         "メンズ": 40
                         "レディース": 40
                 """);
+        samples.put("packet", """
+                ---
+                title: UDP パケット
+                ---
+                packet-beta
+                  title UDP Packet
+                  +16: "送信元ポート"
+                  +16: "宛先ポート"
+                  32-47: "長さ"
+                  +16: "チェックサム"
+                  +2: "フラグ"
+                """);
         samples.put("architecture", """
                 ---
                 title: システム構成

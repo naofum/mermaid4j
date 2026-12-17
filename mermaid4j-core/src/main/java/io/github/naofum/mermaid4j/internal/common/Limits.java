@@ -69,6 +69,8 @@ public final class Limits {
     public static final int MAX_ARCHITECTURE_NODES = 1_000;
     public static final int MAX_ARCHITECTURE_EDGES = 2_000;
     public static final int MAX_ARCHITECTURE_DEPTH = 20;
+    public static final int MAX_PACKET_FIELDS = 1_000;
+    public static final int MAX_PACKET_BITS = 4_096;
     public static final double MAX_LOGICAL_DIMENSION = 32_768.0;
     public static final int MAX_PNG_DIMENSION = 16_384;
     public static final long MAX_PNG_PIXELS = 64_000_000L;

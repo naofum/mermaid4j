@@ -50,6 +50,9 @@ import io.github.naofum.mermaid4j.internal.journey.JourneyParser;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapLayout;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapModel;
 import io.github.naofum.mermaid4j.internal.mindmap.MindmapParser;
+import io.github.naofum.mermaid4j.internal.packet.PacketLayout;
+import io.github.naofum.mermaid4j.internal.packet.PacketModel;
+import io.github.naofum.mermaid4j.internal.packet.PacketParser;
 import io.github.naofum.mermaid4j.internal.pie.PieLayout;
 import io.github.naofum.mermaid4j.internal.pie.PieModel;
 import io.github.naofum.mermaid4j.internal.pie.PieParser;
@@ -235,6 +238,11 @@ final class MermaidPipeline {
                     ArchitectureModel model = ArchitectureParser.parse(pre, ctx);
                     layout = ArchitectureLayout.layout(model, ctx);
                     title = pre.title();
+                }
+                case PACKET -> {
+                    PacketModel model = PacketParser.parse(pre, ctx);
+                    layout = PacketLayout.layout(model, ctx);
+                    title = model.title() != null ? model.title() : pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

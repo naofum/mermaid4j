@@ -46,5 +46,7 @@ public enum DiagramType {
     /** {@code quadrantChart}。 */
     QUADRANTCHART,
     /** {@code requirementDiagram}。 */
-    REQUIREMENT
+    REQUIREMENT,
+    /** C4 図（{@code C4Context} / {@code C4Container} / {@code C4Component} / {@code C4Dynamic} / {@code C4Deployment}）。 */
+    C4
 }

@@ -253,6 +253,20 @@ public final class Gallery {
                   test_entity - satisfies -> test_req
                   test_req <- traces - perf_req
                 """);
+        samples.put("c4", """
+                C4Context
+                  title インターネットバンキング
+                  Enterprise_Boundary(bank, "銀行") {
+                    Person(customer, "顧客", "口座を持つ利用者")
+                    System_Boundary(core, "基幹") {
+                      System(banking, "インターネットバンキング", "残高照会と振込")
+                      SystemDb_Ext(mainframe, "メインフレーム", "勘定系")
+                    }
+                  }
+                  Rel(customer, banking, "利用する", "HTTPS")
+                  BiRel(banking, mainframe, "照会する")
+                  RelIndex(1, mainframe, customer, "通知を送る", "SMTP")
+                """);
         samples.put("gantt", """
                 gantt
                   title リリース計画

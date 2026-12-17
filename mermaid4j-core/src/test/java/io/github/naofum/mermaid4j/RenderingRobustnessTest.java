@@ -49,6 +49,7 @@ class RenderingRobustnessTest {
     private static final String TIMELINE = "timeline LR\n  title 年表\n  section 2000年代\n    2002 : ブログ : RSS\n    2004 : SNS\n         : 動画共有\n  section 2010年代\n    2015 : モバイル\n";
     private static final String QUADRANT = "quadrantChart\n  title 象限\n  x-axis 低い --> 高い\n  y-axis 下 --> 上\n  quadrant-1 右上\n  quadrant-2 左上\n  quadrant-3 左下\n  quadrant-4 右下\n  A: [0.25, 0.75]\n  B:::c: [0.75, 0.25]\n  classDef c color: #109060, radius: 6\n";
     private static final String REQUIREMENT = "requirementDiagram\n  direction LR\n  requirement req1 {\n    id: 1\n    text: 要件テスト\n    risk: high\n    verifymethod: test\n  }\n  element elem1 {\n    type: simulation\n  }\n  elem1 - satisfies -> req1\n";
+    private static final String C4 = "C4Context\n  title システム構成\n  Enterprise_Boundary(b0, \"社内\") {\n    Person(user, \"利用者\", \"説明\")\n    System(sys, \"業務システム\", \"基幹\")\n  }\n  System_Ext(ext, \"外部API\")\n  Rel(user, sys, \"使う\", \"HTTPS\")\n  BiRel(sys, ext, \"連携\")\n";
 
     @Test
     void repeatedAndConcurrentRenderingIsDeterministic() throws Exception {
@@ -66,21 +67,22 @@ class RenderingRobustnessTest {
         String expectedTimeline = renderer.render(TIMELINE).svg();
         String expectedQuadrant = renderer.render(QUADRANT).svg();
         String expectedRequirement = renderer.render(REQUIREMENT).svg();
+        String expectedC4 = renderer.render(C4).svg();
         String[] sources = {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH, TIMELINE, QUADRANT,
-                REQUIREMENT};
+                REQUIREMENT, C4};
         String[] expectedSvgs = {expectedFlow, expectedSeq, expectedPie, expectedClass, expectedState, expectedEr,
                 expectedGantt, expectedMindmap, expectedJourney, expectedGitGraph, expectedTimeline, expectedQuadrant,
-                expectedRequirement};
-        ExecutorService pool = Executors.newFixedThreadPool(13);
+                expectedRequirement, expectedC4};
+        ExecutorService pool = Executors.newFixedThreadPool(14);
         try {
             List<Callable<String>> tasks = new ArrayList<>();
-            for (int i = 0; i < 78; i++) {
-                final int k = i % 13;
+            for (int i = 0; i < 84; i++) {
+                final int k = i % 14;
                 tasks.add(() -> renderer.render(sources[k]).svg());
             }
             List<Future<String>> futures = pool.invokeAll(tasks);
             for (int i = 0; i < futures.size(); i++) {
-                assertThat(futures.get(i).get()).isEqualTo(expectedSvgs[i % 13]);
+                assertThat(futures.get(i).get()).isEqualTo(expectedSvgs[i % 14]);
             }
         } finally {
             pool.shutdownNow();
@@ -91,11 +93,11 @@ class RenderingRobustnessTest {
     }
 
     @Test
-    void allThemesRenderAllThirteenDiagrams() throws Exception {
+    void allThemesRenderAllFourteenDiagrams() throws Exception {
         for (Theme theme : Theme.values()) {
             MermaidRenderer r = MermaidRenderer.builder().theme(theme).build();
             for (String src : List.of(FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP, JOURNEY, GITGRAPH,
-                    TIMELINE, QUADRANT, REQUIREMENT)) {
+                    TIMELINE, QUADRANT, REQUIREMENT, C4)) {
                 MermaidDiagram d = r.render(src);
                 TestSupport.assertCompatibleSvg(d);
                 TestSupport.assertPng(d.png(1.0), d.width(), d.height());

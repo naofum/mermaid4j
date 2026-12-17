@@ -1,5 +1,28 @@
 # 変更履歴
 
+## 0.12.0-SNAPSHOT（開発中・未公開）
+
+`0.12.0-SNAPSHOT` で C4 図を追加し、主要 14 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `C4` を追加し、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` を検出・描画
+  - C4 図: 5 ヘッダー、`title`、要素 20 種別（Person / System / Container / Component の 4 カテゴリ×データベース・キュー・外部）、境界 8 種と `{ ... }` の入れ子、`Rel` / `BiRel` / 方向ヒント別名 / `RelIndex`
+  - 名前・値の引用符と `\"` / `\\` エスケープ、共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - 宣言順の行折り返しグリッド、境界の再帰計測と内包、カテゴリ色の 18% 混色カードと `_Ext` 破線、境界の混色と破線 / 実線、3 次ベジェの矢印・`BiRel` 両端矢印、衝突回避した関係ラベル
+  - スタイル・タグ・レイアウトマクロと名前付き引数、自己関係は明示的な構文エラー
+  - 資源上限: C4 要素 500、境界 100、関係 1,000、境界の入れ子深さ 20
+- テスト・ドキュメント
+  - core 262 テスト、アダプター 6 テスト。`C4RenderingTest`、`C4ParserTest`、`C4LayoutTest` と 14 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `c4-basic` を追加（計 17 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- C4 図は `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数、自己関係が未対応です（明示的な構文エラー）。`config.c4` と `themeVariables` の上書きは未知設定として警告して無視します。`click` / リンクは対象外です。
+- 未対応図種（`sankey-beta` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.11.0（2026-12-17）
 
 `requirementDiagram` を追加し、主要 13 図種に対応しました。

@@ -293,6 +293,23 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("c4-basic", """
+                ---
+                title: C4 サンプル
+                ---
+                C4Context
+                  title インターネットバンキング
+                  Enterprise_Boundary(bank, "銀行") {
+                    Person(customer, "顧客", "口座を持つ利用者")
+                    System_Boundary(core, "基幹") {
+                      System(banking, "インターネットバンキング", "残高照会と振込")
+                      SystemDb_Ext(mainframe, "メインフレーム", "勘定系")
+                    }
+                  }
+                  Rel(customer, banking, "利用する", "HTTPS")
+                  BiRel(banking, mainframe, "照会する")
+                  RelIndex(1, mainframe, customer, "通知を送る", "SMTP")
+                """);
         map.put("gantt-basic", """
                 gantt
                   title ガントサンプル

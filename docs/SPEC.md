@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12 開発版（`0.12.0-SNAPSHOT`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.11.0`
+- 対象バージョン: `0.12.0-SNAPSHOT`（直前の確定版は `0.11.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`
-- 将来の図種（C4 など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）
+- 将来の図種（`sankey-beta` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -645,6 +645,49 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - 関係ラベルはノード矩形と互いに重ならず、キャンバス内に収まる。
   - すべての要素がキャンバス内に収まる。
 
+### 5.15 C4（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、v0.12）
+
+#### 必須構文（P0）
+
+- ヘッダー: `C4Context`、`C4Container`、`C4Component`、`C4Dynamic`、`C4Deployment`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）。5 種は同じ構文・描画を持ち、要素・境界・関係マクロをどのヘッダーでも受理する。
+- `title <テキスト>`: 図タイトル（`title:` も可、全体を二重引用符で囲んだ場合は `\"` / `\\` を解く）。複数ある場合は最後の指定を採用し、Front Matter の `title` より優先する。空テキストはタイトルなし扱い。
+- マクロ呼び出し: `名前(引数, ...)`。1 行に 1 マクロ。引数はカンマ区切りで、二重引用符付き文字列（`\"` / `\\` エスケープ）または前後空白を除いた裸のテキスト。`$` で始まる名前付き引数は P1 として明示エラー。エイリアスは空不可・空白不可（引用符で囲んだ場合も展開後に空白を含まないこと）。ラベルは空不可。任意引数は空文字なら未指定扱い。引数不足・過多・括弧や引用符の不一致はエラー。
+- 要素マクロ:
+  - `Person` / `Person_Ext`: エイリアス, ラベル [, 説明]
+  - `System` / `System_Ext` / `SystemDb` / `SystemDb_Ext` / `SystemQueue` / `SystemQueue_Ext`: エイリアス, ラベル [, 説明]
+  - `Container` / `Container_Ext` / `ContainerDb` / `ContainerDb_Ext` / `ContainerQueue` / `ContainerQueue_Ext`: エイリアス, ラベル [, 技術, 説明]
+  - `Component` / `Component_Ext` / `ComponentDb` / `ComponentDb_Ext` / `ComponentQueue` / `ComponentQueue_Ext`: エイリアス, ラベル [, 技術, 説明]
+  - `_Ext` は外部要素として破線枠で描く。
+- 境界マクロ（`{ ... }` ブロックを伴う）:
+  - `Boundary(エイリアス, ラベル [, 種別])`
+  - `Enterprise_Boundary(エイリアス, ラベル)`
+  - `System_Boundary(エイリアス, ラベル)`
+  - `Container_Boundary(エイリアス, ラベル)`
+  - `Deployment_Node` / `Node` / `Node_L` / `Node_R`（エイリアス, ラベル [, 種別, 説明]）。`Node_L` / `Node_R` は `Node` の別名（揃えのヒントは描画に影響しない）
+  - 開始行は `マクロ(...) {` で終わり、閉じ `}` は単独行。入れ子可（深さ 20 まで）。境界内の要素・ネスト境界・関係は同じ構文で、空の境界も許可する。`{` を伴わない境界マクロ、要素マクロへの `{`、対応しない `}`、`}` 後の余分な文字はエラー。
+- 関係マクロ（`from, to, ラベル [, 技術, 説明]`）:
+  - `Rel`、`BiRel`（両端に矢印）、方向ヒント付き別名 `Rel_U` / `Rel_Up` / `Rel_D` / `Rel_Down` / `Rel_L` / `Rel_Left` / `Rel_R` / `Rel_Right` / `Rel_Back`（`Rel` と同じ。方向ヒントは配置に影響しない）
+  - `RelIndex(番号, from, to, ラベル [, 技術, 説明])`。番号は整数として検証し、描画順は宣言順とする。
+  - `from` / `to` は定義済み要素のエイリアス（定義の前後どちらにあってもよい）。未定義のエイリアス・境界のエイリアス・自己関係はエラー。ラベルは空不可。
+- エイリアスは要素と境界の共通名前空間で一意。重複はエラー。要素が 1 つもない図はエラー。
+- ラベル・技術・説明・境界の種別と説明は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 資源上限: 要素 500、境界 100、関係 1,000、境界の入れ子深さ 20。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのスタイル・タグ・レイアウトマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は P1 として行・列付きの明示エラー。`config.c4`（`wrap` など）と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`click` / リンクは P2。
+
+#### 挙動の規定
+
+- **レイアウト**: 宣言順の行折り返しグリッド（最大行幅 920 px、項目間 24 px、行間 32 px）。ルートと各境界の直接の子（要素・ネスト境界）を宣言順に並べ、行幅が 920 px を超える場合は次の行へ折り返す。境界は左右パディング 12 px・上部ヘッダー・下部パディング 12 px・最小幅 180 px で、子をすべて含む寸法にする。境界の内容幅が境界幅より小さい場合は水平中央に置く。
+- **色と要素カード**: カテゴリ色は Person 系が `pieColors` 0 番目、System 系が 1 番目、Container 系が 2 番目、Component 系が 3 番目。要素カードは角丸 6 px（`Person` / `Person_Ext` は 14 px）、塗りはカテゴリ色をテーマ背景色に 18% 混ぜた色、枠線はカテゴリ色を RGB 0.72 倍に暗くした色・太さ 1.4 px（`_Ext` は破線 `5 4`）、文字は `text` 色。上から種別名（`Person_Ext` などのマクロ名、通常 `max(10, fontSize - 2)`、中央）、ラベル（太字 `fontSize`、幅 200 px 折り返し、中央）、任意で `[技術]`（通常 `max(10, fontSize - 2)`、中央）、任意で説明（通常 `max(10, fontSize - 2)`、幅 220 px 折り返し、中央）を 3 px 間隔で描く。左右 12 px・上下 10 px のパディング、最小幅 150 px。
+- **境界**: 角丸 6 px、塗りは `pieColors` の 4 番目をテーマ背景色に混ぜた色（`Boundary` / `Enterprise_Boundary` / `System_Boundary` / `Container_Boundary` は 6%、`Deployment_Node` 系は 10%）、枠線は 4 番目を 0.72 倍に暗くした色・太さ 1.2 px（前者は破線 `4 3`、後者は実線）、文字は `text` 色。左上（左 12 px・上 8 px）にラベル（太字 `fontSize`、幅 220 px 折り返し）、任意で `[種別]` と説明（通常 `max(10, fontSize - 2)`、幅 220 px 折り返し）を 2 px 間隔で置き、その下に子を配置する。
+- **関係エッジ**: 要素の中心座標の差から辺を選び（|dx| ≧ |dy| なら左右、それ以外は上下）、辺上のポートを同じ辺の複数エッジで等分する。始点・終点の外向きに 24 px のスタブ制御点を持つ 3 次ベジェで結ぶ。線は `line` 色・太さ 1.4 px の実線、対象側の端点に長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置き、`BiRel` は始点側にも逆向きの矢印を置く。経路は矢印の長さだけ短くする。エッジは境界の前面、要素カードの背面に描く。
+- **関係ラベル**: ラベル、`[技術]`、説明を改行で連結し、幅 200 px で折り返したブロックを `edgeLabelBackground` の角丸 3 px 背景に `text` 色で描く。経路に沿った候補と法線方向にずらした候補を探索し、要素カード・既存ラベルと重ならない位置を選ぶ。
+- **レイアウト不変条件**:
+  - 異なる親・兄弟の要素カードと境界枠は互いに重ならない。入れ子の境界枠は親の内側に含まれ、子要素・子境界を内包する。
+  - 境界のヘッダーと子は重ならない。
+  - 各関係の端点は対応する要素カードの辺上にあり、対象側に矢印がある。
+  - 関係ラベルは要素カードと互いに重ならず、キャンバス内に収まる。
+  - すべての要素がキャンバス内に収まる。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -868,6 +911,10 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | QuadrantChart のクラス定義数 | 200 |
 | RequirementDiagram のノード数（要件・要素） | 1,000 |
 | RequirementDiagram の関係数 | 2,000 |
+| C4 の要素数 | 500 |
+| C4 の境界数 | 100 |
+| C4 の関係数 | 1,000 |
+| C4 の境界の入れ子深さ | 20 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -929,7 +976,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 13 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 14 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -968,6 +1015,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.9.0` | `timeline` | 期間、イベント、セクション、折り返し、LR / TD、セクション色・期間色 |
 | `0.10.0` | `quadrantChart` | 軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標 |
 | `0.11.0` | `requirementDiagram` | 要件・要素・7 種の関係、4 方向、レイヤーレイアウト、関係ラベルと矢印 |
-| 以降 | その他 | `C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.12.0` | C4 図 | 5 ヘッダー、要素 20 種、境界の入れ子、7 種の関係、タイトル、行折り返しグリッド |
+| 以降 | その他 | `sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

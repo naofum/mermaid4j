@@ -279,6 +279,23 @@
 - **テスト・確認**: `RequirementRenderingTest`（6 件）、`RequirementParserTest`（4 件）、`RequirementLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 13 図種・78 並列描画・4 テーマへ、`PublicApiTest` を 13 図種へ、`Mermaid4jDiagramRendererTest` を 13 図種の生成・docx 統合へ更新した。`requirement-basic.svg` を追加（計 16 件）。`verify` 成功（core 249 テスト、アダプター 6 テスト）。ギャラリーの `requirement.png` を目視確認し、`docs/PERFORMANCE.md` に RequirementDiagram（render 3.39 ms、2 倍 PNG 45.7 ms、551×298）と jar サイズ（core 約 632 KiB）を追記した。
 - **M12-05 完了**: バージョンを `0.11.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.11.0` は Maven Central への公開をスキップし（DECISIONS D-044）、タグ `0.11.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.12.0-SNAPSHOT`。
 
+## M13 C4 図（v0.12）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M13-01 | C4 図の仕様を追記する | M12-05 | 5 ヘッダー、要素 20 種別、境界と入れ子、関係マクロと方向ヒント・`RelIndex`、タイトル、P1 エラー、グリッド配置・色・矢印・ラベルの不変条件を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M13-02 | C4 図のモデルとパーサーを実装する | M13-01 | 5 ヘッダー、title、マクロ呼び出しと引数（引用符・エスケープ・名前付き引数エラー）、要素 20 種別、境界ブロックと入れ子・深さ、関係 3 形式・端点検証・自己関係エラー、P1 マクロの明示エラー、`DiagramType.C4` と検出・パイプライン、上限を実装する |
+| [x] | M13-03 | C4 図のレイアウトと描画を実装する | M13-02 | 宣言順の行折り返しグリッド、境界の再帰計測と内包、カテゴリ色・外部破線、矢印・`BiRel`・ラベル配置、不変条件を実装する |
+| [x] | M13-04 | C4 図のテスト・スナップショット・ドキュメントを更新する | M13-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M13-05 | v0.12.0 を確定してリリースする | M13-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §15・`docs/SPEC.md` §5.15・§11.5 に 5 ヘッダー、要素 20 種、境界と入れ子、関係マクロと方向ヒント・`RelIndex`、タイトル、行折り返しグリッド、カードと境界の色・破線、矢印・ラベル、上限、P1 マクロ・名前付き引数の明示エラーを先に追記し、`docs/DECISIONS.md` に D-045（宣言順グリッドと境界の再帰計測、カード・境界の色、ラベル探索、P1 エラー）を記録した。
+- **パーサー/モデル**: `internal.c4` に `C4DiagramKind`・`C4Category`・`C4ElementKind`・`C4BoundaryKind`・`C4Item`・`C4Element`・`C4Boundary`・`C4Relation`・`C4Model`・`C4Parser` を追加。`DiagramType.C4`、`DiagramDetector`、`MermaidPipeline`、`Limits`（要素 500・境界 100・関係 1,000・深さ 20）を配線した。ヘッダー 5 種、`title`、引用符・エスケープ・名前付き引数エラー、要素 20 種、境界ブロックの入れ子、関係 3 形式と端点検証・自己関係エラー、P1 マクロエラーを実装した。
+- **レイアウト/描画**: `C4Layout` で宣言順の行折り返しグリッド（最大行幅 920 px・項目間 24 px・行間 32 px）、境界の再帰計測と内包・水平中央、カテゴリ色 18% 混色カードと `_Ext` 破線、境界の 6% / 10% 混色と破線 / 実線、相対位置からの辺選択と同一辺ポート等分、3 次ベジェと `BiRel` 両端矢印、ラベル探索とフォールバックを実装した。
+- **テスト・確認**: `C4RenderingTest`（5 件）、`C4ParserTest`（4 件）、`C4LayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 14 図種・84 並列描画・4 テーマへ、`PublicApiTest` を 14 図種へ、`Mermaid4jDiagramRendererTest` を 14 図種の生成・docx 統合へ更新した。`c4-basic.svg` を追加（計 17 件）。`verify` 成功（core 262 テスト、アダプター 6 テスト）。`c4` の PNG を目視確認し、`docs/PERFORMANCE.md` に C4（render 1.63 ms、2 倍 PNG 30.9 ms、730×271）と jar サイズ（core 約 675 KiB）を追記した。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -292,7 +309,7 @@
 | [x] | B-07 | `timeline` を追加する | M10-01〜M10-04 で実装（期間、イベント、継続行、セクション、LR / TD、色分け、折り返し、スナップショット） |
 | [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
-| [ ] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
+| [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta`、`xychart-beta`、`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
 | [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |

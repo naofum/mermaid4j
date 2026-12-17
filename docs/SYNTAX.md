@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart` に加え、v0.11 では `requirementDiagram` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 開発版では C4 図の P0 構文を実装しています。
 
-v0.1〜v0.10 の構文はそのまま維持します。
+v0.1〜v0.11 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1184,13 +1184,66 @@ requirementDiagram
   - 関係ラベルはノード矩形と互いに重ならず、キャンバス内に収まる。
   - すべての要素がキャンバス内に収まる。
 
-## 15. v0.11 で未対応の図種
+## 15. C4 図
+
+### 15.1 基本構文
+
+```mermaid
+C4Context
+  title インターネットバンキングのシステムコンテキスト
+  Enterprise_Boundary(bank, "銀行内部") {
+    Person(customer, "顧客", "口座を持つ利用者")
+    System_Boundary(core, "バンキング基幹") {
+      System(banking, "インターネットバンキング", "残高照会と振込を行う")
+      SystemDb_Ext(mainframe, "メインフレーム", "勘定系データベース")
+    }
+  }
+  Rel(customer, banking, "利用する", "HTTPS")
+  BiRel(banking, mainframe, "照会する")
+  RelIndex(1, mainframe, customer, "通知を送る", "SMTP")
+```
+
+- ヘッダーは `C4Context`、`C4Container`、`C4Component`、`C4Dynamic`、`C4Deployment` のいずれか（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）。5 種は同じ構文・描画で、どの要素・境界・関係マクロも受理します。
+- `title <テキスト>` は図タイトルです（`title:` も可、全体を二重引用符で囲んだ場合は `\"` / `\\` を解く）。複数ある場合は最後を採用し、Front Matter の `title` より優先します。空テキストはタイトルなし扱いです。
+- マクロは 1 行に 1 つ書き、`名前(引数, ...)` の形式です。引数はカンマ区切りで、二重引用符付き文字列（`\"` / `\\` エスケープ）または前後空白を除いた裸のテキストを書けます。`$` で始まる名前付き引数は P1 として明示エラーです。エイリアスは空不可・空白不可、ラベルは空不可です。任意引数は空文字なら未指定扱い、引数不足・過多・括弧や引用符の不一致はエラーです。
+- 要素マクロ（`エイリアス, ラベル, 任意引数`）:
+  - `Person` / `Person_Ext`、`System` / `System_Ext` / `SystemDb` / `SystemDb_Ext` / `SystemQueue` / `SystemQueue_Ext`: 任意で説明
+  - `Container` / `Container_Ext` / `ContainerDb` / `ContainerDb_Ext` / `ContainerQueue` / `ContainerQueue_Ext`、`Component` / `Component_Ext` / `ComponentDb` / `ComponentDb_Ext` / `ComponentQueue` / `ComponentQueue_Ext`: 任意で技術、説明
+  - `_Ext` は外部要素として破線枠で描きます。
+- 境界マクロ（`{ ... }` ブロックを伴う）:
+  - `Boundary(エイリアス, ラベル [, 種別])`、`Enterprise_Boundary` / `System_Boundary` / `Container_Boundary`（エイリアス, ラベル）
+  - `Deployment_Node` / `Node` / `Node_L` / `Node_R`（エイリアス, ラベル [, 種別, 説明]）。`Node_L` / `Node_R` は `Node` の別名で、揃えのヒントは描画に影響しません。
+  - 開始行は `マクロ(...) {` で終わり、閉じ `}` は単独行です。入れ子可（深さ 20 まで）、空の境界も許可します。`{` を伴わない境界マクロ、要素マクロへの `{`、対応しない `}`、`}` 後の余分な文字はエラーです。
+- 関係マクロ（`from, to, ラベル [, 技術, 説明]`）:
+  - `Rel`、`BiRel`（両端矢印）、方向ヒント付き別名 `Rel_U` / `Rel_Up` / `Rel_D` / `Rel_Down` / `Rel_L` / `Rel_Left` / `Rel_R` / `Rel_Right` / `Rel_Back`（`Rel` と同じ。方向ヒントは配置に影響しない）
+  - `RelIndex(番号, from, to, ラベル [, 技術, 説明])`。番号は整数として検証し、描画順は宣言順です。
+  - `from` / `to` は定義済み要素のエイリアス（前後どちらでも可）。未定義のエイリアス・境界のエイリアス・自己関係はエラー、ラベルは空不可です。
+- エイリアスは要素と境界の共通名前空間で一意です。要素が 1 つもない図はエラーです。
+- ラベル・技術・説明・境界の種別と説明は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
+- 資源上限: 要素 500、境界 100、関係 1,000、境界の入れ子深さ 20。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は明示的な構文エラーです。`config.c4` と `themeVariables` の上書きは未知設定として警告して無視します。`click` / リンクは対象外です。
+
+### 15.2 レイアウトと描画
+
+- 宣言順の行折り返しグリッド（最大行幅 920 px、項目間 24 px、行間 32 px）で、ルートと各境界の直接の子（要素・ネスト境界）を宣言順に並べます。境界は左右 12 px・上部ヘッダー・下部 12 px のパディングと最小幅 180 px を持ち、子をすべて含む寸法にします。内容幅が境界幅より小さい場合は水平中央に置きます。
+- カテゴリ色は Person 系が `pieColors` 0 番目、System 系が 1 番目、Container 系が 2 番目、Component 系が 3 番目です。要素カードは角丸 6 px（`Person` / `Person_Ext` は 14 px）、塗りはカテゴリ色をテーマ背景色に 18% 混ぜた色、枠線はカテゴリ色を 0.72 倍に暗くした色・太さ 1.4 px（`_Ext` は破線 `5 4`）、文字は `text` 色です。上から種別名（マクロ名、通常 `max(10, fontSize - 2)`、中央）、ラベル（太字 `fontSize`、幅 200 px 折り返し、中央）、任意で `[技術]`、任意で説明（通常 `max(10, fontSize - 2)`、幅 220 px 折り返し、中央）を 3 px 間隔で描きます。左右 12 px・上下 10 px のパディング、最小幅 150 px です。
+- 境界は角丸 6 px、塗りは `pieColors` 4 番目を背景色に混ぜた色（`Boundary` / `Enterprise_Boundary` / `System_Boundary` / `Container_Boundary` は 6%、`Deployment_Node` 系は 10%）、枠線は 4 番目を 0.72 倍に暗くした色・太さ 1.2 px（前者は破線 `4 3`、後者は実線）、文字は `text` 色です。左上（左 12 px・上 8 px）にラベル（太字 `fontSize`、幅 220 px 折り返し）と任意の `[種別]`・説明（通常 `max(10, fontSize - 2)`、幅 220 px 折り返し）を置き、その下に子を配置します。
+- 関係エッジは要素の中心座標の差から辺を選び（横長なら左右、縦長なら上下）、同じ辺の複数エッジのポートを等分します。外向き 24 px のスタブ制御点を持つ 3 次ベジェ、`line` 色・太さ 1.4 px の実線、対象側に長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置き、`BiRel` は始点側にも逆向きの矢印を置きます。経路は矢印の長さだけ短くし、エッジは境界の前面・要素カードの背面に描きます。
+- 関係ラベルはラベル・`[技術]`・説明を改行で連結して幅 200 px で折り返し、`edgeLabelBackground` の角丸 3 px 背景に `text` 色で描きます。経路に沿った候補と法線方向にずらした候補を探索し、要素カード・既存ラベルと重ならない位置を選びます。
+- レイアウトは次の不変条件を満たします。
+  - 異なる親・兄弟の要素カードと境界枠は互いに重ならず、入れ子の境界枠は親の内側に含まれて子要素・子境界を内包する。
+  - 境界のヘッダーと子は重ならない。
+  - 各関係の端点は対応する要素カードの辺上にあり、対象側に矢印がある。
+  - 関係ラベルは要素カードと互いに重ならず、キャンバス内に収まる。
+  - すべての要素がキャンバス内に収まる。
+
+## 16. v0.12 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 16. 対応構文の更新ルール
+## 17. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

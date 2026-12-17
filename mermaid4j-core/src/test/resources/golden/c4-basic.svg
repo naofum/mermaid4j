@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="607" height="253" viewBox="0 0 607 253">
+  <title>インターネットバンキング</title>
+  <g>
+    <rect x="0" y="0" width="607" height="253" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="243.28" y="31">インターネットバンキング</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="16" y="78.73" width="546" height="158" rx="6" ry="6" fill="#f5f9f4" stroke="#407439" stroke-width="1.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="28" y="98.73">銀行</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="202" y="110.73" width="348" height="114" rx="6" ry="6" fill="#f5f9f4" stroke="#407439" stroke-width="1.2" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="214" y="130.73">基幹</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <path d="M 178 134.07 C 202 134.07 181 177.73 205 177.73" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 214 177.73 L 205 182.23 L 205 173.23 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-5">
+        <path d="M 373 177.73 C 397 177.73 355 189.4 379 189.4" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 388 189.4 L 379 193.9 L 379 184.9 Z" fill="#333333"/>
+        <path d="M 364 177.73 L 373 173.23 L 373 182.23 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-6">
+        <path d="M 388 166.07 C 364 166.07 211 157.4 187 157.4" fill="none" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 178 157.4 L 187 152.9 L 187 161.9 Z" fill="#333333"/>
+      </g>
+      <g id="m4j-7">
+        <rect x="28" y="110.73" width="150" height="70" rx="14" ry="14" fill="#dfe7ef" stroke="#385778" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="82" y="131.23">Person</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="95" y="149.73">顧客</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="75" y="167.23">口座を持つ利用者</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="214" y="142.73" width="150" height="70" rx="6" ry="6" fill="#fdebd9" stroke="#ae661f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="268" y="163.23">System</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="241" y="181.73">インターネットバンキング</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="264.5" y="199.23">残高照会と振込</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <rect x="388" y="142.73" width="150" height="70" rx="6" ry="6" fill="#fdebd9" stroke="#ae661f" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="421" y="163.23">SystemDb_Ext</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+          <tspan x="435" y="181.73">メインフレーム</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="452.5" y="199.23">勘定系</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="308.95" y="97.83" width="57" height="35.5" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="323.45" y="110.33">利用する</tspan>
+          <tspan x="312.95" y="127.83">[HTTPS]</tspan>
+        </text>
+      </g>
+      <g id="m4j-11">
+        <rect x="554.55" y="167.01" width="36" height="18" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="558.55" y="179.51">照会する</tspan>
+        </text>
+      </g>
+      <g id="m4j-12">
+        <rect x="262.39" y="49.5" width="50" height="35.5" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="269.89" y="62">通知を送る</tspan>
+          <tspan x="266.39" y="79.5">[SMTP]</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

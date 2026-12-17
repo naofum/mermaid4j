@@ -367,6 +367,23 @@
 - **テスト・確認**: `TreemapRenderingTest`（4 件）、`TreemapParserTest`（3 件）、`TreemapLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 18 図種・108 並列描画・4 テーマへ、`PublicApiTest` を 18 図種へ、`Mermaid4jDiagramRendererTest` を 18 図種の生成・docx 統合へ更新した。`treemap-basic.svg` を追加（計 21 件）。`verify` 成功（core 309 テスト、アダプター 6 テスト）。`treemap` の PNG を目視確認し、`docs/PERFORMANCE.md` に Treemap（render 1.34 ms、2 倍 PNG 36.9 ms、672×489）と jar サイズ（core 約 763 KiB）を追記した。
 - **M16-05 完了**: バージョンを `0.15.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.15.0` は Radar 図と Treemap 図を含み、Maven Central への公開をスキップし（DECISIONS D-053）、タグ `0.15.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.16.0-SNAPSHOT`。
 
+## M18 Block 図（v0.16）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M18-01 | Block 図の仕様を追記する | M16-05 | `block` / `block-beta`、columns、葉 12 形状・幅・space、複合ブロックと入れ子、リンク 3 形式、P1 スタイルエラー、グリッド計測・形状・色・矢印・ラベルの不変条件、上限を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M18-02 | Block 図のモデルとパーサーを実装する | M18-01 | 2 ヘッダー、columns、葉・space のトークン解析と形状・幅、複合ブロックの開始・終了と ID 一意性・深さ、リンク 3 形式と端点解決、P1 スタイル・ブロック矢印・未対応形状エラー、`DiagramType.BLOCK` と検出・パイプライン、上限を実装する |
+| [x] | M18-03 | Block 図のレイアウトと描画を実装する | M18-02 | スコープごとのグリッド計測と行折り返し、複合ブロックの再帰配置とヘッダー、12 形状の描画と色、辺選択・ポート分散・ベジェ・矢印・リンク先ラベル、不変条件を実装する |
+| [x] | M18-04 | Block 図のテスト・スナップショット・ドキュメントを更新する | M18-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M18-05 | v0.16.0 を確定してリリースする | M18-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-18、Block 図）
+
+- **仕様**: `docs/SYNTAX.md` §20・`docs/SPEC.md` §5.20・§11.5 に `block` / `block-beta`、columns、葉 12 形状・幅・space、複合ブロックの入れ子、リンク 3 形式、P1 スタイル・ブロック矢印・台形エラー、グリッド計測・形状・色・矢印・ラベルの不変条件、上限を追記し、`docs/DECISIONS.md` に D-054 を記録した。
+- **パーサー/モデル**: `internal.block` に `BlockShape`・`BlockItem`・`BlockLink`・`BlockModel`・`BlockParser` を追加。`DiagramType.BLOCK`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ブロック 1,000・リンク 2,000・深さ 20・列数 100）を配線した。2 ヘッダー、columns（最後の指定を採用）、12 形状・幅・space、複合ブロックのスタック管理と ID 一意性、矢印・線・ラベル付き矢印と前方参照を含む端点解決、P1 スタイル・ブロック矢印・台形エラーを実装した。
+- **レイアウト/描画**: `BlockShapes` と `BlockLayout` で、スコープごとの列幅・行折り返し・space 消費、複合ブロックの再帰配置・角丸コンテナ・太字ヘッダー、12 形状とテーマ色、相対位置による辺選択・同一辺のポート等分・外向き 24 px スタブの 3 次ベジェ・9 px 短縮の三角形矢印、ブロックと既存ラベルを避けるリンクラベルを実装した。
+- **テスト・確認**: `BlockRenderingTest`（4 件）、`BlockParserTest`（3 件）、`BlockLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 19 図種・114 並列描画・4 テーマへ、`PublicApiTest` を 19 図種へ、`Mermaid4jDiagramRendererTest` を 19 図種の生成・docx 統合へ更新した。`block-basic.svg` を追加（計 22 件）。`verify` 成功（core 320 テスト、アダプター 6 テスト）。`docs/PERFORMANCE.md` に Block（render 1.62 ms、2 倍 PNG 21.4 ms、436×246）と jar サイズ（core 約 809 KiB）を追記した。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -382,7 +399,7 @@
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [x] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）、`radar-beta` は M16、`treemap-beta` は M17（v0.15）。 |
-| [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
+| [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16 開発版）。`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
 | [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う |

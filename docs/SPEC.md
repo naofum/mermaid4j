@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16 開発版（`0.16.0-SNAPSHOT`）では Block 図（`block` / `block-beta`）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.15.0`
+- 対象バージョン: `0.16.0-SNAPSHOT`（直前の確定版は `0.15.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`
-- 将来の図種（`block-beta` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`、`block` / `block-beta`
+- 将来の図種（`architecture-beta` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`、`radar-beta` / `radar` → `RADAR`、`treemap-beta` / `treemap` → `TREEMAP`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`、`timeline` → `TIMELINE`、`quadrantChart` → `QUADRANTCHART`、`requirementDiagram` → `REQUIREMENT`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` → `C4`、`sankey-beta` / `sankey` → `SANKEY`、`xychart-beta` / `xychart` → `XYCHART`、`radar-beta` / `radar` → `RADAR`、`treemap-beta` / `treemap` → `TREEMAP`、`block-beta` / `block` → `BLOCK`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -816,6 +816,43 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - 葉の矩形面積は葉の値に比例し、セクションの矩形面積は子の合計値に比例する（同じ親の兄弟間）。
   - 描画したラベル・値は自身の矩形内に収まり、他の兄弟の矩形にはみ出さない。
 
+### 5.20 Block 図（`block` / `block-beta`、v0.16）
+
+#### 必須構文（P0）
+
+- ヘッダー: `block` または `block-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）。
+- 本文は 1 行 1 文。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去される。
+- `columns N`: 現在のスコープ（トップレベルまたは入れ子の複合ブロック）の列数（1〜100 の整数）。複数ある場合は最後の指定を採用する。省略時は、そのスコープの全項目の幅の合計を列数とする（1 行に並べる）。
+- 葉ブロックは 1 行に空白区切りで複数書ける。各項目は `ID`、`ID:幅`、`ID[形状]`、`ID[形状]:幅` の形式（幅は省略時 1、1〜100 の整数）。ラベルを省略した場合は ID をラベルとする。対応形状:
+  - 矩形: `ID` または `ID["ラベル"]`
+  - 角丸: `ID("ラベル")`、スタジアム: `ID(["ラベル"])`、サブルーチン: `ID[["ラベル"]]`
+  - 円柱: `ID[("ラベル")]`、円: `ID(("ラベル"))`、二重円: `ID((("ラベル")))`
+  - 菱形: `ID{"ラベル"}`、六角形: `ID{{"ラベル"}}`、非対称: `ID>"ラベル"]`
+  - 平行四辺形: `ID[/"ラベル"/]` / `ID[\"ラベル"\]`
+  - ラベルは二重引用符付きで `\"` / `\\` を解き、空不可。
+- `space` / `space:N` は幅 N（省略時 1）の空きセルを置く。重なりは禁止しないが、内容は描かない。
+- 複合ブロック: 単独行 `block`、`block:ID`、`block:ID:幅` で開始し、対応する単独行 `end` で閉じる。入れ子可（深さ 20 まで）。ID は任意で、指定時は空不可・空白不可で図全体で一意（`space` は ID に使えない）。スコープ内で `columns N` と任意の葉・複合・`space`・リンクを書ける。
+- 関係行: `from --> to`（矢印）、`from --- to`（線）、`from -- "ラベル" --> to`（ラベル付き矢印）。`--` と `-->` / `---` の前後の空白は任意。`from` / `to` は定義済みの葉または複合ブロックの ID（`space` は不可）。未定義 ID・自己関係・`space` 参照はエラー。複数リンクは許可する。
+- `style` / `classDef` / `class` 行、ブロック矢印 `<[...]>(dir)`、上記以外の形状・括弧（例 `[/"..."\]` の台形）は P1 として行・列付きの明示エラー。
+- 図タイトルは Front Matter の `title` のみ。ブロックが 1 つもない図、対応しない `end`、閉じられない複合ブロック、幅が列数を超える項目はエラー。
+- ブロックラベル・リンク先ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
+- 資源上限: ブロック数（複合ブロックを含む）1,000、リンク数 2,000、入れ子深さ 20、`columns` と項目幅 100。超過は `MermaidRenderException`。`columns` 省略時の列数は項目幅の合計とし、その場合の項目幅超過は起きない。
+- 未対応（P1/P2）: `config.block` と `themeVariables` の上書きは未知設定として警告して無視する。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+
+#### 挙動の規定
+
+- **グリッド計測**: 各スコープの項目（葉・複合・`space`）を宣言順に列数で行へ折り返す（項目の幅の合計が列数を超える位置で改行、`space` も幅を消費）。列幅は全項目が収まるよう、各非空白項目について `max(0, ceil((自然幅 - (幅 - 1) × 12) / 幅))` の最大値とし、項目の割当幅は `幅 × 列幅 + (幅 - 1) × 12`、行高は行内の非空白項目の自然高の最大値、項目間・行間は 12 px。葉の自然サイズは形状とラベル（幅 160 px 折り返し）から算出し、最小幅 80 px・最小高 44 px。複合ブロックは内側グリッドを再帰的に計測し、自然幅を `max(内側グリッド幅, ヘッダー幅) + 20 px`、自然高を `内側グリッド高 + ヘッダー高 + 20 px` とする（ID がなければヘッダー幅・高は 0）。ヘッダーは ID を通常 `fontSize` の太字・幅 160 px 折り返しで計測する。
+- **配置と複合ブロック**: トップレベルの項目を (0, 0) から行順に置く。項目は割当セルの幅・行高の矩形を占める。複合ブロックは角丸 6 px のコンテナを描き、ID がある場合は左上 10 px・上 8 px に太字ヘッダーを描き、その下に内側グリッドの内容を左右中央に置く。子の矩形は常に親の内側に含まれる。葉は割当矩形いっぱいに形状を描き、ラベルを中央揃えで置く。
+- **形状と色**: 葉は `nodeFill` の塗り・`nodeStroke` の枠線（太さ 1.2 px）・`nodeText` のラベル。複合コンテナは `clusterFill` の塗り・`clusterStroke` の枠線（太さ 1.2 px）・`clusterText` の太字ヘッダー。形状は矩形・角丸・スタジアム・サブルーチン（左右 8 px の縦線）・円柱（上楕円と本体）・円・二重円（5.5 px 内側）・菱形・六角形・非対称・平行四辺形の 12 種。
+- **関係エッジ**: 端点ブロックの中心座標の差が横長なら左右、縦長なら上下の辺を選び、同じ辺の複数エッジは相手端点の座標順に並べて辺上を等分する。外向き 24 px のスタブ制御点を持つ 3 次ベジェを `line` 色・太さ 1.4 px で描き、`-->` は対象側の端点に長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置き、経路を 9 px 短くする。`---` は矢印を置かない。エッジはブロックの背面に描く。
+- **リンクラベル**: ラベルは幅 160 px で折り返したブロックを `edgeLabelBackground` の角丸 3 px 背景に `text` 色で描き、ブロック矩形・既存ラベルと重ならない候補位置を経路に沿って探索する。
+- **レイアウト不変条件**:
+  - 兄弟・異なる親のブロック（葉・複合コンテナ）は互いに重ならず、複合ブロックの子は親の内側に含まれる。
+  - 複合ブロックのヘッダーと内側の子は重ならない。
+  - 各関係の端点は対応するブロックの辺上にあり、`-->` の対象側に矢印がある。
+  - リンクラベルはブロック矩形と互いに重ならず、キャンバス内に収まる。
+  - すべての項目がキャンバス内に収まる。
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -1053,6 +1090,10 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Radar の目盛り数 | 50 |
 | Treemap のノード数 | 1,000 |
 | Treemap の深さ | 20 |
+| Block のブロック数 | 1,000 |
+| Block のリンク数 | 2,000 |
+| Block の入れ子深さ | 20 |
+| Block の列数 | 100 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -1114,7 +1155,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 18 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 19 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1157,6 +1198,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.13.0` | Sankey 図 | `sankey-beta` / `sankey`、CSV 3 列、DAG の層別レイアウト、値に比例したリボン、ノードラベル |
 | `0.14.0` | XY Chart | `xychart` / `xychart-beta`、title、カテゴリ・数値 x 軸、y 軸範囲、bar / line、凡例、縦横 2 方向 |
 | `0.15.0` | Radar 図・Treemap 図 | `radar` / `radar-beta`（軸・曲線・オプション・凡例）、`treemap` / `treemap-beta`（インデント階層・葉の値・スクワリファイド配置・入れ子矩形） |
-| 以降 | その他 | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.16.0` | Block 図 | `block` / `block-beta`、columns、葉 12 形状、space、複合ブロックの入れ子、矢印・線・ラベル付きリンク |
+| 以降 | その他 | `architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

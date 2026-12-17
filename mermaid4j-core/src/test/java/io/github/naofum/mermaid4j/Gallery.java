@@ -267,6 +267,24 @@ public final class Gallery {
                         "メンズ": 40
                         "レディース": 40
                 """);
+        samples.put("block", """
+                ---
+                title: ブロック構成
+                ---
+                block-beta
+                  columns 4
+                  a["開始"] b("処理") c(["判断"]) d{{"共通"}}
+                  block:sub:2
+                    columns 2
+                    e[("DB")] f>"入力"]
+                  end
+                  space:2
+                  a -- "データ" --> b
+                  b --> c
+                  c --- d
+                  b --> e
+                  e --> f
+                """);
         samples.put("radar", """
                 ---
                 title: スキル評価

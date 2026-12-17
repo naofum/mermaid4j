@@ -56,5 +56,7 @@ public enum DiagramType {
     /** Radar 図（{@code radar} / {@code radar-beta}）。 */
     RADAR,
     /** Treemap 図（{@code treemap} / {@code treemap-beta}）。 */
-    TREEMAP
+    TREEMAP,
+    /** Block 図（{@code block} / {@code block-beta}）。 */
+    BLOCK
 }

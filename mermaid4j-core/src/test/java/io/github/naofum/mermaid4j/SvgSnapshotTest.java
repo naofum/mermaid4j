@@ -293,6 +293,24 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("block-basic", """
+                ---
+                title: ブロック構成
+                ---
+                block-beta
+                  columns 4
+                  a["開始"] b("処理") c(["判断"]) d{{"共通"}}
+                  block:sub:2
+                    columns 2
+                    e[("DB")] f>"入力"]
+                  end
+                  space:2
+                  a -- "データ" --> b
+                  b --> c
+                  c --- d
+                  b --> e
+                  e --> f
+                """);
         map.put("treemap-basic", """
                 ---
                 title: 製品構成比

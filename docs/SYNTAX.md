@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 では Radar 図と Treemap 図、v0.16 開発版では Block 図の P0 構文を実装しています。
 
-v0.1〜v0.14 の構文はそのまま維持します。
+v0.1〜v0.15 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -1392,13 +1392,49 @@ treemap
 - セクションは左上 6 px にヘッダーラベル（幅 矩形幅 - 12 px で折り返し）、葉は左上 6 px にラベル（通常 `fontSize`）と値（通常 `max(10, fontSize - 2)`、小数 6 桁まで丸めて末尾 0 を落とした 10 進表記）を 2 px 間隔で置きます。矩形に収まらないラベル・値は描かずはみ出させません。
 - 描画順は親の矩形・ヘッダー → 子の再帰（兄弟は宣言順）です。すべての矩形・描画ラベルはキャンバス内に収まり、子の矩形は親の矩形の内側に含まれ、兄弟の矩形は互いに重なりません。葉の面積は値に、セクションの面積は子の合計値に比例します。
 
-## 20. v0.15 で未対応の図種
+## 20. Block 図（`block` / `block-beta`）
+
+### 20.1 基本構文
+
+```mermaid
+block
+  columns 3
+  a["A label"] b:2 c:2 d
+  block:group1:2
+    columns 2
+    h i j k
+  end
+  space:2
+  group1 --> d
+```
+
+- ヘッダーは `block` または `block-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- `columns N` は現在のスコープの列数（1〜100、最後の指定を採用、省略時は全項目の幅の合計）です。
+- 葉ブロックは 1 行に空白区切りで `ID[:幅]` または `ID[形状][:幅]` を書きます。幅は省略時 1、1〜100 の整数です。ラベルを省略した場合は ID を表示します。形状は矩形 `ID` / `ID["..."]`、角丸 `ID("...")`、スタジアム `ID(["..."])`、サブルーチン `ID[["..."]]`、円柱 `ID[("...")]`、円 `ID(("..."))`、二重円 `ID((("...")))`、菱形 `ID{"..."}`、六角形 `ID{{"..."}}`、非対称 `ID>"..."]`、平行四辺形 `ID[/"..."/]` / `ID[\"..."\]` です。ラベルは二重引用符付きで `\"` / `\\` を解き、空にできません。
+- `space` / `space:N` は幅 N の空きセルです。
+- 複合ブロックは `block`、`block:ID`、`block:ID:幅` で開始し、単独行 `end` で閉じます。入れ子可（深さ 20 まで）、ID は指定時に空不可・空白不可で図全体で一意です（`space` は ID に使えません）。ID がある場合は左上に太字ヘッダーを描きます。
+- 関係行は `from --> to`、`from --- to`、`from -- "ラベル" --> to` です。`from` / `to` は定義済みの葉または複合ブロックの ID で、`space`・未定義 ID・自己関係はエラーです。
+- `style` / `classDef` / `class`、ブロック矢印 `<[...]>(dir)`、台形などの未対応形状は P1 として行・列付きの明示エラーです。
+- 図タイトルは Front Matter の `title` のみです。ブロックなし、閉じられない複合ブロック、余分な `end`、列数を超える幅はエラーです。
+- 資源上限: ブロック 1,000、リンク 2,000、入れ子深さ 20、列数 100。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.block` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+
+### 20.2 レイアウトと描画
+
+- 各スコープの項目を宣言順に列数で行へ折り返します（`space` も幅を消費）。列幅は各非空白項目の `ceil((自然幅 - (幅 - 1) × 12) / 幅)` の最大値、項目の割当幅は `幅 × 列幅 + (幅 - 1) × 12`、行高は行内の非空白項目の自然高の最大値、項目間・行間は 12 px です。葉の自然サイズは形状と幅 160 px の折り返しラベルから算出し、最小幅 80 px・最小高 44 px です。複合ブロックの自然サイズは内側グリッドに左右 10 px・上下 10 px と ID ヘッダー高を加えたものです。
+- 項目は割当セルの矩形を占めます。複合ブロックは角丸 6 px のコンテナを描き、ID があれば左上 10 px・上 8 px に太字ヘッダーを描き、その下に内側グリッドを左右中央に置きます。葉は矩形いっぱいに形状を描き、ラベルを中央揃えで置きます。
+- 葉は `nodeFill` / `nodeStroke`（太さ 1.2 px） / `nodeText`、複合コンテナは `clusterFill` / `clusterStroke`（太さ 1.2 px） / `clusterText` を使います。形状は矩形・角丸・スタジアム・サブルーチン（左右 8 px の縦線）・円柱（上楕円と本体）・円・二重円（5.5 px 内側）・菱形・六角形・非対称・平行四辺形を描き分けます。
+- 関係エッジは端点ブロックの中心差が横長なら左右、縦長なら上下の辺を選び、同じ辺の複数エッジは相手端点の座標順に並べて辺上を等分します。外向き 24 px の制御点を持つ 3 次ベジェを `line` 色・太さ 1.4 px で描き、`-->` は対象側に長さ 9 px・半幅 4.5 px の塗りつぶし三角形の矢印を置いて経路を 9 px 短くし、`---` は矢印を置きません。エッジはブロックの背面です。
+- リンクラベルは幅 160 px で折り返し、`edgeLabelBackground` の角丸 3 px 背景に `text` 色で、ブロック矩形・既存ラベルと重ならない位置に置きます。
+- レイアウトは、ブロック同士の非重複、複合ブロックの子の内包、ヘッダーと子の非重複、端点のブロック辺上配置と対象側の矢印、リンク先ラベルの非重複とキャンバス内包を満たします。
+
+## 21. v0.16 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk`
+`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk`
 
-## 21. 対応構文の更新ルール
+## 22. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

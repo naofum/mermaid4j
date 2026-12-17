@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt` に加え、v0.4 開発版では `sequenceDiagram` の P1 構文（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分）を実装します。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt` に加え、v0.4 では `sequenceDiagram` の P1 構文（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分）を実装しています。
 
 v0.1〜v0.3 の P0 構文はそのまま維持します。
 

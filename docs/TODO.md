@@ -142,7 +142,7 @@
 | [x] | M5-02 | Sequence の P1 モデルとパーサーを実装する | M5-01 | 新ブロック・背景矩形・参加者グループ・生成/破棄・双方向矢印・小数付き自動採番を解析し、不正な組み合わせを明示エラーにする |
 | [x] | M5-03 | Sequence の P1 レイアウトと描画を実装する | M5-02 | 背景矩形・グループ帯・生成位置のボックス・破棄の X 終端・双方向矢印・数値書式を描画し、P0 の出力を変えない |
 | [x] | M5-04 | Sequence P1 のテスト・スナップショット・ドキュメントを更新する | M5-03 | 正常系・異常系・不変条件・決定性のテスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M5-05 | v0.4.0 を確定してリリースする | M5-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M5-05 | v0.4.0 を確定してリリースする | M5-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -150,7 +150,7 @@
 - **パーサー/モデル**: `BlockKind` に `CRITICAL` / `BREAK`、`SeqArrow` に `<<->>` / `<<-->>`、`Participant` に生成フラグ、`SeqMessage` に表示文字列の採番と生成メッセージフラグを追加。`SeqRect`・`SeqBox`・`SeqDestroy` を新設し、`SequenceParser` を共通コンテナスタックで再構成した。`box` 内の宣言制限、`create` 直後のメッセージ検証、破棄後の参照拒否、行中セミコロン・中央接続・半矢印の明示エラーを実装。
 - **レイアウト/描画**: `SequenceLayout` に `box` タイトル帯と列範囲背景、フレーム背景の背面に重ねる `rect` 背景、生成位置の参加者ボックスと生成メッセージ端点、破棄位置の X 印と下端ヘッダー省略、双方向矢印の両端マーカーを実装。背景・破棄が存在しない P0 入力のシーン順・座標・既存 8 スナップショットは不変。
 - **テスト・確認**: `SequenceRenderingTest`（P1 の正常系・異常系・リンク警告）と `SequenceP1LayoutTest`（生成/破棄位置・入れ子 `rect` の包含・背景の重なり順・両端矢印数）を追加し、`sequence-p1.svg` スナップショットを追加（計 9 件）。`verify` 成功（core 141 テスト、アダプター 6 テスト）。ギャラリーの `sequence-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Sequence P1（render 3.19 ms、2 倍 PNG 59.6 ms、478×517）と jar サイズ（core 約 470 KiB）を追記した。
-- **残作業（M5-05）**: `0.4.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M5-05 完了**: バージョンを `0.4.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.4.0` は Maven Central への公開をスキップし（DECISIONS D-029）、タグ `0.4.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.5.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

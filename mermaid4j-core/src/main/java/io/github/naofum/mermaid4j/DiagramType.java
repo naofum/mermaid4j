@@ -54,5 +54,7 @@ public enum DiagramType {
     /** XY Chart（{@code xychart} / {@code xychart-beta}）。 */
     XYCHART,
     /** Radar 図（{@code radar} / {@code radar-beta}）。 */
-    RADAR
+    RADAR,
+    /** Treemap 図（{@code treemap} / {@code treemap-beta}）。 */
+    TREEMAP
 }

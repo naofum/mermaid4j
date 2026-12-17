@@ -32,7 +32,7 @@ public final class DiagramDetector {
     private static final Pattern KEYWORD = Pattern.compile("^\\s*([A-Za-z][A-Za-z0-9_-]*)");
     private static final Set<String> UNSUPPORTED = Set.of(
             "block-beta", "architecture-beta", "packet-beta",
-            "kanban", "treemap-beta", "flowchart-elk", "usecase", "zenuml",
+            "kanban", "flowchart-elk", "usecase", "zenuml",
             "eventmodeling", "ishikawa", "wardley", "cynefin", "treeview", "venn-beta");
 
     private DiagramDetector() {
@@ -88,6 +88,8 @@ public final class DiagramDetector {
                 return DiagramType.XYCHART;
             case "radar-beta", "radar":
                 return DiagramType.RADAR;
+            case "treemap-beta", "treemap":
+                return DiagramType.TREEMAP;
             default:
                 break;
         }

@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 開発版では Radar 図の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey`、v0.8 の `gitGraph`、v0.9 の `timeline`、v0.10 の `quadrantChart`、v0.11 の `requirementDiagram` に加え、v0.12 では C4 図、v0.13 では Sankey 図、v0.14 では XY Chart、v0.15 開発版では Radar 図と Treemap 図の P0 構文を実装しています。
 
 v0.1〜v0.14 の構文はそのまま維持します。
 
@@ -1357,13 +1357,48 @@ radar
 - `showLegend` が `true` のとき、曲線ラベル（未指定なら ID）の凡例をチャートの上に 16 px 間隔で中央揃えに置きます。10×10 px・角丸 2 px の色見本と系列名を 6 px 間隔で並べ、1 行 420 px 幅で折り返します。
 - 描画順はグリッド → 軸線 → 曲線 → 軸ラベル → 凡例です。グリッド・軸線・曲線は半径 150 px 以内に収まり、曲線の頂点は対応する軸の向きとクランプ後の値に比例した半径を持ち、凡例項目同士は重ならず、すべてキャンバス内に収まります。
 
-## 19. v0.15 で未対応の図種
+## 19. Treemap 図（`treemap` / `treemap-beta`）
+
+### 19.1 基本構文
+
+```mermaid
+treemap
+"Products"
+    "Electronics"
+        "Phones": 50
+        "Computers": 30
+        "Accessories": 20
+    "Clothing"
+        "Men's": 40
+        "Women's": 40
+```
+
+- ヘッダーは `treemap` または `treemap-beta`（大文字小文字を無視、追加トークンなし、末尾の `;` は無視）です。
+- 本文は 1 行 1 ノードです。空行は読み飛ばし、`%%` で始まる全行コメントは前処理で除去されます。
+- ノードは二重引用符付きラベル（`\"` / `\\` エスケープ、ラベルは空不可）で書きます。
+  - 親（セクション）: `"ラベル"`。子を 1 つ以上持ちます。
+  - 葉: `"ラベル": 値`。値は正の有限数です（0 以下・NaN・無限大・非数はエラー）。
+  - 階層は行頭の空白で表します（タブは 4 スペース）。同じインデントは兄弟、深いインデントは直前の親の子です。葉の下に子を置くこと、最初のトップレベルより浅いインデントはエラーです。
+  - トップレベルには 1 つ以上のノードを置けます（セクションでも葉でもよい）。
+- `:::` によるスタイル指定、`classDef` / `style` 行は P1 として行・列付きの明示エラーです。引用符で始まらない行、`:` の後に余分な文字がある行、値のないセクション、子を持たないセクション、子を持つ葉はエラーです。
+- 図タイトルは Front Matter の `title` のみです。本文の `title` 行はノードとして解釈されエラーになります。
+- 資源上限: ノード 1,000、深さ 20。超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `config.treemap` と `themeVariables` の上書き、スタイル指定は未知設定の警告または明示エラーです。`accTitle` / `accDescr`、`click`、リンクは対象外です。
+
+### 19.2 レイアウトと描画
+
+- 各ノードの値は葉なら宣言値、セクションなら子の合計です。トップレベルのノードを値の降順（同値は宣言順）で 640×420 px の領域にスクワリファイド配置し、各セクションの内側（左 6 px・ヘッダー・左右 6 px・下 6 px）へ子を再帰的にタイルします。兄弟の矩形は重ならず、親の内側領域を被覆します。
+- トップレベルの各ノードに `pieColors` を宣言順に循環した基準色を割り当て、子孫も同じ基準色を使います。セクションは基準色を背景色に 8% 混ぜた塗り・0.72 倍に暗くした枠線（太さ 1.2 px）、葉は `min(55%, 22% + 深さ × 10%)` を背景色に混ぜた塗り・暗くした枠線（太さ 1.0 px）です。文字は `text` 色です。
+- セクションは左上 6 px にヘッダーラベル（幅 矩形幅 - 12 px で折り返し）、葉は左上 6 px にラベル（通常 `fontSize`）と値（通常 `max(10, fontSize - 2)`、小数 6 桁まで丸めて末尾 0 を落とした 10 進表記）を 2 px 間隔で置きます。矩形に収まらないラベル・値は描かずはみ出させません。
+- 描画順は親の矩形・ヘッダー → 子の再帰（兄弟は宣言順）です。すべての矩形・描画ラベルはキャンバス内に収まり、子の矩形は親の矩形の内側に含まれ、兄弟の矩形は互いに重なりません。葉の面積は値に、セクションの面積は子の合計値に比例します。
+
+## 20. v0.15 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`treemap-beta`、`flowchart-elk`
+`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`flowchart-elk`
 
-## 20. 対応構文の更新ルール
+## 21. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

@@ -2,7 +2,7 @@
 
 ## 0.15.0-SNAPSHOT（開発中・未公開）
 
-`0.15.0-SNAPSHOT` で Radar 図を追加し、主要 17 図種に対応しました。
+`0.15.0-SNAPSHOT` で Radar 図と Treemap 図を追加し、主要 18 図種に対応しました。
 
 ### 追加
 
@@ -11,17 +11,21 @@
   - Radar 図: `title`、複数行 `axis`（ID・任意ラベル）、複数行 `curve`（ID・任意ラベル、位置指定または `軸ID: 値` の完全一致マップ）
   - `showLegend` / `min` / `max` / `graticule circle|polygon` / `ticks` オプション
   - 半径 150 px の円形プロット、同心円／正多角形グリッド、軸線、クランプした値に比例する閉じた折れ線、`pieColors` 循環の塗り 0.18・枠線 2 px、軸ラベル、420 px 折り返しの凡例
-  - `config.radar` と `themeVariables` の上書きは未知設定として警告して無視
-  - 資源上限: Radar 軸 100、曲線 100、目盛り 50
+  - `DiagramType` に `TREEMAP` を追加し、`treemap` / `treemap-beta` を検出・描画
+  - Treemap 図: 二重引用符付きラベルのインデント階層、セクションと葉の正の有限数値、`:::` / `classDef` / `style` の P1 エラー
+  - 640×420 px のスクワリファイド配置、値比例の面積、セクションのヘッダーと再帰タイリング、`pieColors` の基準色と深さ別の葉の混色、収まるラベル・値だけの描画
+  - `config.radar` / `config.treemap` と `themeVariables` の上書きは未知設定として警告して無視
+  - 資源上限: Radar 軸 100・曲線 100・目盛り 50、Treemap ノード 1,000・深さ 20
 - テスト・ドキュメント
-  - core 298 テスト、アダプター 6 テスト。`RadarRenderingTest`、`RadarParserTest`、`RadarLayoutTest` と 17 図種の並列描画・docx 統合テストを追加
-  - 固定メトリクスの SVG スナップショットに `radar-basic` を追加（計 20 件）
+  - core 309 テスト、アダプター 6 テスト。`RadarRenderingTest`、`RadarParserTest`、`RadarLayoutTest`、`TreemapRenderingTest`、`TreemapParserTest`、`TreemapLayoutTest` と 18 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `radar-basic`、`treemap-basic` を追加（計 21 件）
   - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
 
 ### 既知の制限
 
 - Radar 図は曲線の滑らかな補間と `config.radar` / `themeVariables` の上書きを未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。軸は 3 個以上、key-value の値は全軸を明示する必要があります。
-- 未対応図種（`treemap-beta` など）は引き続き `UnsupportedDiagramException` になります。
+- Treemap 図は `:::` / `classDef` / `style` が未対応です（明示的な構文エラー）。`config.treemap` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンクは対象外です。空のセクション・子を持つ葉・正の有限数以外の値はエラーになります。
+- 未対応図種（`block-beta` など）は引き続き `UnsupportedDiagramException` になります。
 
 ## 0.14.0（2026-12-18）
 

@@ -293,6 +293,20 @@ class SvgSnapshotTest {
                   test_req <- traces - perf_req
                   test_suite - verifies -> perf_req
                 """);
+        map.put("treemap-basic", """
+                ---
+                title: 製品構成比
+                ---
+                treemap
+                "製品"
+                    "電子機器"
+                        "スマートフォン": 50
+                        "パソコン": 30
+                        "アクセサリ": 20
+                    "衣類"
+                        "メンズ": 40
+                        "レディース": 40
+                """);
         map.put("radar-basic", """
                 ---
                 title: スキル評価

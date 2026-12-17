@@ -79,6 +79,9 @@ import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
 import io.github.naofum.mermaid4j.internal.timeline.TimelineLayout;
 import io.github.naofum.mermaid4j.internal.timeline.TimelineModel;
 import io.github.naofum.mermaid4j.internal.timeline.TimelineParser;
+import io.github.naofum.mermaid4j.internal.treemap.TreemapLayout;
+import io.github.naofum.mermaid4j.internal.treemap.TreemapModel;
+import io.github.naofum.mermaid4j.internal.treemap.TreemapParser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -211,6 +214,11 @@ final class MermaidPipeline {
                     RadarModel model = RadarParser.parse(pre, ctx);
                     layout = RadarLayout.layout(model, ctx);
                     title = model.title() != null ? model.title().text() : pre.title();
+                }
+                case TREEMAP -> {
+                    TreemapModel model = TreemapParser.parse(pre, ctx);
+                    layout = TreemapLayout.layout(model, ctx);
+                    title = pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

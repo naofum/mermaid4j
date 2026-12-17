@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="484" viewBox="0 0 672 484">
+  <title>製品構成比</title>
+  <g>
+    <rect x="0" y="0" width="672" height="484" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="311" y="31">製品構成比</tspan>
+      </text>
+    </g>
+    <g>
+      <g id="m4j-2">
+        <rect x="16" y="48" width="640" height="420" fill="#f1f4f8" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="22" y="66">製品</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="22" y="76" width="348.89" height="386" fill="#f1f4f8" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="28" y="94">電子機器</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="28" y="104" width="336.89" height="176" fill="#b5c7da" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="34" y="122">スマートフォン</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="34" y="138.5">50</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <rect x="28" y="280" width="202.13" height="176" fill="#b5c7da" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="34" y="298">パソコン</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="34" y="314.5">30</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <rect x="230.13" y="280" width="134.76" height="176" fill="#b5c7da" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="236.13" y="298">アクセサリ</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="236.13" y="314.5">20</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <rect x="370.89" y="76" width="279.11" height="386" fill="#f1f4f8" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="376.89" y="94">衣類</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="376.89" y="104" width="267.11" height="176" fill="#b5c7da" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="382.89" y="122">メンズ</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="382.89" y="138.5">40</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <rect x="376.89" y="280" width="267.11" height="176" fill="#b5c7da" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#333333">
+          <tspan x="382.89" y="298">レディース</tspan>
+        </text>
+        <text font-family="sans-serif" font-size="14" fill="#333333">
+          <tspan x="382.89" y="314.5">40</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # 性能とサイズ
 
-計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0 の RequirementDiagram、v0.12.0 の C4 図、v0.13.0 の Sankey 図）、2026-12-18（v0.14.0 の XY Chart、v0.15.0-SNAPSHOT の Radar 図）
+計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0 の RequirementDiagram、v0.12.0 の C4 図、v0.13.0 の Sankey 図）、2026-12-18（v0.14.0 の XY Chart、v0.15.0-SNAPSHOT の Radar 図・Treemap 図）
 
 ## 計測環境
 
@@ -139,6 +139,14 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 
 4 軸・曲線 2 本の `radar` 図（454×484 論理 px、2 倍 PNG で 908×968 px）で、`render` は 1.1 ms 程度、2 倍 PNG は約 33 ms です。`render` の性能目標（典型的な入力で 25 ms 以下）を満たしています。
 
+### v0.15.0-SNAPSHOT Treemap（2026-12-18、同じ環境・フォント指定）
+
+| 処理 | 計測値 | 論理サイズ | PNG 2 倍 |
+|---|---|---|---|
+| `treemap` セクション 3・葉 5（CJK・Front Matter タイトル付き）の `render` | 1.34 ms | 672×489 | 36.9 ms |
+
+セクション 3 件・葉 5 件の `treemap` 図（672×489 論理 px、2 倍 PNG で 1344×978 px）で、`render` は 1.3 ms 程度、2 倍 PNG は約 37 ms です。`render` の性能目標（典型的な入力で 25 ms 以下）を満たしています。
+
 補足:
 
 - JVM で最初の 1 回だけ、インストール済みフォントの列挙に約 200 ms かかります（`AwtTextMeasurer` が静的にキャッシュ）。2 回目以降の `MermaidRenderer` 生成・描画では発生しません。
@@ -178,7 +186,7 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 | `mermaid4j-md2doc4j-0.13.0.jar` | 10,296 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | `mermaid4j-core-0.14.0.jar` | 738,976 バイト（約 722 KiB） | XY Chart の追加による増加。実行時依存は引き続きゼロ |
 | `mermaid4j-md2doc4j-0.14.0.jar` | 10,296 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
-| `mermaid4j-core-0.15.0-SNAPSHOT.jar` | 764,166 バイト（約 746 KiB） | Radar 図の追加による増加。実行時依存は引き続きゼロ |
+| `mermaid4j-core-0.15.0-SNAPSHOT.jar` | 780,905 バイト（約 763 KiB） | Radar 図・Treemap 図の追加による増加。実行時依存は引き続きゼロ |
 | `mermaid4j-md2doc4j-0.15.0-SNAPSHOT.jar` | 10,326 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | 参考: `md2doc4j-mermaid-graaljs-0.3.1.jar` | 1,362,596 バイト | 別途 GraalJS / Truffle / ICU / Batik などの依存が必要 |
 
@@ -186,7 +194,7 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 
 `mvn verify`（Windows、Corretto 21、ヘッドレス）での目安:
 
-- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0）、262 テスト（v0.12.0）、274 テスト（v0.13.0）、287 テスト（v0.14.0）、298 テスト（v0.15.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
+- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0）、262 テスト（v0.12.0）、274 テスト（v0.13.0）、287 テスト（v0.14.0）、309 テスト（v0.15.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
 - `mermaid4j-md2doc4j`: 6 テスト、約 5〜11 秒（docx 生成を含む）
 
 ## 再計測の目安

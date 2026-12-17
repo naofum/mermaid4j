@@ -253,6 +253,20 @@ public final class Gallery {
                   test_entity - satisfies -> test_req
                   test_req <- traces - perf_req
                 """);
+        samples.put("treemap", """
+                ---
+                title: 製品構成比
+                ---
+                treemap
+                "製品"
+                    "電子機器"
+                        "スマートフォン": 50
+                        "パソコン": 30
+                        "アクセサリ": 20
+                    "衣類"
+                        "メンズ": 40
+                        "レディース": 40
+                """);
         samples.put("radar", """
                 ---
                 title: スキル評価

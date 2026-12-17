@@ -1,6 +1,6 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文に加え、v0.6 では `mindmap` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap` に加え、v0.7 開発版では `journey` の P0 構文を実装します。
 
 v0.1〜v0.5 の構文はそのまま維持します。
 
@@ -954,13 +954,55 @@ mindmap
 | P1 | Markdown 文字列、`::icon(...)`、`:::` クラス、`mindmap.colorBy`、`layout: tidy-tree` など追加レイアウト |
 | P2 | 画像・外部アイコン、`click` / リンク、テーマ変数の詳細指定 |
 
-## 10. v0.6 で未対応の図種
+## 10. Journey
+
+### 10.1 基本構文
+
+```mermaid
+journey
+  title ある一日
+  section 出社
+    お茶を入れる: 5: 自分
+    二階へ上がる: 3: 自分
+    仕事をする: 1: 自分, 猫
+  section 帰宅
+    二階を降りる: 5: 自分
+    座る: 5: 自分
+```
+
+- ヘッダーは `journey`（大文字小文字を無視、追加トークンなし）。
+- `title <テキスト>` または `title: <テキスト>` でタイトルを指定できます。Front Matter の `title` より優先し、空ならタイトルなしになります。重複指定は最後のものを採用します。
+- `section <名前>` で以降のタスクをセクションにまとめます。名前は空にできません。最初の `section` より前のタスクは名前なしの既定セクションに属し、そのセクションのヘッダー帯は描きません。
+- タスクは `タイトル: スコア: アクター[, アクター...]` の 1 行です。最初の `:` までがタイトル、次の `:` までがスコア、残りがアクター列です。
+  - タイトルは前後の空白を除いて空にできません。
+  - スコアは 1 以上 5 以下の整数です。小数・範囲外・非数値はエラーです。
+  - アクターはカンマ区切りで、前後の空白を除いた各項目を空にできません。1 人以上必要です。
+- タスクを 1 つも持たない図はエラーです。
+- セクション名・タスクタイトル・アクター名は共通のテキスト正規化（`<br>` 改行、HTML タグ除去と `HTML_IGNORED` 警告、CJK・絵文字、XML 1.0 制御文字の置換、エンティティコード変換）に従います。
+- 資源上限: タスク数 500、セクション数 100。上限超過は `MermaidRenderException`。
+- 次の P1/P2 構文は未対応です（P1 の構文は行・列付きエラー、P2 はオブジェクト依存の指定なので対象外）: 顔アイコン（絵文字）によるスコア表示、アクターの絵文字アイコン、`click` / リンク、テーマ変数の詳細指定。
+
+### 10.2 レイアウトと描画
+
+- セクションは文書順に縦へ積みます。各セクションは名前がある場合、左上にセクション名を置いた全幅のヘッダー帯（テーマの `clusterFill` / `clusterStroke` / `clusterText`、太字）を描き、その下にタスクカードを左から右へ並べます。行に収まらない場合は幅 960 px を上限に次の行へ折り返します。セクションの後は 18 px 空けます。
+- タスクカードは幅 `max(156 px, 内容幅 + 左右 12 px)` の角丸矩形（半径 6 px、`nodeFill` / `nodeStroke`）です。内容は次の 3 段です。
+  1. タイトル: `fontSize` の通常フォント、幅 160 px で折り返し、中央揃え、`text` 色。
+  2. スコア: 半径 4 px の円 5 個を 14 px 間隔で並べ、スコアの数だけ左から塗ります。塗り色はスコア 1〜5 に対して `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、残りは塗りなしで `line` 色の枠線です。顔アイコンは描きません。
+  3. アクター: `fontSize - 2`（最小 10）の通常フォントでアクター名を `, ` で連結し、幅 160 px で折り返して中央揃え、`text` 色。
+- カードの高さは上記 3 段の高さと 8 px の段間・上下 12 px の余白から決め、同じ行のカードは上端を揃えます。行間は 12 px、カード間は 16 px です。
+- 図全体の幅は 240 px と「全セクションの最大行幅」「セクション名 + 左右 24 px」の最大値です。セクション名は幅 360 px で折り返します。
+- レイアウトは次の不変条件を満たします。
+  - 同じ行のタスクカードは重ならず、行をまたいでも重ならない。
+  - セクション帯とカードは重ならず、文書順に上から下へ並ぶ。
+  - 全要素がキャンバス内に収まる。
+
+## 11. v0.7 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 11. 対応構文の更新ルール
+## 12. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

@@ -1,12 +1,12 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7 開発版（`0.7.0-SNAPSHOT`）では `journey` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.6.0`
+- 対象バージョン: `0.7.0-SNAPSHOT`（直前の確定版は `0.6.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`
 - 将来の図種（`journey`、`gitGraph` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -477,6 +477,34 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `mindmap.colorBy`、`layout: tidy-tree` などの追加設定・レイアウト（P1。未知設定として警告）
 - 画像・外部アイコン、`click` / リンク、テーマ変数の詳細指定（P2）
 
+### 5.10 Journey（`journey`、v0.7）
+
+#### 必須構文（P0）
+
+- ヘッダー: `journey`（大文字小文字を無視、追加トークンなし）。
+- タイトル: `title <テキスト>` または `title: <テキスト>`。Front Matter の `title` より優先し、重複は最後を採用。
+- セクション: `section <名前>`。名前は空不可。タスクを 1 つも持たない図はエラー。最初の `section` より前のタスクは名前なしの既定セクションに属する。
+- タスク: `タイトル: スコア: アクター[, アクター...]`。最初の `:` までがタイトル（空不可）、次の `:` までが 1〜5 の整数スコア、残りがカンマ区切りのアクター（各項目空不可、1 人以上）。
+- セクション名・タスクタイトル・アクター名は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換）に従う。
+- 顔アイコン（絵文字）、アクターアイコン、`click` / リンクは P1/P2 として扱い、顔アイコンに代えて 5 個の点でスコアを表す。
+- 資源上限: タスク 500、セクション 100。超過は `MermaidRenderException`。
+
+#### 挙動の規定
+
+- セクションは文書順に縦へ積み、名前があるセクションは全幅のヘッダー帯（`clusterFill` / `clusterStroke` / `clusterText`、太字）を描く。その下にタスクカードを左から右へ並べ、幅 960 px を上限に次の行へ折り返す。セクション間は 18 px。
+- タスクカードは幅 `max(156 px, 内容幅 + 24 px)` の角丸矩形（半径 6 px、`nodeFill` / `nodeStroke`）。内容は上から「タイトル（`fontSize`、幅 160 px で折り返し、中央揃え）」「スコアの 5 個の点（半径 4 px、14 px 間隔、スコアの数だけ左から塗る。色は 1〜5 が `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、残りは塗りなしで `line` 枠）」「アクター名（`fontSize - 2`、最小 10、`, ` 連結、幅 160 px で折り返し、中央揃え）」の 3 段。
+- カードの段間は 8 px、上下左右の余白は 12 px、カード間は 16 px、行間は 12 px。同じ行のカードは上端を揃える。
+- 全体幅は 240 px と「最大行幅」「セクション名 + 左右 24 px（セクション名は幅 360 px で折り返し）」の最大値。
+- レイアウトは次の不変条件を満たす。
+  - タスクカードは行内・行間・セクション間で重ならない。
+  - セクション帯とカードは重ならず、文書順に上から下へ並ぶ。
+  - 全要素がキャンバス内に収まる。
+
+#### v0.7 の対象外（P1/P2）
+
+- 顔アイコン（絵文字）、アクターアイコン（P1。代替表示のみ）
+- `click` / リンク、テーマ変数の詳細指定、アニメーション（P2）
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -689,6 +717,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Gantt の稼働時間軸の日数換算 | 36,500 日（100 年） |
 | Mindmap のノード数 | 1,000 |
 | Mindmap の深さ | 100 |
+| Journey のタスク数 | 500 |
+| Journey のセクション数 | 100 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -750,7 +780,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 8 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 9 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -784,6 +814,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.2.0` | `erDiagram` | エンティティ、属性（型、PK、FK）、関係とカーディナリティ（鳥の足） |
 | `0.3.0` | `gantt` | セクション、タスク、日付、依存関係、完了・進行中・クリティカル・マイルストーン、軸の日付書式 |
 | `0.6.0` | `mindmap` | インデント階層、6 図形、左右ツリー配置、枝色と深さ別の太さ |
-| 以降 | その他 | `journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.7.0` | `journey` | セクション、タスク、スコアの 5 点表示、アクター、カードの折り返し配置 |
+| 以降 | その他 | `gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

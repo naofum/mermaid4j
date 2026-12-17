@@ -134,6 +134,17 @@ public final class Gallery {
                     risks)リスク(
                     note))注意((
                 """);
+        samples.put("journey", """
+                journey
+                  title ある一日
+                  section 出社
+                    お茶を入れる: 5: 自分
+                    二階へ上がる: 3: 自分
+                    仕事をする: 1: 自分, 猫
+                  section 帰宅
+                    二階を降りる: 5: 自分
+                    座る: 5: 自分
+                """);
         samples.put("pie", """
                 pie showData
                   title 割合

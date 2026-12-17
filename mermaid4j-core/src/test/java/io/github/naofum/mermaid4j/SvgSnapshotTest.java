@@ -201,6 +201,22 @@ class SvgSnapshotTest {
                     risks)リスク(
                     note))注意((
                 """);
+        map.put("journey-basic", """
+                ---
+                title: ジャーニーサンプル
+                ---
+                journey
+                  title ある一日
+                  section 出社
+                    お茶を入れる: 5: 自分
+                    二階へ上がる: 3: 自分
+                    仕事をする: 1: 自分, 猫
+                    同僚と話す: 4: 自分, 同僚
+                    会議に出席する: 2: 自分, 上司
+                  section 帰宅
+                    二階を降りる: 5: 自分
+                    座る: 5: 自分
+                """);
         map.put("gantt-basic", """
                 gantt
                   title ガントサンプル

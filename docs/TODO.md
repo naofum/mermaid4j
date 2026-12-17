@@ -189,6 +189,24 @@
 - **テスト・確認**: `MindmapRenderingTest`（6 件）、`MindmapParserTest`（5 件）、`MindmapLayoutTest`（3 件）を追加し、`RenderingRobustnessTest` を 8 図種・48 並列描画・4 テーマへ、`PublicApiTest` を 8 図種へ、`Mermaid4jDiagramRendererTest` を 8 図種の生成・docx 統合へ更新した。`mindmap-basic.svg` を追加（計 11 件）。`verify` 成功（core 172 テスト、アダプター 6 テスト）。ギャラリーの `mindmap.png` を目視確認し、`docs/PERFORMANCE.md` に Mindmap（render 2.78 ms、2 倍 PNG 312.2 ms、1085×262）と jar サイズ（core 約 519 KiB）を追記した。
 - **M7-05 完了**: バージョンを `0.6.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.6.0` は Maven Central への公開をスキップし（DECISIONS D-034）、タグ `0.6.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.7.0-SNAPSHOT`。
 
+## M8 Journey（v0.7）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M8-01 | `journey` の仕様を追記する | M7-05 | セクション・タスク・1〜5 のスコア・アクター・5 点の代替表示・折り返しカード配置・上限・P1/P2 を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M8-02 | `journey` のモデルとパーサーを実装する | M8-01 | タイトル・セクション・タスク・スコア整数検証・アクター検証、`DiagramType.JOURNEY` と検出・パイプライン、上限を実装する |
+| [x] | M8-03 | `journey` のレイアウトと描画を実装する | M8-02 | セクション帯、タスクカード 3 段、5 点スコア、折り返し行、不変条件を実装する |
+| [x] | M8-04 | `journey` のテスト・スナップショット・ドキュメントを更新する | M8-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M8-05 | v0.7.0 を確定してリリースする | M8-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §10・`docs/SPEC.md` §5.10・§11.5 にセクション・タスク・1〜5 の整数スコア・アクター・5 点表示・折り返しカード配置・上限・P1/P2 を先に追記し、`docs/DECISIONS.md` に D-035（顔アイコンの代わりに 5 点のスコア表示と折り返しカード）を記録した。
+- **パーサー/モデル**: `internal.journey` に `JourneyModel`・`JourneySection`・`JourneyTask`・`JourneyParser` を追加。`DiagramType.JOURNEY`、`DiagramDetector`、`MermaidPipeline`、`Limits`（タスク 500・セクション 100）を配線した。タイトル（`title` / `title:`、空指定でタイトルなし）、既定セクション、空セクション、スコア整数検証、アクター検証を実装した。
+- **レイアウト/描画**: `JourneyLayout` でセクション帯、カード 3 段（タイトル・5 点スコア・アクター）、スコア色 5 種、幅 960 px での行折り返し、カード非重複と文書順配置を実装した。
+- **テスト・確認**: `JourneyRenderingTest`（6 件）、`JourneyParserTest`（4 件）、`JourneyLayoutTest`（3 件）を追加し、`RenderingRobustnessTest` を 9 図種・54 並列描画・4 テーマへ、`PublicApiTest` を 9 図種へ、`Mermaid4jDiagramRendererTest` を 9 図種の生成・docx 統合へ更新した。`journey-basic.svg` を追加（計 12 件）。`verify` 成功（core 185 テスト、アダプター 6 テスト）。ギャラリーの `journey.png` を目視確認し、`docs/PERFORMANCE.md` に Journey（render 3.99 ms、2 倍 PNG 190.1 ms、876×336）と jar サイズ（core 約 534 KiB）を追記した。
+- **残作業（M8-05）**: `0.7.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -197,7 +215,7 @@
 | [x] | B-02 | Sequence の P1 構文を追加する | M5-01〜M5-04 で実装（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分） |
 | [x] | B-03 | 入れ子サブグラフ用の階層クラスタレイアウトを設計・実装する | M6-03 で実装（クラスタの入れ子、方向、またぐエッジ、スタイル、[ARCHITECTURE.md](ARCHITECTURE.md) とテスト更新） |
 | [x] | B-04 | `mindmap` を追加する | M7-01〜M7-04 で実装（仕様追記、ツリー／左右レイアウト、6 図形、枝色と太さ、アイコンなしの P0、スナップショット） |
-| [ ] | B-05 | `journey` を追加する | セクション、タスク、スコア、アクター、顔アイコンなしの代替表示、仕様とテスト |
+| [x] | B-05 | `journey` を追加する | M8-01〜M8-04 で実装（セクション、タスク、スコア 5 点の代替表示、アクター、顔アイコンなしの P0、仕様とテスト） |
 | [ ] | B-06 | `gitGraph` を追加する | コミット、ブランチ、マージ、タグ、cherry-pick、向き、テーマ、仕様とテスト |
 | [ ] | B-07 | `timeline` を追加する | 期間、イベント、セクション、複数行イベント、仕様とテスト |
 | [ ] | B-08 | `quadrantChart` を追加する | 軸ラベル、象限ラベル、データ点、クラススタイル、仕様とテスト |

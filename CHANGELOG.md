@@ -1,5 +1,29 @@
 # 変更履歴
 
+## 0.7.0（開発中・未公開）
+
+`0.7.0-SNAPSHOT` で `journey` を追加し、主要 9 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `JOURNEY` を追加し、`journey` を検出・描画
+  - `journey`: `title` / `title:`、`section`、タスク `タイトル: スコア: アクター[, ...]`、最初の `section` より前の既定セクション、空セクションのヘッダーのみ描画
+  - スコアは 1〜5 の整数のみ受理。アクターはカンマ区切りの空でない項目を 1 人以上
+  - 顔アイコンなしの代替表示: タスクカードの 3 段（タイトル、5 点のスコア表示、アクター名）、点はスコアの数だけ `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f` で塗り、残りは枠線のみ
+  - タスクカードを幅 960 px で折り返す行配置、セクション帯、カード非重複・文書順配置
+  - 共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - 資源上限: Journey タスク 500、セクション 100
+- テスト・ドキュメント
+  - core 185 テスト、アダプター 6 テスト。`JourneyRenderingTest`、`JourneyParserTest`、`JourneyLayoutTest` と 9 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `journey-basic` を追加（計 12 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- Journey の顔アイコン（絵文字）、アクターアイコン、`click` / リンクは未対応です（5 点のスコア表示による代替のみ）。
+- 未対応図種（`gitGraph`、`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.6.0（2026-12-17）
 
 `mindmap` を追加し、主要 8 図種に対応しました。

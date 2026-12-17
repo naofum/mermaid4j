@@ -1,6 +1,6 @@
 # 性能とサイズ
 
-計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0-SNAPSHOT の RequirementDiagram）
+計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0 の RequirementDiagram）
 
 ## 計測環境
 
@@ -99,7 +99,7 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 
 4 データ点・4 象限・キャンペーン風ラベルの `quadrantChart`（584×579 論理 px、2 倍 PNG で 1168×1158 px）で、`render` は 1.7 ms 程度、2 倍 PNG は約 47 ms です。`render` の性能目標（典型的な入力で 25 ms 以下）を満たしています。
 
-### v0.11.0-SNAPSHOT RequirementDiagram（2026-12-17、同じ環境・フォント指定）
+### v0.11.0 RequirementDiagram（2026-12-17、同じ環境・フォント指定）
 
 | 処理 | 計測値 | 論理サイズ | PNG 2 倍 |
 |---|---|---|---|
@@ -138,15 +138,15 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 | `mermaid4j-md2doc4j-0.9.0.jar` | 10,296 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | `mermaid4j-core-0.10.0.jar` | 613,846 バイト（約 599 KiB） | QuadrantChart の追加による増加。実行時依存は引き続きゼロ |
 | `mermaid4j-md2doc4j-0.10.0.jar` | 10,296 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
-| `mermaid4j-core-0.11.0-SNAPSHOT.jar` | 646,825 バイト（約 632 KiB） | RequirementDiagram の追加による増加。実行時依存は引き続きゼロ |
-| `mermaid4j-md2doc4j-0.11.0-SNAPSHOT.jar` | 10,324 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
+| `mermaid4j-core-0.11.0.jar` | 646,799 バイト（約 632 KiB） | RequirementDiagram の追加による増加。実行時依存は引き続きゼロ |
+| `mermaid4j-md2doc4j-0.11.0.jar` | 10,297 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | 参考: `md2doc4j-mermaid-graaljs-0.3.1.jar` | 1,362,596 バイト | 別途 GraalJS / Truffle / ICU / Batik などの依存が必要 |
 
 ## テスト実行時間
 
 `mvn verify`（Windows、Corretto 21、ヘッドレス）での目安:
 
-- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
+- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
 - `mermaid4j-md2doc4j`: 6 テスト、約 5〜11 秒（docx 生成を含む）
 
 ## 再計測の目安

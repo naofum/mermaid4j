@@ -269,7 +269,7 @@
 | [x] | M12-02 | `requirementDiagram` のモデルとパーサーを実装する | M12-01 | ヘッダー、direction、要件・要素ブロックと項目検証、引用符・エスケープ、名前一意性、関係の 2 形式と端点解決・自己関係エラー、スタイル / Markdown の P1 エラー、`DiagramType.REQUIREMENT` と検出・パイプライン、上限を実装する |
 | [x] | M12-03 | `requirementDiagram` のレイアウトと描画を実装する | M12-02 | `LayeredLayout` による 4 方向配置、要件・要素カード、ポート分散、矢印付きエッジ、関係ラベルと衝突回避、不変条件を実装する |
 | [x] | M12-04 | `requirementDiagram` のテスト・スナップショット・ドキュメントを更新する | M12-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M12-05 | v0.11.0 を確定してリリースする | M12-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M12-05 | v0.11.0 を確定してリリースする | M12-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -277,7 +277,7 @@
 - **パーサー/モデル**: `internal.requirement` に `RequirementModel`・`RequirementNode`・`RequirementDef`・`ElementDef`・`RequirementKind`・`RequirementRisk`・`VerificationMethod`・`RequirementRelation`・`RequirementRelationKind`・`RequirementParser` を追加。`DiagramType.REQUIREMENT`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ノード 1,000・関係 2,000）を配線した。方向 4 種、要件・要素ブロックの項目検証、引用符・エスケープ、名前一意性、関係の正方向・逆方向と端点解決、自己関係・スタイル・Markdown の明示エラーを実装した。
 - **レイアウト/描画**: `RequirementLayout` で `LayeredLayout` による 4 方向配置、要件カード（種別・名前・必須 4 項目）と要素カード（`element`・名前・任意の `type` / `docref`、`pieColors` 0 番目の 14% 混色）、ポートの偶数分散、矢印付き実線エッジ、`LabelPlacement` による関係ラベルと不変条件を実装した。
 - **テスト・確認**: `RequirementRenderingTest`（6 件）、`RequirementParserTest`（4 件）、`RequirementLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 13 図種・78 並列描画・4 テーマへ、`PublicApiTest` を 13 図種へ、`Mermaid4jDiagramRendererTest` を 13 図種の生成・docx 統合へ更新した。`requirement-basic.svg` を追加（計 16 件）。`verify` 成功（core 249 テスト、アダプター 6 テスト）。ギャラリーの `requirement.png` を目視確認し、`docs/PERFORMANCE.md` に RequirementDiagram（render 3.39 ms、2 倍 PNG 45.7 ms、551×298）と jar サイズ（core 約 632 KiB）を追記した。
-- **残作業（M12-05）**: `0.11.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M12-05 完了**: バージョンを `0.11.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.11.0` は Maven Central への公開をスキップし（DECISIONS D-044）、タグ `0.11.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.12.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

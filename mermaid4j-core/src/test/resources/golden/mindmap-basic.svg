@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="601" height="228" viewBox="0 0 601 228">
+  <title>マインドマップサンプル</title>
+  <g>
+    <rect x="0" y="0" width="601" height="228" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="245.09" y="31">マインドマップサンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g>
+        <path d="M 360.17 130 C 388.17 130 388.17 100 416.17 100" fill="none" stroke="#4e79a7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 464.17 100 C 492.17 100 492.17 65 520.17 65" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 464.17 100 C 492.17 100 492.17 126 520.17 126" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 267.2 130 C 239.2 130 239.2 99 211.2 99" fill="none" stroke="#f28e2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 120 99 C 92 99 92 74 64 74" fill="none" stroke="#f28e2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 120 99 C 92 99 92 124 64 124" fill="none" stroke="#f28e2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 360.17 130 C 388.17 130 388.17 191 416.17 191" fill="none" stroke="#e15759" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 267.2 130 C 239.2 130 239.2 180 211.2 180" fill="none" stroke="#76b7b2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-2">
+        <ellipse cx="313.69" cy="130" rx="46.49" ry="46.49" fill="#ececff" stroke="#9370db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="18" font-weight="bold" fill="#333333">
+          <tspan x="277.69" y="134.5">プロジェクト計画</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="416.17" y="84" width="48" height="32" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">
+          <tspan x="432.17" y="104">範囲</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <rect x="520.17" y="48" width="64" height="34" rx="8" ry="8" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#ffffff">
+          <tspan x="536.17" y="69">機能一覧</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <ellipse cx="546.17" cy="126" rx="26" ry="26" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#ffffff">
+          <tspan x="538.17" y="130">制約</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <path d="M 132.6 81 L 198.6 81 L 211.2 99 L 198.6 117 L 132.6 117 L 120 99 Z" fill="#f28e2b" stroke="#ae661f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#1a1a1a">
+          <tspan x="141.6" y="103">スケジュール</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <rect x="16" y="58" width="48" height="32" fill="#f28e2b" stroke="#ae661f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#1a1a1a">
+          <tspan x="32" y="78">設計</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <rect x="16" y="108" width="48" height="32" fill="#f28e2b" stroke="#ae661f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" fill="#1a1a1a">
+          <tspan x="32" y="128">実装</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <path d="M 430.25 184.7 C 421.29 182.6 418.73 193.1 426.41 197.72 C 422.57 206.96 437.93 211.16 446.89 205.28 C 454.57 211.16 471.21 208.64 469.93 199.4 C 478.89 196.04 477.61 184.28 467.37 181.76 C 464.81 172.52 444.33 171.68 439.21 179.24 C 436.65 180.08 433.45 181.76 430.25 184.7 Z" fill="#e15759" stroke="#a23f40" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">
+          <tspan x="436.17" y="195">リスク</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <path d="M 178.2 158 L 184.35 164.7 L 194.7 160.95 L 195 168.8 L 206.78 169 L 201.15 175.9 L 211.2 180 L 201.15 184.1 L 206.78 191 L 195 191.2 L 194.7 199.05 L 184.35 195.3 L 178.2 202 L 172.05 195.3 L 161.7 199.05 L 161.4 191.2 L 149.62 191 L 155.25 184.1 L 145.2 180 L 155.25 175.9 L 149.62 169 L 161.4 168.8 L 161.7 160.95 L 172.05 164.7 Z" fill="#76b7b2" stroke="#558480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#1a1a1a">
+          <tspan x="170.2" y="184">注意</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

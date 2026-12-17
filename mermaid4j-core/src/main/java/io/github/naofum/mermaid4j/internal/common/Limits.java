@@ -34,6 +34,8 @@ public final class Limits {
     public static final int MAX_ER_RELATIONSHIPS = 5_000;
     public static final int MAX_GANTT_TASKS = 1_000;
     public static final int MAX_GANTT_SPAN_DAYS = 36_500;
+    public static final int MAX_MINDMAP_NODES = 1_000;
+    public static final int MAX_MINDMAP_DEPTH = 100;
     public static final double MAX_LOGICAL_DIMENSION = 32_768.0;
     public static final int MAX_PNG_DIMENSION = 16_384;
     public static final long MAX_PNG_PIXELS = 64_000_000L;

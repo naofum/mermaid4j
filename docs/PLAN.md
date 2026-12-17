@@ -2,7 +2,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
-> **進捗（2026-12-17）**: v0.2.0 を Maven Central に公開し、v0.3.0・v0.4.0・v0.5.0 を確定しました（`0.3.0` / `0.4.0` / `0.5.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M6 の全タスクが完了しています。次はバックログと次期開発版（`0.6.0-SNAPSHOT`）です。
+> **進捗（2026-12-17）**: v0.2.0 を Maven Central に公開し、v0.3.0・v0.4.0・v0.5.0 を確定しました（`0.3.0` / `0.4.0` / `0.5.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M6 の全タスクが完了しています。次期 `0.6.0-SNAPSHOT` では M7（`mindmap` の追加）の仕様・実装・テスト・ドキュメント更新まで完了し、`0.6.0` の確定待ちです。
 
 ## 1. 目的
 
@@ -66,6 +66,7 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 | `0.3.0` | M4 | `gantt`、主要 7 図種の仕上げ、性能・互換性の確認 | `flowchart` / `sequence` / `class` / `state` / `er` / `gantt` / `pie` を描画できる |
 | `0.4.0` | M5 | `sequenceDiagram` の P1 構文 | `critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、小数付き `autonumber` が描画でき、P0 の出力が変わらない |
 | `0.5.0` | M6 | `flowchart` の P1 構文と入れ子サブグラフ | 入れ子サブグラフ・方向・サブグラフ端点・スタイル、エッジ ID・最小長・終端組み合わせ・複数 `linkStyle`、Markdown・エンティティコード・`accTitle` / `accDescr` が描画でき、P0 の出力が変わらない |
+| `0.6.0`（開発中） | M7 | `mindmap` | インデント階層、6 図形、左右ツリー配置、枝色と深さ別のエッジ太さが描画できる |
 | 以降 | バックログ | その他の図種、P1 構文、CLI、md2doc4j のソース対応フォールバック | 利用頻度と要望に応じて個別に仕様化する |
 
 バージョン番号は `0.x` の間、公開 API の変更を許容します。ただし変更時は [DECISIONS.md](DECISIONS.md) とリリースノートに記録します。

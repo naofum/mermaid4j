@@ -1,5 +1,31 @@
 # 変更履歴
 
+## 0.6.0（開発中・未公開）
+
+`0.6.0-SNAPSHOT` で `mindmap` を追加し、主要 8 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `MINDMAP` を追加し、`mindmap` を検出・描画
+  - `mindmap`: 空白（タブは 4）によるインデント階層、不揃いなインデントの祖先解決、明示 ID と重複検証、引用符付きラベルと `\"` / `\\` エスケープ、エンティティコード、共通テキスト正規化
+  - 図形: 四角 `id[...]`、角丸 `id(...)`、円 `id((...))`、雲 `id)...(`、バースト `id))...((`、六角形 `id{{...}}`、既定の角丸
+  - 左右交互ツリー配置（ルート中央、直下の子を宣言順に偶数=右・奇数=左、副木の高さと 18 px 間隔、親子間 56 px、子孫は同じ側）
+  - ルートはテーマのノード色、第 1 階層の枝は `pieColors` 循環、子孫は枝色を継承。枝ノードは暗くした枠線と背景輝度に応じた白／濃灰の文字色
+  - エッジは水平接線の 3 次ベジェ曲線、太さは子の深さ 1 / 2 / 3 以上で 4 / 3 / 2 px
+  - P1 構文（Markdown 文字列、`::icon(...)`、`:::` クラス）を行・列付きエラー、複数ルート・空ラベル・不正図形・上限超過も明示エラー
+  - 資源上限: Mindmap ノード 1,000、深さ 100
+- テスト・ドキュメント
+  - core 172 テスト、アダプター 6 テスト。`MindmapRenderingTest`、`MindmapParserTest`、`MindmapLayoutTest` と 8 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `mindmap-basic` を追加（計 11 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- Mindmap の Markdown 文字列、`::icon(...)`、`:::` クラスは未対応です（明示的な構文エラー）。
+- `mindmap.colorBy`、`layout: tidy-tree`、放射配置などの追加設定・レイアウトは未対応です。
+- 未対応図種（`journey`、`gitGraph`、`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.5.0（2026-12-17）
 
 `flowchart` の P1 構文と入れ子サブグラフを追加しました。

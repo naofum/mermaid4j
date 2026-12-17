@@ -50,7 +50,8 @@ io.github.naofum.mermaid4j
    ├─ classdiagram              ClassModel、ClassParser、ClassLayout、ClassMarker
    ├─ state                     StateModel、ScopeModel、StateParser、StateLayout
    ├─ er                        ErModel、ErParser、ErLayout、ErCardinality
-   └─ gantt                     GanttModel、GanttParser、GanttLayout、WorkingCalendar、GanttDatePattern、GanttAxisFormat
+   ├─ gantt                     GanttModel、GanttParser、GanttLayout、WorkingCalendar、GanttDatePattern、GanttAxisFormat
+   └─ mindmap                   MindmapModel、MindmapNode、MindmapShape、MindmapParser、MindmapLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -89,7 +90,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -150,6 +151,7 @@ Mermaid ソース（String）
 - **State**: スコープのスタックを持ち、`state Id { ... }` の入れ子、`direction`、`[*]`、遷移、`state "説明" as Id` / `Id : 説明`、ノートのインライン・ブロック形式を処理する。状態 ID は図全体で一意とし、別スコープの状態 ID を参照する遷移・重複 ID・未閉鎖ブロック・未終端ノートはエラーにする。`<<choice>>` / `<<fork>>` / `<<join>>`、並行状態の `--`、`note over`、状態スタイルは P1 として明示エラーにする。
 - **ER**: エンティティ宣言・属性ブロック・関係行を処理する。エンティティ名は裸の名前（英数字・Unicode・`_`・`-`）または二重引用符付きの名前を読み、属性ブロックでは型・名前・キー列（カンマ区切り）・末尾コメントを検証する。関係は開始エンティティ・6 文字の関係演算子（左右 2 文字の基数 + `--` / `..`）・終了エンティティ・任意ラベルを読み、左右どちらの基数表記も意味に正規化する。エイリアス・単語別名・`to` / `optionally to`・Markdown 記法・`:::class`・自己関係は P1 として明示エラーにする。
 - **Gantt**: ヘッダー後の行を一度正規化し（`axisFormat` 行を除く行中 `%%` コメントを除去）、先に最後の `dateFormat` / `axisFormat` を確定させる。次に `title`・`excludes`・`section`・タスク行を分類し、タスク行はタグ列・ID・開始指定（日時または `after ID...`）・終了指定（期間または日時）に分解する。除外日から `WorkingCalendar` を作り、タスクを文書順に解決して稼働時間軸上の開始・終了を確定する。`until`・`M`/`y` 期間・`tickInterval` などの P1 構文は明示エラーにする。
+- **Mindmap**: 行頭の空白（タブは 4）を深さとして数え、直前の行のインデントとの比較でスタックを出し入れして木を作る。行の本文は先頭の ID と図形開始記号（`[` / `(` / `((` / `{{` / `)` / `))`）を最長一致で判定し、続くラベルを閉じ記号まで読む。引用符付きラベルは `\"` / `\\` を解き、閉じ記号の後ろに余分な文字があればエラーにする。`::icon` / `:::` / Markdown 文字列 / 形のない `{` は P1 として明示エラーにし、明示 ID の重複・複数ルート・空ラベル・ノード数・深さを検証する。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -293,7 +295,15 @@ Mermaid ソース（String）
 5. **タスク形状と色**: 通常タスクは開始・終了の写像位置に高さ 16 px・角丸 3 px の矩形を描き、幅は最小 2 px。`done` / `active` / `crit` は `ThemePalette` の専用色（done / active / crit の塗り・ストローク）で塗り分け、`crit` はストローク幅 2 px に強める。`milestone` は開始位置に半径 7.5 px の菱形を描く（タグに応じた塗り、未指定は線色）。
 6. **依存矢印**: 先行タスクの終了位置（バー右端、マイルストーンは右頂点）から後続タスクの開始位置（バー左端、マイルストーンは左頂点）へ折れ線を引く。余白が 8 px 以上あれば右へ 8 px 出てから後続行の中心へ降り、左端へ向かう。余白が 8 px 未満なら後続バーの左上（マイルストーンは上左頂点）へ回り込み、開いた矢印を付ける。矢印はバーより前面に描き、後続が複数の依存を持つ場合はそれぞれ描く。
 
-### 6.8 テキスト計測と折り返し
+### 6.8 Mindmap レイアウト
+
+1. **ツリー構築**: パーサーのノードを出現順に走査し、親インデックスから深さ・所属する第 1 階層の枝番号・左右の側（第 1 階層の宣言順が偶数なら右、奇数なら左、子孫は継承）を求める。ルート直下の子は宣言順に左右へ交互に振り分ける（D-033）。
+2. **計測と色**: ノードの深さに応じてフォント（ルートは `fontSize + 2` の太字、深さ 1 は太字、深さ 2 以降は通常）を選び、`LabelNormalizer`（エンティティコード変換と `wrappingWidth` 折り返し）でラベルを計測する。図形ごとの規定の余白からノード寸法を決める。ルートはテーマの `nodeFill` / `nodeStroke` / `nodeText`、第 1 階層の枝は `pieColors` を循環、子孫は枝色を継承する。枝ノードの塗りは枝色、枠線は RGB を 0.72 倍に暗くした色、文字色は相対輝度 0.58 を境界に `#1a1a1a` または `#ffffff` を選ぶ。
+3. **副木の高さと配置**: 葉はノード高さ、内部ノードは `max(自ノードの高さ, 子の副木の高さの合計 + 18 px × (子の数 - 1))` を副木の高さとする。ルートを原点中央に置き、左右それぞれについて同じ側の第 1 階層の子の副木を縦に 18 px 間隔で並べ、中央に上下中央揃えする。親は子の副木の中央に合わせ、外側の辺から子の向かい合う辺までの水平距離を 56 px とする。同じ側のすべての子孫も同じ側へ展開する。
+4. **エッジ**: 親の外側の辺の中央から子の向かい合う辺の中央へ、水平接線の 3 次ベジェ（制御点は水平距離の 0.5 倍）を引く。線色は子の枝色、太さは子の深さが 1 / 2 / 3 以上で 4 / 3 / 2 px。エッジは 1 つの背面グループにまとめる。
+5. **ノード描画**: 図形は `RECT`（角なし矩形）、`ROUND`（半径 8 px の角丸矩形）、`CIRCLE`（楕円）、`HEXAGON`（左右辺 `min(20, 高さ × 0.35)` の六角形）、`CLOUD`（矩形内に収まる 6 区間の 3 次ベジェの雲形）、`BANG`（内外の半径比 0.72 の 24 頂点バースト）を `RectNode` / `EllipseNode` / `PathNode` で描き、中央にラベルを置く。ノードは `Group.identified` として文書順に並べ、最後に `SceneOps.normalize` で原点へ移す。
+
+### 6.9 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -359,16 +369,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 7 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 8 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER / Gantt レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、4 方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、7 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt / Mindmap レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、4 方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、8 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 10 件）。更新時は差分を目視確認してからコミットする。
-- v0.5 のテストは core 158 件、アダプター 6 件。既存 7 図種の回帰テストに、Flowchart P1 の構文・入れ子サブグラフの包含・非重複・最小長・Markdown・エンティティコード・アクセシビリティ・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 11 件）。更新時は差分を目視確認してからコミットする。
+- v0.6 開発版のテストは core 172 件、アダプター 6 件。既存 7 図種の回帰テストに、Mindmap の構文・インデント・図形・左右配置・枝色・太さ・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

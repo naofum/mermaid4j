@@ -122,6 +122,18 @@ public final class Gallery {
                   destroy W
                   B->>S: 完了
                 """);
+        samples.put("mindmap", """
+                mindmap
+                  root((プロジェクト計画))
+                    scope[範囲]
+                      features(機能一覧)
+                      limits((制約))
+                    schedule{{スケジュール}}
+                      phase1[設計]
+                      phase2[実装]
+                    risks)リスク(
+                    note))注意((
+                """);
         samples.put("pie", """
                 pie showData
                   title 割合

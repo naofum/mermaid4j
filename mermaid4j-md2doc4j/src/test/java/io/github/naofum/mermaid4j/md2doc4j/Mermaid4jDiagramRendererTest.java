@@ -48,6 +48,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String STATE = "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Running : start\n  Running --> [*]\n  state \"待機中\" as Idle\n";
     private static final String ER = "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  CUSTOMER {\n    string name PK\n  }\n";
     private static final String GANTT = "gantt\n  title リリース計画\n  dateFormat YYYY-MM-DD\n  section 実装\n  設計 :done, d1, 2026-01-05, 3d\n  コーディング :active, c1, after d1, 4d\n";
+    private static final String MINDMAP = "mindmap\n  root((計画))\n    scope[範囲]\n      features(機能)\n    schedule{{予定}}\n      phase1)設計(\n      phase2))実装((\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -66,9 +67,9 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllSevenDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllEightDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
-        for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT}) {
+        for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT, MINDMAP}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -138,7 +139,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllSevenDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllEightDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -192,6 +193,13 @@ class Mermaid4jDiagramRendererTest {
                   設計 :done, d1, 2026-01-05, 3d
                   コーディング :active, c1, after d1, 4d
                 ```
+
+                ```mermaid
+                mindmap
+                  root((計画))
+                    scope[範囲]
+                      features(機能)
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -221,9 +229,9 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(7);
-        assertThat(svgCount).isEqualTo(7);
+        assertThat(pngCount).isEqualTo(8);
+        assertThat(svgCount).isEqualTo(8);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
-                .contains("待機中").contains("CUSTOMER").contains("リリース計画");
+                .contains("待機中").contains("CUSTOMER").contains("リリース計画").contains("範囲").contains("機能");
     }
 }

@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文に加え、v0.5 では `flowchart` の P1 構文（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフ / エッジ ID のスタイル、最小長、追加の矢印組み合わせ、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文に加え、v0.6 開発版では `mindmap` の P0 構文を実装します。
 
-v0.1〜v0.4 の構文はそのまま維持します。
+v0.1〜v0.5 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -890,13 +890,77 @@ gantt
 | P1 | `until <ID>`、期間単位 `M` / `y`、未定義 ID への前方参照、`tickInterval`、`weekend friday` / `weekend saturday`、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、`excludes weekdays`、`dateFormat X` |
 | P2 | `classDef` / `class` / `style` / `:::` / `click` / リンク、アニメーション |
 
-## 9. v0.3 で未対応の図種
+## 9. Mindmap
+
+### 9.1 階層と構文
+
+```mermaid
+mindmap
+  root((マインドマップ))
+    origins[起源]
+      history[長い歴史]
+      people(関係者)
+    research{{研究}}
+      uses(用途)
+    cloud))注意(
+```
+
+- ヘッダーは `mindmap`（大文字小文字を無視、追加トークンなし）。
+- 空白行と行頭 `%%` コメントを除いた最初の行をルートとし、行頭の空白（タブは 4 文字分）の深さで木構造を作ります。
+  - 前の行より深ければ前のノードの子、同じ深さなら兄弟、浅ければ「その深さより浅い直近の祖先」の子にします。
+  - ルートの行頭空白を基準とし、2 行目以降の深さがルート以下ならエラー（ルートは 1 つだけ）です。
+  - ノードを 1 つも持たない図はエラーです。
+- ノード行は `ラベル`（既定の図形）または `ID図形` です。ID は `[A-Za-z0-9_\u0080-\uFFFF][A-Za-z0-9_.\-\u0080-\uFFFF]*` で、ID を付けた場合はラベルに ID を表示しません。ID を付けるときは図形の開始記号との間に空白を入れません。明示 ID の重複はエラーです。
+
+| 記法 | 図形 |
+|---|---|
+| `id[ラベル]` | 四角（`RECT`） |
+| `id(ラベル)` | 角丸四角（`ROUND`） |
+| `id((ラベル))` | 円（`CIRCLE`） |
+| `id))ラベル((` | バースト（`BANG`） |
+| `id)ラベル(` | 雲（`CLOUD`） |
+| `id{{ラベル}}` | 六角形（`HEXAGON`） |
+| `ラベル`（図形なし） | 角丸四角（既定） |
+
+- 図形内のラベルは前後の空白を除きます。二重引用符で囲んだ場合は外側の引用符を外し、`\"` と `\\` のエスケープを解きます。空のラベルはエラーです。
+- ラベルは共通のテキスト正規化（`<br>` 改行、HTML タグ除去と `HTML_IGNORED` 警告、CJK・絵文字、XML 1.0 制御文字の置換）に従い、エンティティコードも変換します。長いラベルは `flowchart.wrappingWidth` で折り返します。
+- 次の P1 構文は未対応として行・列付きエラーにします: Markdown 文字列（`"` バッククォート囲み `` ` ``）、`::icon(...)`、`:::` によるクラス指定。
+- 資源上限: ノード数 1,000、深さ 100。上限超過は `MermaidRenderException`。
+
+### 9.2 レイアウトと描画
+
+- ルートを図の中央に置き、直下の子は宣言順に「偶数番目を右、奇数番目を左」へ交互に振り分けます（左右とも上から下へ宣言順）。
+- 左右はそれぞれ編集可能な整列ツリーとして配置します。葉の高さはノードの高さ、内部ノードの副木の高さは `max(自ノードの高さ, 子の副木の高さの合計 + 18 px × (子の数 - 1))` とし、親は子の副木の中央に縦位置を合わせます。親の外側の辺から子の向かい合う辺までの水平距離は 56 px です。
+- ノードは深さに応じたフォント（ルートは `fontSize + 2` の太字、深さ 1 は太字、深さ 2 以降は通常）で計測し、図形ごとに次の余白でサイズを決めます。
+  - `RECT`: `max(48, textW + 28)` × `max(32, textH + 16)`
+  - `ROUND`: `max(48, textW + 32)` × `max(34, textH + 18)`
+  - `CIRCLE`: 半径 `max(26, sqrt((textW/2 + 8)^2 + (textH/2 + 6)^2))` の円
+  - `HEXAGON`: `max(36, textH + 18)` の高さ、左右の辺が `min(20, height × 0.35)` の六角形
+  - `CLOUD`: `max(64, textW + 36)` × `max(42, textH + 24)`
+  - `BANG`: `max(66, textW + 38)` × `max(44, textH + 26)`
+- 図形は未指定のノードを `ROUND` とし、`RECT` は角なし、`ROUND` は半径 8 px の角丸、`CIRCLE` は楕円、`HEXAGON` は多角形、`CLOUD` は 3 次ベジェによる雲形、`BANG` は内外半径を交互に結ぶ 12 頂点のバースト形で描きます。
+- ルートはテーマのノード色（`nodeFill` / `nodeStroke` / `nodeText`、枠線 2 px）で描きます。第 1 階層の枝には宣言順にテーマの `pieColors` を循環して割り当て、子孫のノードとその枝のエッジは枝色を継承します。枝ノードの塗りは枝色、枠線は同じ色の濃い色（輝度を下げた色）とし、文字色は背景の輝度に応じて白または濃い灰色にします。
+- エッジは親の辺から子の向かい合う辺の中央へ引く 3 次ベジェ曲線とし、始点・終点の接線が水平になるよう制御点を置きます。太さは子の深さが 1 なら 4 px、2 なら 3 px、3 以降なら 2 px です。エッジはノードより背面に描きます。
+- レイアウトは次の不変条件を満たします。
+  - ノードの矩形は互いに重ならない。
+  - 左右の副木はルートの左右に分かれ、同じ側の副木は縦に重ならない。
+  - エッジの端点は親・子の図形の境界上にある。
+  - すべてのノード・ラベル・エッジがキャンバス内に収まる。
+
+### 9.3 mindmap の P1 / P2 構文
+
+| 区分 | 構文 |
+|---|---|
+| P1 | Markdown 文字列、`::icon(...)`、`:::` クラス、`mindmap.colorBy`、`layout: tidy-tree` など追加レイアウト |
+| P2 | 画像・外部アイコン、`click` / リンク、テーマ変数の詳細指定 |
+
+## 10. v0.6 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 10. 対応構文の更新ルール
+## 11. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

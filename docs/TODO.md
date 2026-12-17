@@ -171,6 +171,24 @@
 - **テスト・確認**: `FlowchartP1ParserTest`（5 件）、`FlowchartP1LayoutTest`（5 件）、`FlowchartRenderingTest` の P1 正常系・異常系、`LayeredLayoutTest` の最小長テストを追加し、`flowchart-p1.svg` スナップショットを追加（計 10 件）。`verify` 成功（core 158 テスト、アダプター 6 テスト）。既存 9 スナップショットは不変。ギャラリーの `flowchart-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Flowchart P1（render 5.15 ms、2 倍 PNG 88.4 ms、487×297）と jar サイズ（core 約 497 KiB）を追記した。
 - **M6-06 完了**: バージョンを `0.5.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.5.0` は Maven Central への公開をスキップし（DECISIONS D-032）、タグ `0.5.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.6.0-SNAPSHOT`。
 
+## M7 Mindmap（v0.6）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M7-01 | `mindmap` の仕様を追記する | M6-06 | インデント階層、6 図形、ラベル、左右ツリー配置、枝色・太さ、P1 の明示エラー、上限を SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M7-02 | `mindmap` のモデルとパーサーを実装する | M7-01 | インデント木、図形・ID・引用符付きラベル、重複 ID・ルート・深さ・ノード数エラー、P1 構文の明示エラー、`DiagramType.MINDMAP` と検出・パイプラインを実装する |
+| [x] | M7-03 | `mindmap` のレイアウトと描画を実装する | M7-02 | 6 図形の計測とパス、左右交互の整列ツリー、枝色とコントラスト文字色、深さ別エッジ太さ、3 次ベジェ曲線、不変条件を実装する |
+| [x] | M7-04 | `mindmap` のテスト・スナップショット・ドキュメントを更新する | M7-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M7-05 | v0.6.0 を確定してリリースする | M7-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §9・`docs/SPEC.md` §5.9・§11.5 にインデント階層・6 図形・左右交互ツリー・枝色・深さ別太さ・上限・P1 エラーを先に追記し、`docs/DECISIONS.md` に D-033（左右交互の整列ツリーとインデント解釈の決定）を記録した。
+- **パーサー/モデル**: `internal.mindmap` に `MindmapModel`・`MindmapNode`・`MindmapShape`・`MindmapParser` を追加。`DiagramType.MINDMAP`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ノード 1,000・深さ 100）を配線した。タブ 4 文字換算のインデント、浅い祖先への付け替え、明示 ID 重複・空ラベル・未閉鎖・余分な文字・不正図形・複数ルートを検証し、Markdown 文字列・`::icon`・`:::` を明示エラーにした。
+- **レイアウト/描画**: `MindmapLayout` で深さ別フォント、6 図形の寸法とパス、左右交互の副木配置（18 px 縦間隔・56 px 水平間隔）、ルートのテーマ色と枝の `pieColors` 循環、相対輝度による白／濃灰の文字色選択、子の深さ別 4 / 3 / 2 px の 3 次ベジェエッジを実装した。
+- **テスト・確認**: `MindmapRenderingTest`（6 件）、`MindmapParserTest`（5 件）、`MindmapLayoutTest`（3 件）を追加し、`RenderingRobustnessTest` を 8 図種・48 並列描画・4 テーマへ、`PublicApiTest` を 8 図種へ、`Mermaid4jDiagramRendererTest` を 8 図種の生成・docx 統合へ更新した。`mindmap-basic.svg` を追加（計 11 件）。`verify` 成功（core 172 テスト、アダプター 6 テスト）。ギャラリーの `mindmap.png` を目視確認し、`docs/PERFORMANCE.md` に Mindmap（render 2.78 ms、2 倍 PNG 312.2 ms、1085×262）と jar サイズ（core 約 519 KiB）を追記した。
+- **残作業（M7-05）**: `0.6.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -178,7 +196,7 @@
 | [x] | B-01 | Flowchart の P1 構文を追加する | M6-01〜M6-05 で実装（入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフのスタイル、エッジ ID、最小長、追加の双方向・円端・クロス端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`） |
 | [x] | B-02 | Sequence の P1 構文を追加する | M5-01〜M5-04 で実装（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分） |
 | [x] | B-03 | 入れ子サブグラフ用の階層クラスタレイアウトを設計・実装する | M6-03 で実装（クラスタの入れ子、方向、またぐエッジ、スタイル、[ARCHITECTURE.md](ARCHITECTURE.md) とテスト更新） |
-| [ ] | B-04 | `mindmap` を追加する | 仕様追記、ツリー／放射レイアウト、ノード形状、枝の太さ、アイコンなしの P0、スナップショット |
+| [x] | B-04 | `mindmap` を追加する | M7-01〜M7-04 で実装（仕様追記、ツリー／左右レイアウト、6 図形、枝色と太さ、アイコンなしの P0、スナップショット） |
 | [ ] | B-05 | `journey` を追加する | セクション、タスク、スコア、アクター、顔アイコンなしの代替表示、仕様とテスト |
 | [ ] | B-06 | `gitGraph` を追加する | コミット、ブランチ、マージ、タグ、cherry-pick、向き、テーマ、仕様とテスト |
 | [ ] | B-07 | `timeline` を追加する | 期間、イベント、セクション、複数行イベント、仕様とテスト |

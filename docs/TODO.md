@@ -110,7 +110,8 @@
 - **状態図**: `internal.state` に `StateParser`・`StateModel`・`ScopeModel`・`StateLayout` を追加。状態説明・開始／終了疑似状態・自己遷移・遷移ラベル・入れ子複合状態・方向・左右ノート（インライン／ブロック、`<br>`）・P1 エラー・上限を実装し、`StateRenderingTest` と `StateLayoutTest` で不変条件（入れ子内包、ノート位置、自己ループ位置）を検証した。
 - **ER 図**: `internal.er` に `ErParser`・`ErModel`・`ErLayout` を追加。裸／引用符付きエンティティ、属性型・キー（PK/FK/UK）・コメント、全基数表記（左右どちらでも受理）、実線／破線、引用符付きラベル、P1 エラー・上限を実装し、`ErRenderingTest` と `ErLayoutTest` で属性列と基数記号がエンティティ枠外にあることを検証した。
 - **共通基盤**: `LayeredLayout` にノード間隔・層間隔の指定オーバーロードを追加（既存既定値は不変）。`EdgeGeometry`（ポート・法線・スタブ経路・滑らかなベジェ）と `PortSide`、`PlainText` を追加。新規 3 図種は既存 3 図種の出力を変えずに回帰確認した。
-- **テスト・スナップショット**: `license:format` と `verify` が成功（core 118 テスト、アダプター 6 テスト）。スナップショットを `class-basic`・`state-basic`・`er-basic` の 3 件追加して計 7 件にし、ギャラリーに 3 図種を追加して `target/gallery` へ出力できることを確認した。並列描画・4 テーマも 6 図種に拡張して検証した。
+- **テスト・スナップショット**: `license:format` と `verify` が成功（core 120 テスト、アダプター 6 テスト）。スナップショットを `class-basic`・`state-basic`・`er-basic` の 3 件追加して計 7 件にし、ギャラリーに 3 図種を追加して `target/gallery` へ出力できることを確認した。並列描画・4 テーマも 6 図種に拡張して検証した。
+- **追加修正**: シーケンス図のメッセージ矢印を、有効なアクティベーションバー全体の外形端から描くように修正（入れ子バー、`+` / `-`、自己メッセージとラベル位置を含む）。`SequenceActivationLayoutTest` を追加し、`sequence-advanced` スナップショットを更新した。
 - **M3-10 準備済み**: `docs/PERFORMANCE.md` に追加図種の簡易計測と jar サイズ（core 約 409 KiB）、`README.md` / `CHANGELOG.md` に v0.2 開発版の説明を追記した。残りは受入確認（必要なら実フォント・Word / Batik での目視）、バージョン確定、`0.2.0` のタグ付け・GitHub Actions リリース実行・Central Portal での公開確認（GitHub Secrets とリリースワークフローの実行・公開確認が必要）。
 
 ## M4 Gantt と主要 7 図種（v0.3）

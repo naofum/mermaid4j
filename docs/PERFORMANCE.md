@@ -56,7 +56,7 @@
 
 `mvn verify`（Windows、Corretto 21、ヘッドレス）での目安:
 
-- `mermaid4j-core`: 94 テスト（v0.1.0）、118 テスト（v0.2.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
+- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
 - `mermaid4j-md2doc4j`: 6 テスト、約 5〜11 秒（docx 生成を含む）
 
 ## 再計測の目安

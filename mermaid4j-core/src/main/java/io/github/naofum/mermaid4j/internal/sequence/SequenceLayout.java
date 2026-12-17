@@ -545,7 +545,11 @@ public final class SequenceLayout {
         Stroke stroke = new Stroke(line.color, 1.0, 1.5, m.arrow().dotted() ? List.of(5.0, 5.0) : List.of(),
                 LineCap.ROUND, LineJoin.ROUND);
         if (r.self) {
-            double x = centers[m.fromIndex()];
+            double center = centers[m.fromIndex()];
+            double midY = (r.loopTop + r.loopBottom) / 2.0;
+            double[] extent = activeExtent(m.fromIndex(), midY);
+            double x = extent == null ? center : extent[1];
+            double shift = x - center;
             double top = r.loopTop;
             double bottom = r.loopBottom;
             double ext = x + LOOP_WIDTH;
@@ -556,14 +560,24 @@ public final class SequenceLayout {
             double[] t = PathUtils.tangentAtEnd(raw);
             items.addAll(markerNodes(new Pt(x, bottom), t[0], t[1], m.arrow().end(), stroke));
             if (hasText(r.block)) {
-                items.add(TextNode.fromBlock(r.labelX, r.labelTop, Anchor.START, r.block, msgFont, fontFamily,
+                items.add(TextNode.fromBlock(r.labelX + shift, r.labelTop, Anchor.START, r.block, msgFont, fontFamily,
                         Fill.of(palette.text())));
             }
         } else {
-            double x1 = centers[m.fromIndex()];
-            double x2 = centers[m.toIndex()];
+            double fromCenter = centers[m.fromIndex()];
+            double toCenter = centers[m.toIndex()];
             double y = r.y;
-            double dir = x2 >= x1 ? 1.0 : -1.0;
+            double dir = toCenter >= fromCenter ? 1.0 : -1.0;
+            double x1 = fromCenter;
+            double[] fromExtent = activeExtent(m.fromIndex(), y);
+            if (fromExtent != null) {
+                x1 = dir > 0 ? fromExtent[1] : fromExtent[0];
+            }
+            double x2 = toCenter;
+            double[] toExtent = activeExtent(m.toIndex(), y);
+            if (toExtent != null) {
+                x2 = dir > 0 ? toExtent[0] : toExtent[1];
+            }
             double lineEnd = x2;
             if (m.arrow().end() == SeqEnd.CROSS) {
                 lineEnd = x2 - dir * 5.0;
@@ -581,6 +595,32 @@ public final class SequenceLayout {
             }
         }
         return Group.identified(items);
+    }
+
+    /**
+     * 指定した時点で有効なアクティベーションバーの左右端を返す。
+     * 入れ子のバーがある場合は、その時点で有効な全バーの外接範囲を使う。
+     *
+     * @return {@code [left, right]}（有効なバーがなければ null）
+     */
+    private double[] activeExtent(int participant, double y) {
+        double left = Double.POSITIVE_INFINITY;
+        double right = Double.NEGATIVE_INFINITY;
+        for (ActivationRecord a : activationRecords) {
+            if (a.participant != participant) {
+                continue;
+            }
+            if (y < a.startY - 1e-6 || y > a.endY + 1e-6) {
+                continue;
+            }
+            double x = centers[participant] - ACT_BAR_WIDTH / 2.0 + a.depth * ACT_BAR_STEP;
+            left = Math.min(left, x);
+            right = Math.max(right, x + ACT_BAR_WIDTH);
+        }
+        if (!Double.isFinite(left)) {
+            return null;
+        }
+        return new double[] {left, right};
     }
 
     private static final class RgbaHolder {

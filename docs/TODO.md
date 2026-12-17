@@ -287,7 +287,7 @@
 | [x] | M13-02 | C4 図のモデルとパーサーを実装する | M13-01 | 5 ヘッダー、title、マクロ呼び出しと引数（引用符・エスケープ・名前付き引数エラー）、要素 20 種別、境界ブロックと入れ子・深さ、関係 3 形式・端点検証・自己関係エラー、P1 マクロの明示エラー、`DiagramType.C4` と検出・パイプライン、上限を実装する |
 | [x] | M13-03 | C4 図のレイアウトと描画を実装する | M13-02 | 宣言順の行折り返しグリッド、境界の再帰計測と内包、カテゴリ色・外部破線、矢印・`BiRel`・ラベル配置、不変条件を実装する |
 | [x] | M13-04 | C4 図のテスト・スナップショット・ドキュメントを更新する | M13-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M13-05 | v0.12.0 を確定してリリースする | M13-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M13-05 | v0.12.0 を確定してリリースする | M13-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -295,6 +295,7 @@
 - **パーサー/モデル**: `internal.c4` に `C4DiagramKind`・`C4Category`・`C4ElementKind`・`C4BoundaryKind`・`C4Item`・`C4Element`・`C4Boundary`・`C4Relation`・`C4Model`・`C4Parser` を追加。`DiagramType.C4`、`DiagramDetector`、`MermaidPipeline`、`Limits`（要素 500・境界 100・関係 1,000・深さ 20）を配線した。ヘッダー 5 種、`title`、引用符・エスケープ・名前付き引数エラー、要素 20 種、境界ブロックの入れ子、関係 3 形式と端点検証・自己関係エラー、P1 マクロエラーを実装した。
 - **レイアウト/描画**: `C4Layout` で宣言順の行折り返しグリッド（最大行幅 920 px・項目間 24 px・行間 32 px）、境界の再帰計測と内包・水平中央、カテゴリ色 18% 混色カードと `_Ext` 破線、境界の 6% / 10% 混色と破線 / 実線、相対位置からの辺選択と同一辺ポート等分、3 次ベジェと `BiRel` 両端矢印、ラベル探索とフォールバックを実装した。
 - **テスト・確認**: `C4RenderingTest`（5 件）、`C4ParserTest`（4 件）、`C4LayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 14 図種・84 並列描画・4 テーマへ、`PublicApiTest` を 14 図種へ、`Mermaid4jDiagramRendererTest` を 14 図種の生成・docx 統合へ更新した。`c4-basic.svg` を追加（計 17 件）。`verify` 成功（core 262 テスト、アダプター 6 テスト）。`c4` の PNG を目視確認し、`docs/PERFORMANCE.md` に C4（render 1.63 ms、2 倍 PNG 30.9 ms、730×271）と jar サイズ（core 約 675 KiB）を追記した。
+- **M13-05 完了**: バージョンを `0.12.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.12.0` は Maven Central への公開をスキップし（DECISIONS D-046）、タグ `0.12.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.13.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

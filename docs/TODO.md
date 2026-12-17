@@ -197,7 +197,7 @@
 | [x] | M8-02 | `journey` のモデルとパーサーを実装する | M8-01 | タイトル・セクション・タスク・スコア整数検証・アクター検証、`DiagramType.JOURNEY` と検出・パイプライン、上限を実装する |
 | [x] | M8-03 | `journey` のレイアウトと描画を実装する | M8-02 | セクション帯、タスクカード 3 段、5 点スコア、折り返し行、不変条件を実装する |
 | [x] | M8-04 | `journey` のテスト・スナップショット・ドキュメントを更新する | M8-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M8-05 | v0.7.0 を確定してリリースする | M8-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M8-05 | v0.7.0 を確定してリリースする | M8-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -205,7 +205,7 @@
 - **パーサー/モデル**: `internal.journey` に `JourneyModel`・`JourneySection`・`JourneyTask`・`JourneyParser` を追加。`DiagramType.JOURNEY`、`DiagramDetector`、`MermaidPipeline`、`Limits`（タスク 500・セクション 100）を配線した。タイトル（`title` / `title:`、空指定でタイトルなし）、既定セクション、空セクション、スコア整数検証、アクター検証を実装した。
 - **レイアウト/描画**: `JourneyLayout` でセクション帯、カード 3 段（タイトル・5 点スコア・アクター）、スコア色 5 種、幅 960 px での行折り返し、カード非重複と文書順配置を実装した。
 - **テスト・確認**: `JourneyRenderingTest`（6 件）、`JourneyParserTest`（4 件）、`JourneyLayoutTest`（3 件）を追加し、`RenderingRobustnessTest` を 9 図種・54 並列描画・4 テーマへ、`PublicApiTest` を 9 図種へ、`Mermaid4jDiagramRendererTest` を 9 図種の生成・docx 統合へ更新した。`journey-basic.svg` を追加（計 12 件）。`verify` 成功（core 185 テスト、アダプター 6 テスト）。ギャラリーの `journey.png` を目視確認し、`docs/PERFORMANCE.md` に Journey（render 3.99 ms、2 倍 PNG 190.1 ms、876×336）と jar サイズ（core 約 534 KiB）を追記した。
-- **残作業（M8-05）**: `0.7.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M8-05 完了**: バージョンを `0.7.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.7.0` は Maven Central への公開をスキップし（DECISIONS D-036）、タグ `0.7.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.8.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

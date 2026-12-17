@@ -1,6 +1,6 @@
 # リリース手順
 
-> **注記（0.3.0〜0.6.0）**: `0.3.0`・`0.4.0`・`0.5.0`・`0.6.0` は Maven Central への公開をスキップし、バージョン確定・タグ付け・GitHub Release のみ行いました。Maven Central の最新公開版は `0.2.0` です（D-027 / D-029 / D-032 / D-034）。以下の手順は Central 公開を行う将来のリリース向けです。
+> **注記（0.3.0〜0.7.0）**: `0.3.0`・`0.4.0`・`0.5.0`・`0.6.0`・`0.7.0` は Maven Central への公開をスキップし、バージョン確定・タグ付け・GitHub Release のみ行いました。Maven Central の最新公開版は `0.2.0` です（D-027 / D-029 / D-032 / D-034 / D-036）。以下の手順は Central 公開を行う将来のリリース向けです。
 
 Maven Central（Sonatype Central Portal）への公開手順です。`mermaid4j` は `io.github.naofum.mermaid4j` 配下の 2 モジュール（`mermaid4j-core`、`mermaid4j-md2doc4j`）を公開します。
 
@@ -86,9 +86,9 @@ Remove-Item Env:MAVEN_GPG_PASSPHRASE
 git tag 0.2.0
 git push origin main 0.2.0
 
-# 次の開発版（例: 0.7.0-SNAPSHOT）へ
-.\mvnw.cmd -B versions:set -DnewVersion=0.7.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
-git commit -am "0.7.0-SNAPSHOT"
+# 次の開発版（例: 0.8.0-SNAPSHOT）へ
+.\mvnw.cmd -B versions:set -DnewVersion=0.8.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
+git commit -am "0.8.0-SNAPSHOT"
 git push origin main
 ```
 

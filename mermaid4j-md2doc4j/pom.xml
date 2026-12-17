@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.naofum.mermaid4j</groupId>
         <artifactId>mermaid4j-parent</artifactId>
-        <version>0.7.0-SNAPSHOT</version>
+        <version>0.7.0</version>
     </parent>
 
     <artifactId>mermaid4j-md2doc4j</artifactId>

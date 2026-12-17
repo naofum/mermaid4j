@@ -215,7 +215,7 @@
 | [x] | M9-02 | `gitGraph` のモデルとパーサーを実装する | M9-01 | ヘッダー向き、属性付きコミット／マージ、ブランチ・チェックアウト・チェリーピック、ID 一意性、参照・親検証、`DiagramType.GITGRAPH` と検出・パイプライン、上限を実装する |
 | [x] | M9-03 | `gitGraph` のレイアウトと描画を実装する | M9-02 | LR / TB / BT のレーン配置、自動間隔、コミット図形・タグ・ID・ブランチラベル、親子エッジとチェリー破線、色とコントラスト、不変条件を実装する |
 | [x] | M9-04 | `gitGraph` のテスト・スナップショット・ドキュメントを更新する | M9-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M9-05 | v0.8.0 を確定してリリースする | M9-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M9-05 | v0.8.0 を確定してリリースする | M9-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -223,7 +223,7 @@
 - **パーサー/モデル**: `internal.gitgraph` に `GitGraphModel`・`GitBranch`・`GitCommit`・`GitGraphOrientation`・`GitCommitType`・`GitGraphParser` を追加。`DiagramType.GITGRAPH`、`DiagramDetector`、`MermaidPipeline`、`Limits`（コミット 1,000・ブランチ 100）を配線した。ヘッダー向き（`LR` / `TB` / `BT`）、`commit` / `merge` の属性（`id` / `tag` / `type`）と重複・未知属性エラー、`branch` / `checkout` / `switch`、`branch order:` の未対応エラー、ブランチ名の引用符・エスケープ、ID 一意性と決定的な `C0`, `C1`…（衝突時 `_`）、`cherry-pick` の参照・マージコミットの `parent` 必須と実親検証を実装した。
 - **レイアウト/描画**: `GitGraphLayout` で LR / TB / BT のレーン配置、ラベル・タグ・ブランチ名の最大寸法による自動間隔（LR のブランチラベル縦間隔を含む）、`NORMAL` 円・`REVERSE` X 印・`HIGHLIGHT` 矩形・マージ二重円・チェリーピック菱形、ブランチ色（`pieColors` 循環）と暗色枠線、相対輝度によるコントラスト文字色、タグ淡色背景、ID 背景、親子エッジ（同一レーン直線・またぐ 3 次ベジェ）とチェリー破線、背面エッジと不変条件を実装した。
 - **テスト・確認**: `GitGraphRenderingTest`（9 件）、`GitGraphParserTest`（4 件）、`GitGraphLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 10 図種・60 並列描画・4 テーマへ、`PublicApiTest` を 10 図種へ、`Mermaid4jDiagramRendererTest` を 10 図種の生成・docx 統合へ更新した。`gitgraph-basic.svg` を追加（計 13 件）。`verify` 成功（core 202 テスト、アダプター 6 テスト）。ギャラリーの `gitgraph.png` と TB / BT 出力を目視確認し、`docs/PERFORMANCE.md` に GitGraph（render 2.81 ms、2 倍 PNG 116.6 ms、644×192）と jar サイズ（core 約 558 KiB）を追記した。
-- **残作業（M9-05）**: `0.8.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M9-05 完了**: バージョンを `0.8.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.8.0` は Maven Central への公開をスキップし（DECISIONS D-038）、タグ `0.8.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.9.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

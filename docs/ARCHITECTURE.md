@@ -399,7 +399,7 @@ Mermaid ソース（String）
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
 - スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 13 件）。更新時は差分を目視確認してからコミットする。
-- v0.8 開発版のテストは core 202 件、アダプター 6 件。既存 9 図種の回帰テストに、GitGraph の構文・属性・ID 一意性・参照・親検証・図形・タグ・マージ・チェリーピック・3 方向・レーン配置・不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- v0.8 のテストは core 202 件、アダプター 6 件。既存 9 図種の回帰テストに、GitGraph の構文・属性・ID 一意性・参照・親検証・図形・タグ・マージ・チェリーピック・3 方向・レーン配置・不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

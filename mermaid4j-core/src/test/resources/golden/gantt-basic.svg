@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="696" height="258" viewBox="0 0 696 258">
+  <title>ガントサンプル</title>
+  <g>
+    <rect x="0" y="0" width="696" height="258" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="313" y="31">ガントサンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <rect x="16" y="74" width="664" height="24" fill="#ffffde"/>
+      <rect x="16" y="128" width="664" height="30" fill="#eaeaff" fill-opacity="0.35"/>
+      <rect x="16" y="158" width="664" height="24" fill="#ffffde"/>
+      <rect x="16" y="212" width="664" height="30" fill="#eaeaff" fill-opacity="0.35"/>
+      <path d="M 160 74 L 160 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 253 74 L 253 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 346 74 L 346 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 439 74 L 439 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 532 74 L 532 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 625 74 L 625 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.25" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 16 74 L 680 74" fill="none" stroke="#666666" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 136 48 L 136 242" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.6" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 16 98 L 680 98" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <path d="M 16 182 L 680 182" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.5" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <g id="m4j-2">
+        <rect x="160" y="105" width="93" height="16" rx="3" ry="3" fill="#d5f5d5" stroke="#2e7d32" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-3">
+        <rect x="253" y="135" width="155" height="16" rx="3" ry="3" fill="#dbeafe" stroke="#1565c0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-4">
+        <rect x="408" y="189" width="248" height="16" rx="3" ry="3" fill="#ffcdd2" stroke="#c62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-5">
+        <path d="M 656 219.5 L 663.5 227 L 656 234.5 L 648.5 227 Z" fill="#333333" stroke="#333333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-6">
+        <path d="M 253 113 L 261 113 L 261 135 L 253 135" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 260 131.5 L 253 135 L 260 138.5" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-7">
+        <path d="M 408 143 L 416 143 L 416 189 L 408 189" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 415 185.5 L 408 189 L 415 192.5" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-8">
+        <path d="M 656 197 L 664 197 L 664 219.5 L 648.5 219.5" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 655.5 216 L 648.5 219.5 L 655.5 223" fill="none" stroke="#333333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="28" y="90">設計</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#333333">
+        <tspan x="28" y="174">実装</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="28" y="117">要件定義</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="28" y="147">設計</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="28" y="201">コーディング</tspan>
+      </text>
+      <text font-family="sans-serif" font-size="16" fill="#333333">
+        <tspan x="28" y="231">リリース</tspan>
+      </text>
+      <path d="M 160 69 L 160 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="142.5" y="64.5">01/05</tspan>
+      </text>
+      <path d="M 253 69 L 253 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="235.5" y="64.5">01/08</tspan>
+      </text>
+      <path d="M 346 69 L 346 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="328.5" y="64.5">01/13</tspan>
+      </text>
+      <path d="M 439 69 L 439 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="421.5" y="64.5">01/16</tspan>
+      </text>
+      <path d="M 532 69 L 532 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="514.5" y="64.5">01/21</tspan>
+      </text>
+      <path d="M 625 69 L 625 74" fill="none" stroke="#666666" stroke-width="1" stroke-opacity="0.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <text font-family="sans-serif" font-size="14" fill="#333333">
+        <tspan x="607.5" y="64.5">01/26</tspan>
+      </text>
+    </g>
+  </g>
+</svg>

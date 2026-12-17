@@ -49,7 +49,8 @@ io.github.naofum.mermaid4j
    ├─ pie                       PieModel、PieParser、PieLayout
    ├─ classdiagram              ClassModel、ClassParser、ClassLayout、ClassMarker
    ├─ state                     StateModel、ScopeModel、StateParser、StateLayout
-   └─ er                        ErModel、ErParser、ErLayout、ErCardinality
+   ├─ er                        ErModel、ErParser、ErLayout、ErCardinality
+   └─ gantt                     GanttModel、GanttParser、GanttLayout、WorkingCalendar、GanttDatePattern、GanttAxisFormat
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -88,7 +89,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -148,6 +149,7 @@ Mermaid ソース（String）
 - **Class**: `direction`、`class` 宣言（本体ブロックは行単位）、`<<注釈>>`、関係式、`Name : メンバー` を判定する。関係式は `--` / `..` と `<|`・`|>`・`*`・`o`・`<`・`>` の組み合わせを最長一致で切り出し、多重度の引用符とラベル内の追加の `:` を扱う。メンバーは先頭の可視性記号と `(` の有無で属性・メソッドに分ける。`namespace`・エイリアス・`note`・`cssClass`・`style`・`classDef`・自己関係は P1 として明示エラーにする。
 - **State**: スコープのスタックを持ち、`state Id { ... }` の入れ子、`direction`、`[*]`、遷移、`state "説明" as Id` / `Id : 説明`、ノートのインライン・ブロック形式を処理する。状態 ID は図全体で一意とし、別スコープの状態 ID を参照する遷移・重複 ID・未閉鎖ブロック・未終端ノートはエラーにする。`<<choice>>` / `<<fork>>` / `<<join>>`、並行状態の `--`、`note over`、状態スタイルは P1 として明示エラーにする。
 - **ER**: エンティティ宣言・属性ブロック・関係行を処理する。エンティティ名は裸の名前（英数字・Unicode・`_`・`-`）または二重引用符付きの名前を読み、属性ブロックでは型・名前・キー列（カンマ区切り）・末尾コメントを検証する。関係は開始エンティティ・6 文字の関係演算子（左右 2 文字の基数 + `--` / `..`）・終了エンティティ・任意ラベルを読み、左右どちらの基数表記も意味に正規化する。エイリアス・単語別名・`to` / `optionally to`・Markdown 記法・`:::class`・自己関係は P1 として明示エラーにする。
+- **Gantt**: ヘッダー後の行を一度正規化し（`axisFormat` 行を除く行中 `%%` コメントを除去）、先に最後の `dateFormat` / `axisFormat` を確定させる。次に `title`・`excludes`・`section`・タスク行を分類し、タスク行はタグ列・ID・開始指定（日時または `after ID...`）・終了指定（期間または日時）に分解する。除外日から `WorkingCalendar` を作り、タスクを文書順に解決して稼働時間軸上の開始・終了を確定する。`until`・`M`/`y` 期間・`tickInterval` などの P1 構文は明示エラーにする。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -270,7 +272,16 @@ Mermaid ソース（String）
    - 1 以上（`}|` / `|{`）: 鳥の足と 24 px 位置の刻み線。線は 24 px から
 5. **ラベルとシーン順**: 関係ラベルは経路割合候補からエンティティ矩形・既配置ラベルとの重なりが最小の位置に背景付きで置く。エンティティ枠、関係（線 + 左右の基数記号）、ラベルの順でシーンに並べ、原点へ正規化する。
 
-### 6.7 テキスト計測と折り返し
+### 6.7 Gantt レイアウト
+
+1. **稼働時間軸**: `WorkingCalendar` が曜日単位・日付単位の除外日を持ち、1970-01-01 を基準に `workingDaysSinceEpoch`（除外日は次の稼働日と同じ値）と `axisMillis`（1 稼働日 = 24 稼働時間、除外日は幅 0 で開始境界に写像）を提供する。期間は稼働時間軸のミリ秒として加算し、`fromAxisMillis` は稼働日インデックスを二分探索して日付へ戻す。excludes により時間軸そのものが圧縮されるため、休日の空白は描画されない（D-025）。
+2. **計測**: タスクは `taskFont`、セクションは太字 `sectionFont`、軸ラベルはフォントサイズ − 2 px の `axisFont` で計測する。タスク行高はテキスト高 + 12 px と最小 30 px の大きい方、セクション行高は名前がある場合のみテキスト高 + 8 px と最小 24 px の大きい方。左列幅は最大ラベル幅 + 左右 12 px と最小 120 px。
+3. **時間範囲と横スケール**: 全タスクの開始・終了を稼働時間軸へ写像し、最小・最大を時間範囲にする（最大 = 最小なら 1 稼働日確保）。稼働日数換算 × 34 px を 360〜1400 px に収めてプロット幅とし、プロット内側に左右 24 px の余白を取る。できるだけ `axisFormat` のラベル幅 + 22 px 以上（最小 78 px）の間隔で目盛りが並ぶよう、分・時・日・年の候補から等間隔ステップを選び、最大 12 個程度の目盛りを稼働時間軸上に生成する。
+4. **行とシーン順**: 上段に軸、その下に文書順のセクション行（テーマのクラスタ色の帯とセクション名）とタスク行（交互にアクター色を薄く敷く）を配置する。背景 → 目盛り縦線 → 軸線・列区切り・セクション区切り → タスクバー／マイルストーン → 依存矢印 → セクション名・タスク名 → 目盛り線・軸ラベルの順でシーンへ追加し、最後に原点へ正規化する。
+5. **タスク形状と色**: 通常タスクは開始・終了の写像位置に高さ 16 px・角丸 3 px の矩形を描き、幅は最小 2 px。`done` / `active` / `crit` は `ThemePalette` の専用色（done / active / crit の塗り・ストローク）で塗り分け、`crit` はストローク幅 2 px に強める。`milestone` は開始位置に半径 7.5 px の菱形を描く（タグに応じた塗り、未指定は線色）。
+6. **依存矢印**: 先行タスクの終了位置（バー右端、マイルストーンは右頂点）から後続タスクの開始位置（バー左端、マイルストーンは左頂点）へ折れ線を引く。余白が 8 px 以上あれば右へ 8 px 出てから後続行の中心へ降り、左端へ向かう。余白が 8 px 未満なら後続バーの左上（マイルストーンは上左頂点）へ回り込み、開いた矢印を付ける。矢印はバーより前面に描き、後続が複数の依存を持つ場合はそれぞれ描く。
+
+### 6.8 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -336,16 +347,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 6 図種の P0 構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 7 図種の P0 構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、4 方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、6 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、4 方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、7 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`sequence-advanced`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic` の 7 件）。更新時は差分を目視確認してからコミットする。
-- v0.2 のテストは core 120 件、アダプター 6 件。既存 3 図種の回帰テストに、クラス図・状態図・ER 図の構文・描画・不変条件・上限テスト、シーケンス図のアクティベーション端点テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`sequence-advanced`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 8 件）。更新時は差分を目視確認してからコミットする。
+- v0.3 開発版のテストは core 134 件、アダプター 6 件。既存 6 図種の回帰テストに、Gantt の構文・稼働時間軸・描画・不変条件・上限テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

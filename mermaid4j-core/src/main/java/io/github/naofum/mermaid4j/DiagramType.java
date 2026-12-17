@@ -32,5 +32,7 @@ public enum DiagramType {
     /** {@code stateDiagram-v2} / {@code stateDiagram}。 */
     STATE,
     /** {@code erDiagram}。 */
-    ER
+    ER,
+    /** {@code gantt}。 */
+    GANTT
 }

@@ -1,5 +1,32 @@
 # 変更履歴
 
+## 0.3.0（開発中・未公開）
+
+`0.3.0-SNAPSHOT` で `gantt` を追加し、主要 7 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `GANTT` を追加し、`gantt` を検出・描画
+  - `gantt`: `title`、`dateFormat`（`YYYY` / `YY` / `MM` / `M` / `DD` / `D` / `HH` / `mm` / `ss`）、`axisFormat`（`%Y` / `%y` / `%m` / `%d` / `%e` / `%b` / `%B` / `%a` / `%H` / `%M` / `%S` / `%%`）、`excludes`（`weekends`・曜日名・日付、複数行加算）、`section`、タスク（ID・開始日時・`after` 依存・期間 `ms`/`s`/`m`/`h`/`d`/`w`・終了日時・`done`/`active`/`crit`/`milestone`）
+  - 稼働時間軸 `WorkingCalendar`（1 日 = 24 稼働時間、除外日は幅 0 に圧縮、開始日の除外日の翌稼働日への正規化、期間の稼働時間加算）
+  - Gantt レイアウト: 時間軸目盛り、左ラベル列、セクション帯、タスクバー、マイルストーン菱形、状態別テーマ色、依存関係の折れ線と矢印
+  - Gantt の P1 構文（`until`、`M`/`y` 期間、`tickInterval`、`weekend` 設定、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、`excludes weekdays`、`dateFormat X`、スタイル/リンク）を明示エラー
+  - 資源上限: Gantt タスク 1,000、稼働日数換算 36,500 日
+- `mermaid4j-md2doc4j`
+  - 7 図種すべてを 2 倍 PNG + SVG で docx に埋め込めることを統合テストで確認（アダプター優先度は 50 のまま。理由は DECISIONS D-026）
+- テスト・ドキュメント
+  - core 134 テスト、アダプター 6 テスト。Gantt のパーサー・稼働時間軸・レイアウト不変条件・描画・異常系・上限テストを追加
+  - 固定メトリクスの SVG スナップショットを `gantt-basic` として追加（計 8 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- 未対応図種（`journey`、`gitGraph`、`mindmap`、`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+- Gantt の P1/P2 構文は未対応です（`docs/SYNTAX.md` を参照）。
+- Mermaid.js とのピクセル単位の一致は保証しません。
+- フォントは同梱しません。SVG の表示とレイアウト座標は利用環境のフォントに依存します。
+
 ## 0.2.0（2026-12-17）
 
 `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しました。

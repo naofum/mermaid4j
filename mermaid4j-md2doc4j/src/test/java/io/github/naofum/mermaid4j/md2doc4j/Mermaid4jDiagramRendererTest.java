@@ -47,6 +47,7 @@ class Mermaid4jDiagramRendererTest {
     private static final String CLASS = "classDiagram\n  class Animal {\n    +String name\n    +eat() void\n  }\n  Animal <|-- Duck\n";
     private static final String STATE = "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Running : start\n  Running --> [*]\n  state \"待機中\" as Idle\n";
     private static final String ER = "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  CUSTOMER {\n    string name PK\n  }\n";
+    private static final String GANTT = "gantt\n  title リリース計画\n  dateFormat YYYY-MM-DD\n  section 実装\n  設計 :done, d1, 2026-01-05, 3d\n  コーディング :active, c1, after d1, 4d\n";
 
     @Test
     void serviceLoaderDiscoversRendererAndMetadataIsCorrect() {
@@ -65,9 +66,9 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void rendersAllSixDiagramTypesWithPngAndSvg() throws Exception {
+    void rendersAllSevenDiagramTypesWithPngAndSvg() throws Exception {
         Mermaid4jDiagramRenderer r = new Mermaid4jDiagramRenderer();
-        for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER}) {
+        for (String source : new String[] {FLOW, SEQ, PIE, CLASS, STATE, ER, GANTT}) {
             RenderedDiagram out = r.render(new DiagramRequest("mermaid", source));
             assertThat(out.png()).isNotEmpty();
             assertThat(out.svg()).contains("<svg").contains("</svg>");
@@ -111,9 +112,9 @@ class Mermaid4jDiagramRendererTest {
                 .isInstanceOf(DiagramRenderException.class)
                 .hasMessageContaining("line 2")
                 .hasCauseInstanceOf(MermaidParseException.class);
-        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "gantt\n  title A\n")))
+        assertThatThrownBy(() -> r.render(new DiagramRequest("mermaid", "journey\n  title A\n")))
                 .isInstanceOf(DiagramRenderException.class)
-                .hasMessageContaining("gantt")
+                .hasMessageContaining("journey")
                 .hasCauseInstanceOf(UnsupportedDiagramException.class);
         assertThatThrownBy(() -> r.render(null)).isInstanceOf(DiagramRenderException.class);
     }
@@ -137,7 +138,7 @@ class Mermaid4jDiagramRendererTest {
     }
 
     @Test
-    void md2doc4jConvertsMarkdownWithAllSixDiagramsToDocx() throws Exception {
+    void md2doc4jConvertsMarkdownWithAllSevenDiagramsToDocx() throws Exception {
         String markdown = """
                 # mermaid4j テスト
 
@@ -182,6 +183,15 @@ class Mermaid4jDiagramRendererTest {
                     string name PK
                   }
                 ```
+
+                ```mermaid
+                gantt
+                  title リリース計画
+                  dateFormat YYYY-MM-DD
+                  section 実装
+                  設計 :done, d1, 2026-01-05, 3d
+                  コーディング :active, c1, after d1, 4d
+                ```
                 """;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Md2Docx.builder().diagramRenderer("mermaid4j").build().convert(markdown, out);
@@ -211,9 +221,9 @@ class Mermaid4jDiagramRendererTest {
                 }
             }
         }
-        assertThat(pngCount).isEqualTo(6);
-        assertThat(svgCount).isEqualTo(6);
+        assertThat(pngCount).isEqualTo(7);
+        assertThat(svgCount).isEqualTo(7);
         assertThat(allSvg).contains("開始").contains("こんにちは").contains("割合").contains("Animal")
-                .contains("待機中").contains("CUSTOMER");
+                .contains("待機中").contains("CUSTOMER").contains("リリース計画");
     }
 }

@@ -41,7 +41,13 @@ public record ThemePalette(
         Rgba blockFill,
         Rgba blockStroke,
         Rgba title,
-        List<Rgba> pieColors) {
+        List<Rgba> pieColors,
+        Rgba ganttDoneFill,
+        Rgba ganttDoneStroke,
+        Rgba ganttActiveFill,
+        Rgba ganttActiveStroke,
+        Rgba ganttCritFill,
+        Rgba ganttCritStroke) {
 
     public ThemePalette {
         pieColors = List.copyOf(pieColors);

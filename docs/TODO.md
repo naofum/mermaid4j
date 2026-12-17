@@ -118,12 +118,21 @@
 
 | 完了 | ID | タスク | 依存 | 完了条件 |
 |---|---|---|---|---|
-| [ ] | M4-01 | `gantt` の仕様を追記する | M3-10 | 日付書式、セクション、タスク、依存関係、状態（done / active / crit / milestone）、軸書式、除外日の P0/P1 を定義する |
-| [ ] | M4-02 | `gantt` のモデルとパーサーを実装する | M4-01 | タスク ID、開始・終了・期間、`after` 依存、セクション、状態タグ、マイルストーン、日付書式、コメントをテストする |
-| [ ] | M4-03 | `gantt` のレイアウト・描画・テストを実装する | M4-02 | 時間軸、セクション帯、タスクバー、マイルストーン、依存矢印、完了・進行中・クリティカル表示、タイトル、CJK をテストし、スナップショットと PNG スモークを通す |
-| [ ] | M4-04 | 主要 7 図種の回帰・性能・目視確認を行う | M4-03 | `flowchart` / `sequence` / `class` / `state` / `er` / `gantt` / `pie` のフィクスチャが全て通り、性能と jar サイズを再計測し、ギャラリーを目視確認する |
-| [ ] | M4-05 | アダプターの優先度とフォールバックを再評価する | M4-04 | v0.3 時点の対応範囲で優先度を上げてよいか判断し、判断と理由を [DECISIONS.md](DECISIONS.md) に記録する。未対応図種が残る場合は明示指定を維持する |
+| [x] | M4-01 | `gantt` の仕様を追記する | M3-10 | 日付書式、セクション、タスク、依存関係、状態（done / active / crit / milestone）、軸書式、除外日の P0/P1 を定義する |
+| [x] | M4-02 | `gantt` のモデルとパーサーを実装する | M4-01 | タスク ID、開始・終了・期間、`after` 依存、セクション、状態タグ、マイルストーン、日付書式、コメントをテストする |
+| [x] | M4-03 | `gantt` のレイアウト・描画・テストを実装する | M4-02 | 時間軸、セクション帯、タスクバー、マイルストーン、依存矢印、完了・進行中・クリティカル表示、タイトル、CJK をテストし、スナップショットと PNG スモークを通す |
+| [x] | M4-04 | 主要 7 図種の回帰・性能・目視確認を行う | M4-03 | `flowchart` / `sequence` / `class` / `state` / `er` / `gantt` / `pie` のフィクスチャが全て通り、性能と jar サイズを再計測し、ギャラリーを目視確認する |
+| [x] | M4-05 | アダプターの優先度とフォールバックを再評価する | M4-04 | v0.3 時点の対応範囲で優先度を上げてよいか判断し、判断と理由を [DECISIONS.md](DECISIONS.md) に記録する。未対応図種が残る場合は明示指定を維持する |
 | [ ] | M4-06 | v0.3.0 のドキュメント更新とリリース準備をする | M4-05 | README、仕様、構文表、性能、変更履歴を更新し、受入確認のうえ `0.3.0` を公開する |
+
+### 進捗メモ（2026-12-17）
+
+- **実装済み**: M4-01〜M4-05。`DiagramType` に `GANTT` を追加し、`DiagramDetector` と `MermaidPipeline` で `gantt` を処理するようにした。
+- **Gantt パーサー**: `internal.gantt` に `GanttParser`・`GanttDatePattern`・`GanttAxisFormat`・`WorkingCalendar`・`GanttModel` を追加。`title`、`dateFormat`、`axisFormat`、`excludes`（weekends・曜日・日付）、`section`、タスク ID・開始/終了日時・期間（`ms`/`s`/`m`/`h`/`d`/`w`）・`after` 依存・`done`/`active`/`crit`/`milestone`・行中コメントを実装し、P1 構文（`until`、`M`/`y`、`tickInterval`、`weekend`、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、`excludes weekdays`、`dateFormat X`、スタイル/リンク）を明示エラーにした。稼働時間軸は除外日を幅 0 に圧縮し、期間計算と目盛りに共有する（DECISIONS D-025）。
+- **Gantt レイアウト**: `GanttLayout` が軸ラベル・目盛り線、セクション帯、交互行背景、タスクバー、マイルストーン菱形、状態別テーマ色（done / active / crit）、依存関係の折れ線＋開いた矢印を描画。`GanttRenderingTest`・`GanttParserTest`・`GanttLayoutTest` を追加し、スナップショット `gantt-basic` を追加（計 8 件）。ギャラリーの Gantt PNG を目視確認した。
+- **回帰・検証**: `verify` が成功（core 134 テスト、アダプター 6 テスト）。既存 6 図種のテスト・スナップショットに回帰なし。7 図種の並列描画・4 テーマ、md2doc4j の 7 図種入り docx（PNG 7 + SVG 7）を確認。性能は `docs/PERFORMANCE.md` に Gantt（render 3.42 ms、2 倍 PNG 428.9 ms、論理 1556×533）と jar サイズ（core 約 453 KiB）を追記した。
+- **M4-05 完了**: v0.3 でも未対応図種が残り、`DiagramRenderer.supports` が図種を判定できないため、アダプター優先度は 50 のまま維持する判断を DECISIONS D-026 に記録した。
+- **残作業（M4-06）**: README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG の v0.3 開発版向け更新は反映済み。残りは受入確認、バージョン確定、`0.3.0` のタグ付け・リリースワークフロー実行・Maven Central 公開確認。
 
 ## バックログ（v0.3 以降）
 

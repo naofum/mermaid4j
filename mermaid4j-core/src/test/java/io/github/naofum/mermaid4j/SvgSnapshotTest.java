@@ -138,6 +138,19 @@ class SvgSnapshotTest {
                     string note "memo"
                   }
                 """);
+        map.put("gantt-basic", """
+                gantt
+                  title ガントサンプル
+                  dateFormat YYYY-MM-DD
+                  axisFormat %m/%d
+                  excludes weekends
+                  section 設計
+                  要件定義 :done, req, 2026-01-05, 3d
+                  設計 :active, des, after req, 5d
+                  section 実装
+                  コーディング :crit, coding, after des, 8d
+                  リリース :milestone, rel, after coding, 0d
+                """);
         return map;
     }
 

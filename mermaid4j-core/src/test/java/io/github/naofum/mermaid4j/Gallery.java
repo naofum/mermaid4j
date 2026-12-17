@@ -125,6 +125,20 @@ public final class Gallery {
                     string note "任意のメモ"
                   }
                 """);
+        samples.put("gantt", """
+                gantt
+                  title リリース計画
+                  dateFormat YYYY-MM-DD
+                  axisFormat %m/%d
+                  excludes weekends
+                  section 設計
+                  要件定義 :done, req, 2026-01-05, 3d
+                  設計 :active, des, after req, 5d
+                  section 実装
+                  コーディング :crit, coding, after des, 10d
+                  テスト :testing, after coding, 4d
+                  リリース :milestone, rel, after testing, 0d
+                """);
         StringBuilder html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>mermaid4j gallery</title><body>");
         for (Map.Entry<String, String> e : samples.entrySet()) {
             MermaidDiagram d = renderer.render(e.getValue());

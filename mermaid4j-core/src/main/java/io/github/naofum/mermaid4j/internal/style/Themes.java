@@ -49,7 +49,10 @@ public final class Themes {
             Rgba.fromHex("#fff5ad"), Rgba.fromHex("#aaaa33"),
             Rgba.fromHex("#eaeaff"), Rgba.fromHex("#666666"), Rgba.fromHex("#f4f4f4"),
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#666666"),
-            Rgba.fromHex("#333333"), DEFAULT_PIE);
+            Rgba.fromHex("#333333"), DEFAULT_PIE,
+            Rgba.fromHex("#d5f5d5"), Rgba.fromHex("#2e7d32"),
+            Rgba.fromHex("#dbeafe"), Rgba.fromHex("#1565c0"),
+            Rgba.fromHex("#ffcdd2"), Rgba.fromHex("#c62828"));
 
     private static final ThemePalette NEUTRAL = new ThemePalette(
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#333333"),
@@ -59,7 +62,10 @@ public final class Themes {
             Rgba.fromHex("#fff5ad"), Rgba.fromHex("#aaaa33"),
             Rgba.fromHex("#f0f0f0"), Rgba.fromHex("#666666"), Rgba.fromHex("#e4e4e4"),
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#666666"),
-            Rgba.fromHex("#333333"), NEUTRAL_PIE);
+            Rgba.fromHex("#333333"), NEUTRAL_PIE,
+            Rgba.fromHex("#e3efe3"), Rgba.fromHex("#3f6b3f"),
+            Rgba.fromHex("#dce7ef"), Rgba.fromHex("#3f5f7a"),
+            Rgba.fromHex("#f4dede"), Rgba.fromHex("#8a3b3b"));
 
     private static final ThemePalette FOREST = new ThemePalette(
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#2f3b2b"),
@@ -69,7 +75,10 @@ public final class Themes {
             Rgba.fromHex("#fff7c2"), Rgba.fromHex("#b59b2c"),
             Rgba.fromHex("#e3f0c8"), Rgba.fromHex("#4f6b3a"), Rgba.fromHex("#edf5df"),
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#5c7a45"),
-            Rgba.fromHex("#2f3b2b"), FOREST_PIE);
+            Rgba.fromHex("#2f3b2b"), FOREST_PIE,
+            Rgba.fromHex("#d9f0c4"), Rgba.fromHex("#2f6b1f"),
+            Rgba.fromHex("#d6e8f5"), Rgba.fromHex("#2d5a7a"),
+            Rgba.fromHex("#f7d6c4"), Rgba.fromHex("#a23b1f"));
 
     private static final ThemePalette DARK = new ThemePalette(
             Rgba.fromHex("#1f2020"), Rgba.fromHex("#e0e0e0"),
@@ -79,7 +88,10 @@ public final class Themes {
             Rgba.fromHex("#4a4426"), Rgba.fromHex("#b3a85c"),
             Rgba.fromHex("#343a52"), Rgba.fromHex("#9aa3c7"), Rgba.fromHex("#565d7a"),
             Rgba.fromHex("#252938"), Rgba.fromHex("#7f88ad"),
-            Rgba.fromHex("#f3f3f3"), DARK_PIE);
+            Rgba.fromHex("#f3f3f3"), DARK_PIE,
+            Rgba.fromHex("#2e4a36"), Rgba.fromHex("#7bd88f"),
+            Rgba.fromHex("#2e405a"), Rgba.fromHex("#7fb3ff"),
+            Rgba.fromHex("#5a2f33"), Rgba.fromHex("#ff8a8a"));
 
     private Themes() {
     }

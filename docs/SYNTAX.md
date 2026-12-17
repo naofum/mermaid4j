@@ -1,12 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）に加え、v0.2 では次の 3 図種を P0 として実装します。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）に加え、v0.3 では `gantt` を P0 として実装します。
 
-- `classDiagram`（`classDiagram-v2` を含む）
-- `stateDiagram-v2`（`stateDiagram` を含む）
-- `erDiagram`
-
-v0.1 の 3 図種の P0 構文はそのまま維持します。
+v0.1 / v0.2 の P0 構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -706,13 +702,88 @@ erDiagram
 |---|---|
 | P1 | エンティティエイリアス `p[Person]` / `a["Customer Account"]`、基数の単語別名（`only one`、`zero or more`、`many(0)`、`1+` など）、`to` / `optionally to` の識別・非識別キーワード、Markdown 書式、`:::class` によるスタイル、自己関係 |
 
-## 8. v0.2 で未対応の図種
+## 8. Gantt
+
+### 8.1 基本構文
+
+```mermaid
+gantt
+  title リリース計画
+  dateFormat YYYY-MM-DD
+  axisFormat %m/%d
+  excludes weekends
+  section 設計
+  要件定義 :done, req, 2026-01-05, 3d
+  設計 :active, des, after req, 5d
+  section 実装
+  コーディング :crit, coding, after des, 10d
+  テスト :testing, after coding, 4d
+  リリース :milestone, rel, after testing, 0d
+```
+
+- ヘッダーは `gantt`（大文字小文字を無視）。追加トークンは書けません。
+- 行頭 `%%` のコメントに加え、本文では `axisFormat` 行を除き行中の最初の `%%` 以降もコメントとして無視します（`axisFormat` の `%%` は `%` リテラルです）。
+- `title <テキスト>` は Front Matter のタイトルより優先します。空ならタイトルなしです。
+- `dateFormat <形式>` は省略時 `YYYY-MM-DD`。`YYYY` / `YY` / `MM` / `M` / `DD` / `D` / `HH` / `mm` / `ss` と非英字リテラルを使えます。年・月・日のトークンが必須で、時刻を省略した場合は 00:00:00 です。
+- `axisFormat <形式>` は省略時 `%Y-%m-%d`。`%Y` / `%y` / `%m` / `%d` / `%e` / `%b` / `%B` / `%a` / `%H` / `%M` / `%S` / `%%` を使えます。月名・曜日は英語です。
+- 重複した `dateFormat` / `axisFormat` は最後の指定を全体に適用します。
+
+### 8.2 セクションとタスク
+
+| タグ | 表示 |
+|---|---|
+| `done` | 完了色で塗る |
+| `active` | 進行中色で塗る |
+| `crit` | クリティカル色で塗り、ストロークを強調する |
+| `milestone` | 開始位置に菱形を描く（期間 0 を許可） |
+
+- `section <名前>` で以降のタスクをグループ化します。名前は空にできません。最初の `section` より前のタスクは名前なしの既定セクションに入ります。
+- タスクは `タイトル : メタデータ` の 1 行です。最初の `:` を区切りとし、タイトルは空にできません。メタデータは `,` 区切りの空でない項目です。
+- タグは省略可能で、指定する場合はメタデータの先頭に置きます。複数指定できます。
+- タグの後ろの項目数と意味は次のとおりです。
+
+| 項目数 | 形式 | 意味 |
+|---|---|---|
+| 1 | `<終了>` | 開始は直前のタスクの終了（タスクがなければエラー） |
+| 2 | `<開始>`, `<終了>` | 開始と終了を指定 |
+| 3 | `<タスクID>`, `<開始>`, `<終了>` | ID 付きで開始と終了を指定。ID は `[A-Za-z_][A-Za-z0-9_-]*`、重複不可 |
+
+- `<開始>` は `dateFormat` に従う日時、または `after <ID> [<ID>...]`。`after` はすでに宣言済みのタスク ID だけを参照でき、開始は参照タスクの終了の最大値です。
+- `<終了>` は期間（`ms` / `s` / `m` / `h` / `d` / `w`、小数可。例: `3d`、`1.5d`、`4h`）、または `dateFormat` に従う日時です。
+- 開始を省略したタスクはセクションをまたいだ直前のタスクの終了から始まります。終了は開始より後でなければエラーです（`milestone` の 0 期間のみ例外）。
+- タスクは 1 つ以上必要です。
+
+### 8.3 除外日と稼働時間軸
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  excludes weekends 2026-01-01
+  excludes friday
+  section 作業
+  A :a1, 2026-01-05, 5d
+  B :after a1, 2d
+```
+
+- `excludes <トークン>...` は複数行書け、内容を加算します。`weekends`（土日）、英語曜日名 `sunday`〜`saturday`、`dateFormat` に従う日付を使えます。全 7 曜日の除外はエラーです。
+- 除外日は時間軸上で幅 0 に圧縮され、期間は稼働時間軸で計算します。1 日 = 24 稼働時間、1 週 = 7 日です。
+- 除外日にあたる開始日時は、時刻を保って次の稼働日へ進めます。
+- 明示的な終了日時はそのまま稼働時間軸に写像します。
+
+### 8.4 gantt の P1 / P2 構文
+
+| 区分 | 構文 |
+|---|---|
+| P1 | `until <ID>`、期間単位 `M` / `y`、未定義 ID への前方参照、`tickInterval`、`weekend friday` / `weekend saturday`、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、`excludes weekdays`、`dateFormat X` |
+| P2 | `classDef` / `class` / `style` / `:::` / `click` / リンク、アニメーション |
+
+## 9. v0.3 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`gantt`、`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 6. 対応構文の更新ルール
+## 10. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

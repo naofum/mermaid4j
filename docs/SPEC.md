@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.2 では `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加しました。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。現在は v0.3（開発版 `0.3.0-SNAPSHOT`）で `gantt` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.2.0`
+- 対象バージョン: `0.3.0`（開発版 `0.3.0-SNAPSHOT`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`
-- 将来の図種（`gantt` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`
+- 将来の図種（`journey`、`gitGraph` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -127,7 +127,7 @@ public final class MermaidDiagram {
 
 | キー | 値 | 既定値 | 備考 |
 |---|---|---|---|
-| `title`（Front Matter のトップレベル） | 文字列 | なし | 図の上部に表示。`pie` のタイトルが優先 |
+| `title`（Front Matter のトップレベル） | 文字列 | なし | 図の上部に表示。`pie` のタイトル行、`sequenceDiagram` の `title` 行、`gantt` の `title` 行が優先 |
 | `theme` | `default` / `neutral` / `forest` / `dark` | `default` | 大文字小文字を無視。それ以外は `THEME_FALLBACK` 警告で `default` |
 | `fontFamily` | 文字列 | `sans-serif` | API で未指定のときだけ採用 |
 | `fontSize` | 数値（px） | `16` | 6〜72。範囲外は警告して既定値 |
@@ -145,14 +145,14 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`gantt`、`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`journey`、`gitGraph`、`mindmap`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
 
 - `title` があれば図の上部中央に表示し、SVG の `<title>` 要素にも設定する。
-- `pie` の `title` 行・`pie title`、および `sequenceDiagram` の `title` 行がある場合は、それを Front Matter の `title` より優先する。
+- `pie` の `title` 行・`pie title`、`sequenceDiagram` の `title` 行、`gantt` の `title` 行がある場合は、それを Front Matter の `title` より優先する。
 - タイトルはキャンバスの寸法計算に含める。
 
 ## 5. 図種別仕様
@@ -380,6 +380,53 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図固有の追加スタイル指定（クラス図の `cssClass`、状態図のクラス、ER の `:::class` など）は v0.2 では未対応とし、該当する構文は明示的なエラーにする。
 - 資源上限（v0.2 で追加）: クラス図はクラス 1,000・関係 5,000、状態図は状態 1,000・遷移 5,000、ER 図はエンティティ 1,000・関係 5,000。上限超過は `MermaidRenderException`。
 
+### 5.8 Gantt（`gantt`、v0.3）
+
+#### 必須構文（P0）
+
+- ヘッダー: `gantt`（大文字小文字を無視、追加トークンなし）。
+- コメント: 前処理で除去される行頭の `%%` 行に加え、`gantt` の本文では `axisFormat` 行を除き、行中の最初の `%%` 以降をコメントとして無視する（`axisFormat` の `%%` は `%` リテラル）。
+- タイトル: `title <テキスト>` 行。Front Matter の `title` より優先する。空ならタイトルなし。
+- `dateFormat <形式>`: タスクの開始・終了・除外日付の入力形式。省略時は `YYYY-MM-DD`。トークンは `YYYY`（4 桁年）、`YY`（2 桁年、2000+YY）、`MM` / `M`（2 桁 / 1〜2 桁月）、`DD` / `D`（2 桁 / 1〜2 桁日）、`HH`（時）、`mm`（分）、`ss`（秒）。その他の文字はリテラル。`YYYY` / `YY` のいずれか、月、日のトークンがそれぞれ 1 つ必須で、時は省略時に 00:00:00 とみなす。重複指定は最後の指定を全体に適用する。
+- `axisFormat <形式>`: 軸ラベルの書式。省略時は `%Y-%m-%d`。トークンは `%Y`（4 桁年）、`%y`（2 桁年）、`%m`（2 桁月）、`%d`（2 桁日）、`%e`（空白詰め日）、`%b`（英語短縮月名）、`%B`（英語月名）、`%a`（英語短縮曜日）、`%H`（時）、`%M`（分）、`%S`（秒）、`%%`（`%` リテラル）。その他の `%X` は未対応構文エラー。月名・曜日は英語ロケールで固定する。重複指定は最後の指定を全体に適用する。
+- 除外日: `excludes <トークン>...` 行を複数指定でき、内容を加算する。トークンは `weekends`（土日）、英語の曜日名 `sunday`〜`saturday`（大文字小文字を無視）、`dateFormat` に従う日付。全 7 曜日を除外するとエラー。除外日は時間軸から幅 0 として圧縮され、曜日・日付の除外を反映した「稼働時間軸」でタスク期間と目盛りを計算する。
+  - 期間の単位は `ms` / `s` / `m` / `h` / `d` / `w`。小数点以下も可（ミリ秒へ四捨五入）。1 日 = 24 稼働時間、1 週 = 7 日。`M` / `y` は P1 として未対応エラー。
+  - タスク開始が除外日にあたる場合は、時刻を保ったまま次の稼働日へ進める。
+  - 期間は稼働時間軸の経過時間として加算する。明示的な終了日時はそのまま稼働時間軸へ写像する。
+- セクション: `section <名前>` で以降のタスクをグループ化する。名前は空にできない。最初の `section` より前のタスクは名前なしの既定セクションに属する。セクションは宣言順を保ち、タスクを持たないセクションもヘッダー行だけ描く。
+- タスク: `タイトル : メタデータ` を 1 行で書く。`:` は最初の 1 個を区切りとし、タイトルは空にできない。メタデータは `,` 区切りの空でない項目列。
+  - 先頭に任意でタグを複数指定できる（`done`、`active`、`crit`、`milestone`、大文字小文字を無視、任意の順・組み合わせ）。タグは他のメタデータより前に置く必要がある。
+  - タグの後ろの項目数は 1〜3。
+    - 1 項目: `<終了>`。開始は直前のタスクの終了（直前タスクがなければエラー）。
+    - 2 項目: `<開始>`、`<終了>`。
+    - 3 項目: `<タスクID>`、`<開始>`、`<終了>`。ID は `[A-Za-z_][A-Za-z0-9_-]*` で、同じ ID の重複はエラー。
+  - `<開始>` は `dateFormat` に従う明示日時、または `after <ID> [<ID>...]`。`after` はすでに宣言済みのタスク ID のみ参照でき、開始は参照タスクの終了の最大値になる（同じ ID の重複参照は最初の 1 回だけ依存関係に残す）。
+  - `<終了>` は期間（例: `3d`、`1.5d`、`4h`）、`dateFormat` に従う明示日時。`until <ID>` は P1 として未対応エラー。
+  - タスクはセクションをまたいで文書順に解決され、直前タスクはセクションをまたいだ直前のタスクとする。
+  - 期間が 0 のタスクは `milestone` タグがある場合だけ許す。マイルストーン以外は終了が開始より後でなければエラー。明示終了日時も同様。
+  - `after` による参照は依存矢印として描く。順序だけを暗黙に決める直前タスク由来の依存矢印は描かない。
+- タスクが 1 つもない図は `MermaidParseException`。
+
+#### 挙動の規定
+
+- 内容は上段の時間軸、左列のラベル列、右側のタイムラインで構成する。左列幅はタスク名・セクション名の最大幅 + 左右 12 px、最小 120 px。タイムライン幅は稼働日数 × 34 px を 360〜1400 px に収めた値とし、時間軸の両端に 24 px の内側余白を取る。
+- 行は文書順に、名前付きセクションのヘッダー行（セクション名を太字左揃え、テーマのクラスタ色の帯）とタスク行（タスク名を左揃え、行背景を交互に薄く塗る）を並べる。行の高さはテキストブロックに応じてタスクは最小 30 px、セクションは最小 24 px。
+- 時間軸は稼働時間軸上の等間隔な目盛りを自動選択し（ラベル幅とプロット幅から間隔を決め、最大 12 個程度）、目盛り線をタイムライン全体へ引き、`axisFormat` で整形したラベルを上段に置く。目盛りラベルはプロット領域からはみ出さないよう左右端で寄せる。
+- タスクバーは開始・終了を稼働時間軸で写像した位置に描く。通常はテーマのノード色、`done` は完了色、`active` は進行中色、`crit` はクリティカル色（未指定の塗りを置き換え、ストロークを強調）。`milestone` は開始位置（明示終了が同じでない場合も開始位置）に菱形を描く。
+- 依存矢印は先行タスクの終了位置（通常バーは右端、マイルストーンは菱形の右端）から後続タスクの開始位置（通常バーは左端、マイルストーンは菱形の左端）へ直角の折れ線で引き、後続側に開いた矢印を付ける。後続の開始が先行の終了直後の場合は後続バーの左上に回り込む。先行が複数あればそれぞれ描く。
+- レイアウトは次の不変条件を満たす。
+  - タスクバー・マイルストーン・軸ラベルを含む全要素がキャンバス内に収まる。
+  - タスクバーの左右端は開始・終了の写像位置と一致し、マイルストーンの中心は開始位置と一致する。
+  - タスク行・セクション行の矩形は互いに重ならず、タスクバーは対応する行の内側に収まる。
+- タスク名・セクション名は共通のテキスト正規化（`<br>` 改行、HTML タグ除去と警告、CJK・絵文字、XML エスケープ）に従う。
+- 資源上限（v0.3 で追加）: タスク数 1,000、稼働時間軸の日数換算で 36,500 日（100 年）。上限超過は `MermaidRenderException`。
+
+#### v0.3 の対象外（P1/P2）
+
+- `until` 依存、期間単位 `M` / `y`、未定義のタスク ID への前方参照（P1）
+- `tickInterval`、`weekend friday` / `weekend saturday`、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、`excludes weekdays`、`dateFormat X`（Unix 時刻）（P1）
+- タスク・セクションの CSS クラス／スタイル指定（`classDef`、`class`、`style`、`:::`、`click`、リンク）、インタラクティブ機能、アニメーション（P2）
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -583,6 +630,11 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | シーケンス図の参加者数 | 500 |
 | シーケンス図のイベント数（メッセージ、ノート、ブロック、アクティベーション指令の合計） | 10,000 |
 | 円グラフのスライス数 | 1,000 |
+| クラス図のクラス数・関係数 | 1,000・5,000 |
+| 状態図の状態数・遷移数 | 1,000・5,000 |
+| ER 図のエンティティ数・関係数 | 1,000・5,000 |
+| Gantt のタスク数 | 1,000 |
+| Gantt の稼働時間軸の日数換算 | 36,500 日（100 年） |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -644,7 +696,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 3 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 7 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 

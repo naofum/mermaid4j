@@ -305,7 +305,7 @@
 | [x] | M14-02 | Sankey 図のモデルとパーサーを実装する | M14-01 | 2 ヘッダー、CSV 解析（引用符・カンマ・`""`・改行・空白）、ノード初出順とリンク宣言順、値検証、自己リンク・閉路エラー、`DiagramType.SANKEY` と検出・パイプライン、上限を実装する |
 | [x] | M14-03 | Sankey 図のレイアウトと描画を実装する | M14-02 | DAG の層化、比例スケールと層内配置、ノード・ラベル・リボンの色と形状、重なりの回避、不変条件を実装する |
 | [x] | M14-04 | Sankey 図のテスト・スナップショット・ドキュメントを更新する | M14-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M14-05 | v0.13.0 を確定してリリースする | M14-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M14-05 | v0.13.0 を確定してリリースする | M14-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -313,6 +313,7 @@
 - **パーサー/モデル**: `internal.sankey` に `SankeyNode`・`SankeyLink`・`SankeyModel`・`SankeyParser` を追加。`DiagramType.SANKEY`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ノード 1,000・リンク 5,000）を配線した。CSV の引用符・`""`・複数行フィールド・空行、初出順ノード、宣言順リンク、正の有限数検証、自己リンク・閉路エラーを実装した。
 - **レイアウト/描画**: `SankeyLayout` で最長経路層、最大層合計を 360 px とする比例スケール、footprint と層内 12 px 間隔、層 0 左・その他右のラベル、`pieColors` ノードと始点色 35% の 3 次ベジェリボン、値を含むラベル背景を実装した。
 - **テスト・確認**: `SankeyRenderingTest`（4 件）、`SankeyParserTest`（4 件）、`SankeyLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 15 図種・90 並列描画・4 テーマへ、`PublicApiTest` を 15 図種へ、`Mermaid4jDiagramRendererTest` を 15 図種の生成・docx 統合へ更新した。`sankey-basic.svg` を追加（計 18 件）。`verify` 成功（core 274 テスト、アダプター 6 テスト）。`sankey` の PNG を目視確認し、`docs/PERFORMANCE.md` に Sankey（render 1.05 ms、2 倍 PNG 35.3 ms、521×441）と jar サイズ（core 約 694 KiB）を追記した。
+- **M14-05 完了**: バージョンを `0.13.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.13.0` は Maven Central への公開をスキップし（DECISIONS D-048）、タグ `0.13.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.14.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 
@@ -328,7 +329,7 @@
 | [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
-| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14 で実装（v0.13 開発版）。`xychart-beta`、`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
+| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14 で実装（v0.13）。`xychart-beta`、`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
 | [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |

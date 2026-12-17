@@ -1,8 +1,11 @@
 # 変更履歴
 
-## 0.3.0（開発中・未公開）
+## 0.3.0（2026-12-17）
 
-`0.3.0-SNAPSHOT` で `gantt` を追加し、主要 7 図種に対応しました。
+`gantt` を追加し、主要 7 図種に対応しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: GitHub Release / タグ `0.3.0`（Maven Central への公開は行っていません。Maven Central の最新公開版は `0.2.0` です）
 
 ### 追加
 

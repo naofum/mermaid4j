@@ -123,7 +123,7 @@
 | [x] | M4-03 | `gantt` のレイアウト・描画・テストを実装する | M4-02 | 時間軸、セクション帯、タスクバー、マイルストーン、依存矢印、完了・進行中・クリティカル表示、タイトル、CJK をテストし、スナップショットと PNG スモークを通す |
 | [x] | M4-04 | 主要 7 図種の回帰・性能・目視確認を行う | M4-03 | `flowchart` / `sequence` / `class` / `state` / `er` / `gantt` / `pie` のフィクスチャが全て通り、性能と jar サイズを再計測し、ギャラリーを目視確認する |
 | [x] | M4-05 | アダプターの優先度とフォールバックを再評価する | M4-04 | v0.3 時点の対応範囲で優先度を上げてよいか判断し、判断と理由を [DECISIONS.md](DECISIONS.md) に記録する。未対応図種が残る場合は明示指定を維持する |
-| [ ] | M4-06 | v0.3.0 のドキュメント更新とリリース準備をする | M4-05 | README、仕様、構文表、性能、変更履歴を更新し、受入確認のうえ `0.3.0` を公開する |
+| [x] | M4-06 | v0.3.0 のドキュメント更新とリリース準備をする | M4-05 | README、仕様、構文表、性能、変更履歴を更新し、受入確認のうえ `0.3.0` を公開する |
 
 ### 進捗メモ（2026-12-17）
 
@@ -132,7 +132,7 @@
 - **Gantt レイアウト**: `GanttLayout` が軸ラベル・目盛り線、セクション帯、交互行背景、タスクバー、マイルストーン菱形、状態別テーマ色（done / active / crit）、依存関係の折れ線＋開いた矢印を描画。`GanttRenderingTest`・`GanttParserTest`・`GanttLayoutTest` を追加し、スナップショット `gantt-basic` を追加（計 8 件）。ギャラリーの Gantt PNG を目視確認した。
 - **回帰・検証**: `verify` が成功（core 134 テスト、アダプター 6 テスト）。既存 6 図種のテスト・スナップショットに回帰なし。7 図種の並列描画・4 テーマ、md2doc4j の 7 図種入り docx（PNG 7 + SVG 7）を確認。性能は `docs/PERFORMANCE.md` に Gantt（render 3.42 ms、2 倍 PNG 428.9 ms、論理 1556×533）と jar サイズ（core 約 453 KiB）を追記した。
 - **M4-05 完了**: v0.3 でも未対応図種が残り、`DiagramRenderer.supports` が図種を判定できないため、アダプター優先度は 50 のまま維持する判断を DECISIONS D-026 に記録した。
-- **残作業（M4-06）**: README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG の v0.3 開発版向け更新は反映済み。残りは受入確認、バージョン確定、`0.3.0` のタグ付け・リリースワークフロー実行・Maven Central 公開確認。
+- **M4-06 完了**: バージョンを `0.3.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.3.0` は Maven Central への公開をスキップし（DECISIONS D-027）、タグ `0.3.0` と GitHub Release で確定する。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.4.0-SNAPSHOT`。
 
 ## バックログ（v0.3 以降）
 

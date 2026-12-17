@@ -170,3 +170,9 @@
 - **決定**: v0.3 で対応図種が 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に増えても、`Mermaid4jDiagramRenderer.priority()` は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）を維持する。
 - **理由**: Mermaid は 20 種類以上の図種を持ち、`md2doc4j` の `DiagramRenderer.supports` は言語名（`mermaid`）しか見ず、ソースの図種で対応可否を判定できない。優先度を `graaljs` より高くすると、`journey` / `gitGraph` / `mindmap` など未対応図種を含む文書で `mermaid4j` が選ばれて変換全体が失敗する。7 図種は主要な用途をカバーするが、未対応図種が残る間は明示指定（`--diagram-renderer mermaid4j` など）を推奨し、`graaljs` が同居すればそちらを優先する。
 - **再評価条件**: md2doc4j にソースの図種に応じたフォールバック SPI が追加された場合（バックログ B-14）、または未対応図種が十分に減った場合。判断を変える際はこの項目を更新する。
+
+## D-027 0.3.0 は Maven Central 公開をスキップする（決定）
+
+- **決定**: `0.3.0` はバージョン確定、タグ `0.3.0`、GitHub Release のみ行い、Maven Central（Sonatype Central Portal）へのアップロード・公開は行わない。POM のバージョンは `0.3.0` とし、リリース後は次の開発版 `0.4.0-SNAPSHOT` に進む。
+- **理由**: ユーザーの明示的な判断による。`0.3.0` は GitHub のタグとリリースノートからソース・ビルド成果物を利用できるようにし、Maven Central の最新公開版は `0.2.0` のままとする。
+- **影響**: README・SPEC・RELEASE に「Maven Central の最新公開版は `0.2.0`、`0.3.0` は GitHub Release 配布」と明記する。Central 公開用の `release` プロファイルやワークフローは将来のリリース向けに残す。

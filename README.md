@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.3.0-SNAPSHOT` では `gantt` を追加し、主要 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に対応しています（`0.3.0` の公開準備中）。
+> **状態**: v0.3.0 は 2026-12-17 に確定しました。主要 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に対応し、Maven Central への公開は行わず GitHub Release / タグ `0.3.0` で配布しています。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
 
-## 特徴（v0.3 開発版）
+## 特徴（v0.3）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -19,13 +19,13 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - `gantt`（日付書式・軸書式・除外日・セクション・タスク・依存関係・`done` / `active` / `crit` / `milestone`・完了／進行中／クリティカル表示）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は v0.3.0-SNAPSHOT で約 453 KiB（v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜4 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.3.0 で約 453 KiB（v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜4 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
 Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
 ## Maven 座標
 
-Maven Central から取得できます（`0.2.0`。`gantt` を含む `0.3.0` は `0.3.0-SNAPSHOT` として開発中です）。
+Maven Central から取得できる最新版は `0.2.0` です。`gantt` を含む `0.3.0` は Maven Central への公開をスキップしたため、GitHub Release（タグ `0.3.0`）からソースを取得してビルドして使います（例: `.\mvnw.cmd -DskipTests install`）。
 
 ```xml
 <dependency>
@@ -81,7 +81,7 @@ List<RenderWarning> warnings = diagram.warnings();
 - Maven プラグイン: `-Dmd2doc4j.diagramRenderer=mermaid4j`（または `<diagramRenderer>mermaid4j</diagramRenderer>`）
 - Java API: `Md2Docx.builder().diagramRenderer("mermaid4j").build()`
 
-現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.3 開発版では 7 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
+現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.3 では 7 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
 
 ## ビルド
 
@@ -99,7 +99,7 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.3 開発版）
+## 既知の制限（v0.3）
 
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt` です。`journey`、`gitGraph`、`mindmap`、`timeline` などは `UnsupportedDiagramException` になります。
 - フローチャートの入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID を端点とするエッジ、`click` リンク、HTML ラベル、Markdown 書式付きラベルは未対応です（`click` は警告して無視）。

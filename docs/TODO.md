@@ -251,7 +251,7 @@
 | [x] | M11-02 | `quadrantChart` のモデルとパーサーを実装する | M11-01 | ヘッダー、title、x-axis / y-axis（引用符・両側指定）、quadrant-1〜4、データ点の座標・クラス・直接スタイル、classDef、警告とエラー、`DiagramType.QUADRANTCHART` と検出・パイプライン、上限を実装する |
 | [x] | M11-03 | `quadrantChart` のレイアウトと描画を実装する | M11-02 | 480 px 以上のプロット領域、4 象限の塗り・外枠・十字線、リサイズと折り返し、軸ラベル・象限ラベル・点と点ラベル、色とスタイル優先順位、不変条件を実装する |
 | [x] | M11-04 | `quadrantChart` のテスト・スナップショット・ドキュメントを更新する | M11-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M11-05 | v0.10.0 を確定してリリースする | M11-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M11-05 | v0.10.0 を確定してリリースする | M11-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -259,7 +259,7 @@
 - **パーサー/モデル**: `internal.quadrant` に `QuadrantModel`・`QuadrantText`・`QuadrantPoint`・`QuadrantPointStyle`・`QuadrantParser` を追加。`DiagramType.QUADRANTCHART`、`DiagramDetector`、`MermaidPipeline`、`Limits`（データ点 1,000・クラス定義 200）を配線した。ヘッダー、`title` / `title:`、`x-axis` / `y-axis`（引用符・エスケープ・引用符外の `-->`）、`quadrant-1`〜`4`、`classDef` とデータ点の座標・クラス・直接スタイル、`STYLE_UNSUPPORTED` / `REFERENCE_UNKNOWN` 警告を実装した。
 - **レイアウト/描画**: `QuadrantLayout` で 480×480 px 以上のプロット領域と折り返しによる自動拡張、`pieColors` 0〜3 の 14% 混色による 4 象限、外枠・十字線、左余白付きの水平軸ラベル、象限ラベル、点の座標写像とデフォルト色・直接／クラススタイル優先順位、点ラベルの上下フォールバックとプロット内クランプ、非重複とキャンバス内包を実装した。
 - **テスト・確認**: `QuadrantChartRenderingTest`（7 件）、`QuadrantParserTest`（5 件）、`QuadrantLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 12 図種・72 並列描画・4 テーマへ、`PublicApiTest` を 12 図種へ、`Mermaid4jDiagramRendererTest` を 12 図種の生成・docx 統合へ更新した。`quadrant-basic.svg` を追加（計 15 件）。`verify` 成功（core 235 テスト、アダプター 6 テスト）。ギャラリーの `quadrant.png` を目視確認し、`docs/PERFORMANCE.md` に QuadrantChart（render 1.71 ms、2 倍 PNG 46.5 ms、584×579）と jar サイズ（core 約 599 KiB）を追記した。
-- **残作業（M11-05）**: `0.10.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M11-05 完了**: バージョンを `0.10.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.10.0` は Maven Central への公開をスキップし（DECISIONS D-042）、タグ `0.10.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.11.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

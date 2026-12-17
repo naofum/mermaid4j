@@ -179,7 +179,7 @@
 | [x] | M7-02 | `mindmap` のモデルとパーサーを実装する | M7-01 | インデント木、図形・ID・引用符付きラベル、重複 ID・ルート・深さ・ノード数エラー、P1 構文の明示エラー、`DiagramType.MINDMAP` と検出・パイプラインを実装する |
 | [x] | M7-03 | `mindmap` のレイアウトと描画を実装する | M7-02 | 6 図形の計測とパス、左右交互の整列ツリー、枝色とコントラスト文字色、深さ別エッジ太さ、3 次ベジェ曲線、不変条件を実装する |
 | [x] | M7-04 | `mindmap` のテスト・スナップショット・ドキュメントを更新する | M7-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M7-05 | v0.6.0 を確定してリリースする | M7-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M7-05 | v0.6.0 を確定してリリースする | M7-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-17）
 
@@ -187,7 +187,7 @@
 - **パーサー/モデル**: `internal.mindmap` に `MindmapModel`・`MindmapNode`・`MindmapShape`・`MindmapParser` を追加。`DiagramType.MINDMAP`、`DiagramDetector`、`MermaidPipeline`、`Limits`（ノード 1,000・深さ 100）を配線した。タブ 4 文字換算のインデント、浅い祖先への付け替え、明示 ID 重複・空ラベル・未閉鎖・余分な文字・不正図形・複数ルートを検証し、Markdown 文字列・`::icon`・`:::` を明示エラーにした。
 - **レイアウト/描画**: `MindmapLayout` で深さ別フォント、6 図形の寸法とパス、左右交互の副木配置（18 px 縦間隔・56 px 水平間隔）、ルートのテーマ色と枝の `pieColors` 循環、相対輝度による白／濃灰の文字色選択、子の深さ別 4 / 3 / 2 px の 3 次ベジェエッジを実装した。
 - **テスト・確認**: `MindmapRenderingTest`（6 件）、`MindmapParserTest`（5 件）、`MindmapLayoutTest`（3 件）を追加し、`RenderingRobustnessTest` を 8 図種・48 並列描画・4 テーマへ、`PublicApiTest` を 8 図種へ、`Mermaid4jDiagramRendererTest` を 8 図種の生成・docx 統合へ更新した。`mindmap-basic.svg` を追加（計 11 件）。`verify` 成功（core 172 テスト、アダプター 6 テスト）。ギャラリーの `mindmap.png` を目視確認し、`docs/PERFORMANCE.md` に Mindmap（render 2.78 ms、2 倍 PNG 312.2 ms、1085×262）と jar サイズ（core 約 519 KiB）を追記した。
-- **残作業（M7-05）**: `0.6.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+- **M7-05 完了**: バージョンを `0.6.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.6.0` は Maven Central への公開をスキップし（DECISIONS D-034）、タグ `0.6.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.7.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

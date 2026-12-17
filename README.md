@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.5.0 は 2026-12-17 に確定しました。主要 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に対応し、`flowchart` の P1 構文・入れ子サブグラフと `sequenceDiagram` の P1 構文を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.5.0` で配布しています（`0.4.0` / `0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.6.0-SNAPSHOT` では `mindmap` を追加しています。
+> **状態**: v0.6.0 は 2026-12-17 に確定しました。主要 8 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap`）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap` を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.6.0` で配布しています（`0.5.0` / `0.4.0` / `0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
 
-## 特徴（v0.6 開発版）
+## 特徴（v0.6）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -20,13 +20,13 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - `mindmap`（インデント階層、四角・角丸・円・雲・バースト・六角形の 6 図形、左右交互ツリー配置、枝ごとの色とコントラスト文字色、深さ別のエッジ太さ）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は v0.6 開発版で約 519 KiB（v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.6.0 で約 519 KiB（v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
 Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
 ## Maven 座標
 
-Maven Central から取得できる最新版は `0.2.0` です。`0.3.0`・`0.4.0`・`0.5.0` は Maven Central への公開をスキップしたため、GitHub Release（タグ `0.5.0` / `0.4.0` / `0.3.0`）からソースを取得してビルドして使います（例: `git checkout 0.5.0` のうえ `.\mvnw.cmd -DskipTests install`）。
+Maven Central から取得できる最新版は `0.2.0` です。`0.3.0`〜`0.6.0` は Maven Central への公開をスキップしたため、GitHub Release（タグ `0.6.0` / `0.5.0` / `0.4.0` / `0.3.0`）からソースを取得してビルドして使います（例: `git checkout 0.6.0` のうえ `.\mvnw.cmd -DskipTests install`）。
 
 ```xml
 <dependency>
@@ -100,7 +100,7 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.6 開発版）
+## 既知の制限（v0.6）
 
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap` です。`journey`、`gitGraph`、`timeline` などは `UnsupportedDiagramException` になります。
 - フローチャートの生 HTML ラベル、`<b>` などのインライン書式タグ、アイコン、`@{ shape: ... }` の新図形構文、collapsible subgraph は未対応です（`click` ライブラリ指定は警告して無視）。Markdown 文字列は太字・斜体・改行・折り返しの範囲に対応し、表やリンクなどは対象外です。

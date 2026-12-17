@@ -323,7 +323,7 @@
 | [x] | M15-02 | XY Chart のモデルとパーサーを実装する | M15-01 | 2 ヘッダーと向き、引用符付き／裸のテキスト、title、x-axis（カテゴリ・数値・自動）、y-axis（タイトル・範囲・自動）、bar / line と系列名・値検証・個数一致、点ラベルの P1 エラー、`DiagramType.XYCHART` と検出・パイプライン、上限を実装する |
 | [x] | M15-03 | XY Chart のレイアウトと描画を実装する | M15-02 | 縦横 2 方向のプロット領域、5 等分目盛りとグリッド・軸線、数値／カテゴリ写像、棒と折れ線、カテゴリラベルの間引き・折り返し、凡例、不変条件を実装する |
 | [x] | M15-04 | XY Chart のテスト・スナップショット・ドキュメントを更新する | M15-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M15-05 | v0.14.0 を確定してリリースする | M15-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M15-05 | v0.14.0 を確定してリリースする | M15-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-18）
 
@@ -331,6 +331,7 @@
 - **パーサー/モデル**: `internal.xychart` に `XychartText`・`XychartPlotKind`・`XychartPlot`・`XychartModel`・`XychartParser` を追加。`DiagramType.XYCHART`、`DiagramDetector`、`MermaidPipeline`、`Limits`（カテゴリ 1,000・系列 100・データ点数合計 10,000）を配線した。引用符付き／裸のテキスト、カテゴリ・数値・自動 x 軸、y 軸のタイトル・範囲・自動範囲、bar / line、系列名、値検証、個数一致、点ラベルの P1 エラーを実装した。
 - **レイアウト/描画**: `XychartLayout` で縦横 2 方向の 560×320 プロット、5 等分目盛りとグリッド、軸線と目盛り、数値／カテゴリ写像、ゼロ基準の棒グループ、折れ線、カテゴリラベルの間引きと折り返し、`pieColors` のプロット色、560 px 幅で折り返す凡例を実装した。
 - **テスト・確認**: `XychartRenderingTest`（4 件）、`XychartParserTest`（4 件）、`XychartLayoutTest`（5 件）を追加し、`RenderingRobustnessTest` を 16 図種・96 並列描画・4 テーマへ、`PublicApiTest` を 16 図種へ、`Mermaid4jDiagramRendererTest` を 16 図種の生成・docx 統合へ更新した。`xychart-basic.svg` を追加（計 19 件）。`verify` 成功（core 287 テスト、アダプター 6 テスト）。縦向き・横向きの `xychart` PNG を目視確認し、`docs/PERFORMANCE.md` に XY Chart（render 1.00 ms、2 倍 PNG 34.5 ms、625×498）と jar サイズ（core 約 722 KiB）を追記した。
+- **M15-05 完了**: バージョンを `0.14.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.14.0` は Maven Central への公開をスキップし（DECISIONS D-050）、タグ `0.14.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.15.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 
@@ -346,7 +347,7 @@
 | [x] | B-08 | `quadrantChart` を追加する | M11-01〜M11-04 で実装（軸ラベル、象限ラベル、データ点、直接スタイル・クラススタイル、0〜1 座標、折り返し、スナップショット） |
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
-| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15 で実装（v0.14 開発版）。`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
+| [ ] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）。`radar-beta`、`treemap-beta` を需要順に個別仕様化して実装する |
 | [ ] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta`、`architecture-beta`、`packet-beta`、`kanban` を需要順に個別仕様化して実装する |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |

@@ -26,13 +26,16 @@ public final class SequenceModel {
 
     private final String title;
     private final List<Participant> participants;
+    private final List<SeqBox> boxes;
     private final List<SeqEvent> events;
     private final Map<String, Integer> indexById;
     private final int headerLine;
 
-    SequenceModel(String title, List<Participant> participants, List<SeqEvent> events, int headerLine) {
+    SequenceModel(String title, List<Participant> participants, List<SeqBox> boxes, List<SeqEvent> events,
+                  int headerLine) {
         this.title = title;
         this.participants = List.copyOf(participants);
+        this.boxes = List.copyOf(boxes);
         this.events = List.copyOf(events);
         Map<String, Integer> map = new LinkedHashMap<>();
         for (Participant p : participants) {
@@ -48,6 +51,10 @@ public final class SequenceModel {
 
     public List<Participant> participants() {
         return participants;
+    }
+
+    public List<SeqBox> boxes() {
+        return boxes;
     }
 
     public List<SeqEvent> events() {

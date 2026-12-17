@@ -181,24 +181,132 @@ class SequenceRenderingTest {
     }
 
     @Test
-    void unsupportedP1SyntaxIsRejected() {
-        for (String source : List.of(
-                "sequenceDiagram\n  A->>B: x\n  critical foo\n    A->>B: y\n  end\n",
-                "sequenceDiagram\n  A->>B: x\n  break foo\n    A->>B: y\n  end\n",
-                "sequenceDiagram\n  box Aqua Group\n    participant A\n  end\n",
-                "sequenceDiagram\n  A->>B: x\n  rect rgb(0,0,0)\n    A->>B: y\n  end\n",
-                "sequenceDiagram\n  autonumber 10 5\n  A->>B: x\n",
-                "sequenceDiagram\n  A->>B: x\n  link A: Dashboard @ https://example.com\n".replace("  link A: Dashboard @ https://example.com\n", "  link A: Dashboard @ https://example.com\n") // link is ignored, see below
-        )) {
-            if (source.contains("link A:")) {
-                continue;
-            }
+    void rendersCriticalOptionBreakRectAndBox() throws Exception {
+        String source = """
+                sequenceDiagram
+                  box rgba(100, 149, 237, 0.2) フロントエンド
+                    participant A as 画面
+                    actor B as ユーザー
+                  end
+                  box BE
+                    participant S as API
+                  end
+                  A->>S: 通常
+                  rect rgba(0, 255, 0, 0.1)
+                    critical 接続確立
+                      S->>S: 接続
+                    option タイムアウト
+                      S-->>A: エラー
+                    end
+                    break 中断
+                      A->>B: 通知
+                    end
+                  end
+                  Note over A,B: メモ
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        Document doc = TestSupport.parse(d.svg());
+        String text = TestSupport.allText(doc);
+        assertThat(text).contains("フロントエンド", "BE", "画面", "ユーザー", "API", "通常",
+                "critical 接続確立", "option タイムアウト", "break 中断", "接続", "エラー", "通知", "メモ");
+        String svg = d.svg();
+        assertThat(svg).contains("fill=\"#6495ed\"").contains("fill-opacity=\"0.2\"")
+                .contains("fill=\"#00ff00\"").contains("fill-opacity=\"0.1\"");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(2.0), d.width() * 2, d.height() * 2);
+    }
+
+    @Test
+    void supportsBidirectionalArrowsAndDecimalAutonumber() throws Exception {
+        String source = """
+                sequenceDiagram
+                  autonumber 10 2.5
+                  A<<->>B: request
+                  B<<-->>A: response
+                  autonumber off
+                  A->>B: plain
+                  autonumber 0.1 0.2
+                  A->>B: first
+                  A->>B: second
+                  A<<->>A: loop
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        String text = TestSupport.allText(TestSupport.parse(d.svg()));
+        assertThat(text).contains("10. request", "12.5. response", "plain", "0.1. first", "0.3. second",
+                "0.5. loop");
+        assertThat(text).doesNotContain("15. plain");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(1.0), d.width(), d.height());
+    }
+
+    @Test
+    void supportsCreateAndDestroy() throws Exception {
+        String source = """
+                sequenceDiagram
+                  participant A as Alice
+                  A->>B: Hi
+                  create participant C as Worker
+                  A->>+C: Start
+                  create actor D as Donald
+                  C->>D: Work
+                  destroy C
+                  destroy D
+                  destroy B
+                  A->>A: done
+                """;
+        MermaidDiagram d = MermaidRenderer.create().render(source);
+        assertThat(d.warnings()).isEmpty();
+        String text = TestSupport.allText(TestSupport.parse(d.svg()));
+        assertThat(text).contains("Alice", "Hi", "Worker", "Start", "Donald", "Work", "done");
+        TestSupport.assertCompatibleSvg(d);
+        TestSupport.assertPng(d.png(2.0), d.width() * 2, d.height() * 2);
+    }
+
+    @Test
+    void invalidP1SequenceInputsAreRejected() {
+        List<String> invalid = List.of(
+                "sequenceDiagram\n  A->>B: x\n  create participant C\n  A->>B: y\n",
+                "sequenceDiagram\n  A->>B: x\n  create participant C\n  A->>B: y\n  A->>C: z\n",
+                "sequenceDiagram\n  participant C\n  A->>C: x\n  create participant C\n  A->>C: y\n",
+                "sequenceDiagram\n  A->>B: x\n  create participant C\n  C->>C: self\n",
+                "sequenceDiagram\n  A->>B: x\n  destroy X\n",
+                "sequenceDiagram\n  A->>B: x\n  destroy B\n  destroy B\n",
+                "sequenceDiagram\n  A->>B: x\n  destroy B\n  A->>B: y\n",
+                "sequenceDiagram\n  A->>B: x\n  destroy B\n  Note right of B: memo\n",
+                "sequenceDiagram\n  box G\n    box H\n      participant A\n    end\n  end\n",
+                "sequenceDiagram\n  box G\n    participant A\n    A->>A: x\n  end\n",
+                "sequenceDiagram\n  box G\n  end\n  A->>B: x\n",
+                "sequenceDiagram\n  participant A\n  box G\n    participant A\n  end\n  A->>B: x\n",
+                "sequenceDiagram\n  A->>B: x\n  rect notacolor\n    A->>B: y\n  end\n",
+                "sequenceDiagram\n  A->>B: x\n  rect rgb(0, 0, 0)\n    A->>B: y\n",
+                "sequenceDiagram\n  box G\n    participant A\n  A->>B: x\n",
+                "sequenceDiagram\n  autonumber -1\n  A->>B: x\n",
+                "sequenceDiagram\n  autonumber 1 0\n  A->>B: x\n",
+                "sequenceDiagram\n  autonumber 1.234\n  A->>B: x\n",
+                "sequenceDiagram\n  autonumber one two\n  A->>B: x\n",
+                "sequenceDiagram\n  A->>B: x\n  option y\n",
+                "sequenceDiagram\n  A->>B: x; B->>A: y\n",
+                "sequenceDiagram\n  Alice->>()Bob: x\n",
+                "sequenceDiagram\n  Alice()->>Bob: x\n",
+                "sequenceDiagram\n  A-|B: half\n"
+        );
+        for (String source : invalid) {
             assertThatThrownBy(() -> MermaidRenderer.create().render(source))
                     .as(source)
-                    .isInstanceOf(MermaidParseException.class)
-                    .hasMessageContaining("Unsupported syntax");
+                    .isInstanceOf(MermaidParseException.class);
         }
-        MermaidDiagram d = MermaidRenderer.create().render("sequenceDiagram\n  A->>B: x\n  link A: Dashboard @ https://example.com\n");
+        assertThatThrownBy(() -> MermaidRenderer.create().render("sequenceDiagram\n  A->>B: x\n  create participant C\n"))
+                .isInstanceOf(MermaidParseException.class)
+                .hasMessageContaining("create")
+                .satisfies(e -> assertThat(((MermaidParseException) e).line()).isEqualTo(3));
+    }
+
+    @Test
+    void linkDirectivesAreWarnedAndIgnored() throws Exception {
+        MermaidDiagram d = MermaidRenderer.create().render(
+                "sequenceDiagram\n  A->>B: x\n  link A: Dashboard @ https://example.com\n");
         assertThat(d.warnings()).extracting(RenderWarning::code).contains(WarningCodes.DIRECTIVE_IGNORED);
         assertThat(d.svg()).doesNotContain("https://example.com");
     }

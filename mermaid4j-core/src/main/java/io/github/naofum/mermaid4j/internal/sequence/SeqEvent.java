@@ -16,5 +16,5 @@
 package io.github.naofum.mermaid4j.internal.sequence;
 
 /** シーケンス図のイベント。 */
-public sealed interface SeqEvent permits SeqMessage, SeqNote, SeqActivation, SeqBlock {
+public sealed interface SeqEvent permits SeqMessage, SeqNote, SeqActivation, SeqBlock, SeqRect, SeqDestroy {
 }

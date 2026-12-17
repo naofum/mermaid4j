@@ -23,10 +23,11 @@ package io.github.naofum.mermaid4j.internal.sequence;
  * @param arrow          矢印
  * @param activation     矢印直後の {@code +} / {@code -}（なければ 0）
  * @param label          生のラベル
- * @param sequenceNumber 自動採番の番号（0 なら採番なし）
+ * @param sequenceNumber 自動採番の表示文字列（採番なしは null）
+ * @param createsTarget  {@code create} 直後の生成メッセージか
  * @param line           行
  * @param column         列
  */
 public record SeqMessage(int fromIndex, int toIndex, SeqArrow arrow, char activation, String label,
-                         int sequenceNumber, int line, int column) implements SeqEvent {
+                         String sequenceNumber, boolean createsTarget, int line, int column) implements SeqEvent {
 }

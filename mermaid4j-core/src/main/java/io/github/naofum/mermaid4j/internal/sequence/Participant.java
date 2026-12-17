@@ -22,8 +22,10 @@ package io.github.naofum.mermaid4j.internal.sequence;
  * @param id          ID
  * @param displayName 生の表示名
  * @param actor       actor（棒人間）か
+ * @param created     {@code create} で生成されるか
  * @param line        出現行
  * @param column      出現列
  */
-public record Participant(int index, String id, String displayName, boolean actor, int line, int column) {
+public record Participant(int index, String id, String displayName, boolean actor, boolean created, int line,
+                          int column) {
 }

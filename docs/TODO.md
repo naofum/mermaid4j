@@ -134,12 +134,30 @@
 - **M4-05 完了**: v0.3 でも未対応図種が残り、`DiagramRenderer.supports` が図種を判定できないため、アダプター優先度は 50 のまま維持する判断を DECISIONS D-026 に記録した。
 - **M4-06 完了**: バージョンを `0.3.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.3.0` は Maven Central への公開をスキップし（DECISIONS D-027）、タグ `0.3.0` と GitHub Release で確定する。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.4.0-SNAPSHOT`。
 
-## バックログ（v0.3 以降）
+## M5 Sequence P1 構文（v0.4）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M5-01 | Sequence の P1 仕様を追記する | M4-06 | `critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分、残る P1 の扱いを SPEC / SYNTAX / DECISIONS に定義する |
+| [x] | M5-02 | Sequence の P1 モデルとパーサーを実装する | M5-01 | 新ブロック・背景矩形・参加者グループ・生成/破棄・双方向矢印・小数付き自動採番を解析し、不正な組み合わせを明示エラーにする |
+| [x] | M5-03 | Sequence の P1 レイアウトと描画を実装する | M5-02 | 背景矩形・グループ帯・生成位置のボックス・破棄の X 終端・双方向矢印・数値書式を描画し、P0 の出力を変えない |
+| [x] | M5-04 | Sequence P1 のテスト・スナップショット・ドキュメントを更新する | M5-03 | 正常系・異常系・不変条件・決定性のテスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
+| [ ] | M5-05 | v0.4.0 を確定してリリースする | M5-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-17）
+
+- **仕様**: `docs/SYNTAX.md` §3・`docs/SPEC.md` §5.2 に P1 の構文・挙動・レイアウト不変条件を先に追記し、`docs/DECISIONS.md` に D-028（P0 の出力を変えずに背景・ライフサイクル・矢印・小数採番を追加する判断）を記録した。
+- **パーサー/モデル**: `BlockKind` に `CRITICAL` / `BREAK`、`SeqArrow` に `<<->>` / `<<-->>`、`Participant` に生成フラグ、`SeqMessage` に表示文字列の採番と生成メッセージフラグを追加。`SeqRect`・`SeqBox`・`SeqDestroy` を新設し、`SequenceParser` を共通コンテナスタックで再構成した。`box` 内の宣言制限、`create` 直後のメッセージ検証、破棄後の参照拒否、行中セミコロン・中央接続・半矢印の明示エラーを実装。
+- **レイアウト/描画**: `SequenceLayout` に `box` タイトル帯と列範囲背景、フレーム背景の背面に重ねる `rect` 背景、生成位置の参加者ボックスと生成メッセージ端点、破棄位置の X 印と下端ヘッダー省略、双方向矢印の両端マーカーを実装。背景・破棄が存在しない P0 入力のシーン順・座標・既存 8 スナップショットは不変。
+- **テスト・確認**: `SequenceRenderingTest`（P1 の正常系・異常系・リンク警告）と `SequenceP1LayoutTest`（生成/破棄位置・入れ子 `rect` の包含・背景の重なり順・両端矢印数）を追加し、`sequence-p1.svg` スナップショットを追加（計 9 件）。`verify` 成功（core 141 テスト、アダプター 6 テスト）。ギャラリーの `sequence-p1.png` を目視確認し、`docs/PERFORMANCE.md` に Sequence P1（render 3.19 ms、2 倍 PNG 59.6 ms、478×517）と jar サイズ（core 約 470 KiB）を追記した。
+- **残作業（M5-05）**: `0.4.0` のバージョン確定・タグ・GitHub Release（Maven Central 公開要否は指示待ち）。
+
+## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
 |---|---|---|---|
 | [ ] | B-01 | Flowchart の P1 構文を追加する | 入れ子サブグラフ、サブグラフ内 `direction`、サブグラフ ID へのエッジ、サブグラフのスタイル、エッジ ID、最小長、追加の双方向・円端・クロス端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr` |
-| [ ] | B-02 | Sequence の P1 構文を追加する | `critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分 |
+| [x] | B-02 | Sequence の P1 構文を追加する | M5-01〜M5-04 で実装（`critical` / `option`、`break`、`rect`、`box`、`create` / `destroy`、双方向矢印、`autonumber` の開始値・増分） |
 | [ ] | B-03 | 入れ子サブグラフ用の階層クラスタレイアウトを設計・実装する | クラスタの入れ子、方向、またぐエッジ、スタイルを扱えるようにし、[ARCHITECTURE.md](ARCHITECTURE.md) とテストを更新する |
 | [ ] | B-04 | `mindmap` を追加する | 仕様追記、ツリー／放射レイアウト、ノード形状、枝の太さ、アイコンなしの P0、スナップショット |
 | [ ] | B-05 | `journey` を追加する | セクション、タスク、スコア、アクター、顔アイコンなしの代替表示、仕様とテスト |

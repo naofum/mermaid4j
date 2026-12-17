@@ -15,12 +15,14 @@
  */
 package io.github.naofum.mermaid4j.internal.sequence;
 
-/** シーケンス図の P0 ブロック種別。 */
+/** シーケンス図のブロック種別。 */
 public enum BlockKind {
     LOOP("loop"),
     ALT("alt"),
     OPT("opt"),
-    PAR("par");
+    PAR("par"),
+    CRITICAL("critical"),
+    BREAK("break");
 
     private final String keyword;
 
@@ -30,5 +32,15 @@ public enum BlockKind {
 
     public String keyword() {
         return keyword;
+    }
+
+    /** 2 個目以降の区間に使うキーワード（区切りを持たない種別は null）。 */
+    public String separatorKeyword() {
+        return switch (this) {
+            case ALT -> "else";
+            case PAR -> "and";
+            case CRITICAL -> "option";
+            case LOOP, OPT, BREAK -> null;
+        };
     }
 }

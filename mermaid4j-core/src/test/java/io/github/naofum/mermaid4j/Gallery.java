@@ -76,6 +76,29 @@ public final class Gallery {
                   Note right of U: 再試行する
                   deactivate W
                 """);
+        samples.put("sequence-p1", """
+                sequenceDiagram
+                  autonumber 10 5
+                  box rgba(100, 149, 237, 0.2) フロントエンド
+                    participant A as 画面
+                    participant B as API
+                  end
+                  participant S as サービス
+                  rect rgba(0, 255, 0, 0.1)
+                    critical 接続確立
+                      A<<->>+B: 開始
+                    option タイムアウト
+                      B-->>-A: エラー
+                    end
+                    break 中断
+                      A->>A: 通知
+                    end
+                  end
+                  create participant W as Worker
+                  B->>W: 生成
+                  destroy W
+                  B->>S: 完了
+                """);
         samples.put("pie", """
                 pie showData
                   title 割合

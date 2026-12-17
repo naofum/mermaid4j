@@ -1,5 +1,31 @@
 # 変更履歴
 
+## 0.4.0（開発中・未公開）
+
+`0.4.0-SNAPSHOT` で `sequenceDiagram` の P1 構文を追加しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `sequenceDiagram`: `critical` / `option`、`break` ブロック
+  - `rect` による色付き背景矩形（入れ子は 8 px ずつ内側、`rgb()` / `rgba()` / `hsl()` / `hsla()` / 16 進 / CSS 基本色名 / `transparent`）
+  - `box` による参加者グループ（色・タイトル・上端のタイトル帯・背面の列範囲背景）
+  - `create participant` / `create actor` と `destroy`（生成位置の参加者ボックス、生成メッセージの端点、破棄位置の X 印、下端ヘッダーの省略、破棄後の参照エラー）
+  - 双方向矢印 `<<->>` / `<<-->>`（両端の矢印、自己メッセージの開始点矢印）
+  - `autonumber <開始値> [<増分>]`（小数 2 桁まで、`BigDecimal` で計算し末尾 0 を省略）
+  - セミコロンで区切った複数文・中央接続・半矢印を明示エラー
+  - 既存の P0 入力（`box` / `rect` / `create` / `destroy` なし）のシーン順・座標・SVG は不変（D-028）
+- テスト・ドキュメント
+  - core 141 テスト、アダプター 6 テスト。`SequenceRenderingTest` に P1 の正常系・異常系、`SequenceP1LayoutTest` に生成/破棄・背景・双方向矢印のレイアウト検証を追加
+  - 固定メトリクスの SVG スナップショットに `sequence-p1` を追加（計 9 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- `sequenceDiagram` のセミコロン複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラー）。
+- 未対応図種（`journey`、`gitGraph`、`mindmap`、`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+- Mermaid.js とのピクセル単位の一致は保証しません。フォントは同梱しません。
+
 ## 0.3.0（2026-12-17）
 
 `gantt` を追加し、主要 7 図種に対応しました。

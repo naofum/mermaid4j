@@ -2,16 +2,16 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.3.0 は 2026-12-17 に確定しました。主要 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に対応し、Maven Central への公開は行わず GitHub Release / タグ `0.3.0` で配布しています。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
+> **状態**: v0.3.0 は 2026-12-17 に確定しました。主要 7 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt`）に対応し、Maven Central への公開は行わず GitHub Release / タグ `0.3.0` で配布しています。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.4.0-SNAPSHOT` では `sequenceDiagram` の P1 構文を追加しています。
 
-## 特徴（v0.3）
+## 特徴（v0.4 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
 - **PNG 出力**: SVG を解析し直さず、同じシーングラフから Java2D で直接描画。ヘッドレス環境で動作
 - **対応図種**:
   - `flowchart` / `graph`（14 図形、P0 エッジ一式、フラットなサブグラフ、`classDef` / `style` / `linkStyle`）
-  - `sequenceDiagram`（参加者、8 種の矢印、アクティベーション、ノート、`loop` / `alt` / `opt` / `par`、自動採番）
+  - `sequenceDiagram`（参加者、10 種の矢印（双方向含む）、アクティベーション、ノート、`loop` / `alt` / `opt` / `par` / `critical` / `option` / `break`、`rect`、`box`、`create` / `destroy`、自動採番の開始値・増分）
   - `pie`（`showData`、タイトル、最大剰余法のパーセント、凡例、小さいスライスの外側ラベル）
   - `classDiagram` / `classDiagram-v2`（クラス・注釈・属性／メソッド・可視性・関係マーカー・多重度・ラベル）
   - `stateDiagram-v2` / `stateDiagram`（状態説明・開始／終了・遷移・自己遷移・入れ子複合状態・方向・ノート）
@@ -19,7 +19,7 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - `gantt`（日付書式・軸書式・除外日・セクション・タスク・依存関係・`done` / `active` / `crit` / `milestone`・完了／進行中／クリティカル表示）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は v0.3.0 で約 453 KiB（v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜4 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.4 開発版で約 470 KiB（v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜4 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
 Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
@@ -99,10 +99,11 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.3）
+## 既知の制限（v0.4 開発版）
 
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt` です。`journey`、`gitGraph`、`mindmap`、`timeline` などは `UnsupportedDiagramException` になります。
 - フローチャートの入れ子サブグラフ、サブグラフ内の `direction`、サブグラフ ID を端点とするエッジ、`click` リンク、HTML ラベル、Markdown 書式付きラベルは未対応です（`click` は警告して無視）。
+- シーケンス図のセミコロンで区切った複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラーになります）。`link` / `links` は警告して無視します。
 - クラス図の `namespace`・クラスエイリアス・`note`・ロリポップ関係・`cssClass` / `style` / `classDef`・自己関係、状態図の別スコープ間の遷移・`<<choice>>` / `<<fork>>` / `<<join>>`・並行状態・`note over`・状態スタイル・行末コメント、ER 図のエンティティエイリアス・基数の単語別名・`to` / `optionally to`・Markdown 書式・`:::class`・自己関係は未対応です（明示的な構文エラーになります）。
 - Gantt の `until`、期間単位 `M` / `y`、前方参照、`tickInterval`、`weekend` 設定、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、スタイルクラス・リンクは未対応です（明示的な構文エラーになります）。
 - フォントは同梱しません。SVG の見た目は閲覧環境のフォントに依存し、レイアウトの座標は Java2D が利用できるフォントに依存します。

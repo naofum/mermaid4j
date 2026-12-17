@@ -19,25 +19,30 @@ import java.util.List;
 
 /** シーケンス図のメッセージ矢印。 */
 public enum SeqArrow {
-    SOLID_NONE("->", false, SeqEnd.NONE),
-    DOTTED_NONE("-->", true, SeqEnd.NONE),
-    SOLID_ARROW("->>", false, SeqEnd.ARROW),
-    DOTTED_ARROW("-->>", true, SeqEnd.ARROW),
-    SOLID_CROSS("-x", false, SeqEnd.CROSS),
-    DOTTED_CROSS("--x", true, SeqEnd.CROSS),
-    SOLID_OPEN("-)", false, SeqEnd.OPEN),
-    DOTTED_OPEN("--)", true, SeqEnd.OPEN);
+    SOLID_NONE("->", false, SeqEnd.NONE, SeqEnd.NONE),
+    DOTTED_NONE("-->", true, SeqEnd.NONE, SeqEnd.NONE),
+    SOLID_ARROW("->>", false, SeqEnd.NONE, SeqEnd.ARROW),
+    DOTTED_ARROW("-->>", true, SeqEnd.NONE, SeqEnd.ARROW),
+    SOLID_CROSS("-x", false, SeqEnd.NONE, SeqEnd.CROSS),
+    DOTTED_CROSS("--x", true, SeqEnd.NONE, SeqEnd.CROSS),
+    SOLID_OPEN("-)", false, SeqEnd.NONE, SeqEnd.OPEN),
+    DOTTED_OPEN("--)", true, SeqEnd.NONE, SeqEnd.OPEN),
+    BIDIR_SOLID("<<->>", false, SeqEnd.ARROW, SeqEnd.ARROW),
+    BIDIR_DOTTED("<<-->>", true, SeqEnd.ARROW, SeqEnd.ARROW);
 
     public static final List<SeqArrow> LONGEST_FIRST = List.of(
-            DOTTED_ARROW, SOLID_ARROW, DOTTED_CROSS, SOLID_CROSS, DOTTED_OPEN, SOLID_OPEN, DOTTED_NONE, SOLID_NONE);
+            BIDIR_DOTTED, BIDIR_SOLID, DOTTED_ARROW, SOLID_ARROW, DOTTED_CROSS, SOLID_CROSS, DOTTED_OPEN, SOLID_OPEN,
+            DOTTED_NONE, SOLID_NONE);
 
     private final String token;
     private final boolean dotted;
+    private final SeqEnd start;
     private final SeqEnd end;
 
-    SeqArrow(String token, boolean dotted, SeqEnd end) {
+    SeqArrow(String token, boolean dotted, SeqEnd start, SeqEnd end) {
         this.token = token;
         this.dotted = dotted;
+        this.start = start;
         this.end = end;
     }
 
@@ -49,6 +54,12 @@ public enum SeqArrow {
         return dotted;
     }
 
+    /** 送信元側の終端記号。 */
+    public SeqEnd start() {
+        return start;
+    }
+
+    /** 送信先側の終端記号。 */
     public SeqEnd end() {
         return end;
     }

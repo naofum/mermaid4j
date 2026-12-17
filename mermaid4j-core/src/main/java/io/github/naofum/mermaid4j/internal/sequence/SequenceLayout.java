@@ -16,6 +16,7 @@
 package io.github.naofum.mermaid4j.internal.sequence;
 
 import io.github.naofum.mermaid4j.RenderWarning;
+import io.github.naofum.mermaid4j.internal.color.Rgba;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
 import io.github.naofum.mermaid4j.internal.config.RenderContext;
@@ -81,10 +82,14 @@ public final class SequenceLayout {
     private final List<MessageRender> messageRenders = new ArrayList<>();
     private final List<NoteRender> noteRenders = new ArrayList<>();
     private final List<FrameRender> frameRenders = new ArrayList<>();
+    private final List<RectRender> rectRenders = new ArrayList<>();
+    private final List<BoxRender> boxRenders = new ArrayList<>();
     private final List<List<ActiveBar>> activeStacks = new ArrayList<>();
     private final List<ActivationRecord> activationRecords = new ArrayList<>();
     private double[] centers;
     private double headerRowHeight;
+    private double topBand;
+    private double headerTop;
 
     private SequenceLayout(SequenceModel model, RenderContext ctx) {
         this.model = model;
@@ -119,11 +124,15 @@ public final class SequenceLayout {
             parts.get(i).centerX = centers[i];
             activeStacks.add(new ArrayList<>());
         }
+        prepareBoxes();
         Cursor cursor = new Cursor();
-        cursor.y = headerRowHeight + TOP_GAP;
+        cursor.y = headerTop + headerRowHeight + TOP_GAP;
         layoutEvents(model.events(), 0, cursor);
         double closeY = cursor.y;
         for (int i = 0; i < n; i++) {
+            if (parts.get(i).destroyed) {
+                continue;
+            }
             while (!activeStacks.get(i).isEmpty()) {
                 deactivate(i, closeY, 0, 0, true);
             }
@@ -134,19 +143,53 @@ public final class SequenceLayout {
 
         List<SceneNode> scene = new ArrayList<>();
         List<SceneNode> frameLabelGroups = new ArrayList<>();
+        // 0. 参加者グループ（最も背面）
+        for (BoxRender br : boxRenders) {
+            scene.add(renderBox(br, totalHeight));
+        }
         // 1. フレーム（背景と区切り線は背面、ヘッダー・区切りラベルは前面）
         for (FrameRender f : frameRenders) {
             scene.add(renderFrameBackground(f));
             renderFrameLabels(f, frameLabelGroups);
         }
+        // 1.5 背景矩形
+        for (RectRender rr : rectRenders) {
+            scene.add(renderRect(rr));
+        }
         // 2. ライフライン
         List<SceneNode> lifelines = new ArrayList<>();
         Stroke lifeStroke = new Stroke(palette.actorStroke(), 0.85, 1.2, List.of(5.0, 5.0), LineCap.BUTT, LineJoin.MITER);
+        List<SceneNode> destroyNodes = new ArrayList<>();
+        Stroke destroyStroke = new Stroke(palette.line(), 1.0, 1.5, List.of(), LineCap.ROUND, LineJoin.ROUND);
         for (int i = 0; i < n; i++) {
-            Path p = Path.builder().moveTo(centers[i], headerRowHeight).lineTo(centers[i], bottomStart).build();
-            lifelines.add(new PathNode(p, null, lifeStroke));
+            PartLayout p = parts.get(i);
+            double startY;
+            if (p.created) {
+                double halfH = p.actor ? p.actorH / 2.0 : p.boxH / 2.0;
+                startY = p.createCenterY + halfH;
+            } else {
+                startY = headerTop + headerRowHeight;
+            }
+            double endY = p.destroyed ? p.destroyY : bottomStart;
+            if (endY > startY) {
+                Path path = Path.builder().moveTo(centers[i], startY).lineTo(centers[i], endY).build();
+                lifelines.add(new PathNode(path, null, lifeStroke));
+            }
+            if (p.destroyed) {
+                double arm = 4.5;
+                Path cross = Path.builder()
+                        .moveTo(centers[i] - arm, p.destroyY - arm).lineTo(centers[i] + arm, p.destroyY + arm)
+                        .moveTo(centers[i] - arm, p.destroyY + arm).lineTo(centers[i] + arm, p.destroyY - arm)
+                        .build();
+                destroyNodes.add(new PathNode(cross, null, destroyStroke));
+            }
         }
-        scene.add(Group.of(lifelines));
+        if (!lifelines.isEmpty()) {
+            scene.add(Group.of(lifelines));
+        }
+        if (!destroyNodes.isEmpty()) {
+            scene.add(Group.of(destroyNodes));
+        }
         // 3. アクティベーションバー
         List<ActivationRecord> sorted = new ArrayList<>(activationRecords);
         sorted.sort(Comparator.comparingDouble((ActivationRecord a) -> a.startY).thenComparingInt(a -> a.depth));
@@ -171,14 +214,74 @@ public final class SequenceLayout {
         scene.addAll(frameLabelGroups);
         // 6. 参加者ヘッダー（上下）
         for (PartLayout p : parts) {
-            scene.add(renderParticipant(p, 0.0, headerRowHeight));
+            if (!p.created) {
+                scene.add(renderParticipant(p, headerTop, headerRowHeight));
+            }
         }
         for (PartLayout p : parts) {
-            scene.add(renderParticipant(p, bottomStart, headerRowHeight));
+            if (p.created) {
+                scene.add(renderCreatedParticipant(p));
+            }
+        }
+        for (PartLayout p : parts) {
+            if (!p.destroyed) {
+                scene.add(renderParticipant(p, bottomStart, headerRowHeight));
+            }
         }
         DiagramLayout layout = SceneOps.normalize(scene);
         // 高さがヘッダー・イベントを十分含むことを保証（SceneOps.normalize は外接矩形ベース）
         return layout;
+    }
+
+    private void prepareBoxes() {
+        topBand = 0.0;
+        for (SeqBox box : model.boxes()) {
+            ctx.checkDeadline();
+            BoxRender br = new BoxRender();
+            br.box = box;
+            int first = box.participantIndices().get(0);
+            int last = box.participantIndices().get(box.participantIndices().size() - 1);
+            for (int idx : box.participantIndices()) {
+                first = Math.min(first, idx);
+                last = Math.max(last, idx);
+            }
+            br.left = centers[first] - parts.get(first).headerW / 2.0 - 10.0;
+            br.right = centers[last] + parts.get(last).headerW / 2.0 + 10.0;
+            if (!box.title().isEmpty()) {
+                double maxWidth = Math.max(60.0, br.right - br.left - 20.0);
+                List<String> lines = LabelNormalizer.normalize(box.title(), box.line(), box.column(), warnings,
+                        measurer, blockFont, maxWidth);
+                br.titleBlock = TextBlock.measure(measurer, blockFont, lines);
+                topBand = Math.max(topBand, br.titleBlock.height() + 8.0);
+            }
+            boxRenders.add(br);
+        }
+        headerTop = topBand;
+    }
+
+    private SceneNode renderBox(BoxRender br, double totalHeight) {
+        List<SceneNode> items = new ArrayList<>();
+        Rgba color = br.box.color();
+        double w = br.right - br.left;
+        if (color == null) {
+            Stroke stroke = new Stroke(palette.actorStroke(), 0.6, 1.0, List.of(4.0, 3.0), LineCap.ROUND,
+                    LineJoin.ROUND);
+            items.add(RectNode.rounded(br.left, 0.0, w, totalHeight, 4.0, null, stroke));
+        } else if (color.alpha() > 0.0) {
+            Stroke stroke = new Stroke(palette.actorStroke(), 0.4, 1.0, List.of(), LineCap.ROUND, LineJoin.ROUND);
+            items.add(RectNode.rounded(br.left, 0.0, w, totalHeight, 4.0, Fill.of(color), stroke));
+        }
+        if (br.titleBlock != null) {
+            items.add(TextNode.fromBlock(br.left + 10.0, 4.0, Anchor.START, br.titleBlock, blockFont, fontFamily,
+                    Fill.of(palette.text())));
+        }
+        return items.isEmpty() ? Group.of(List.of()) : Group.of(items);
+    }
+
+    private SceneNode renderRect(RectRender rr) {
+        double w = Math.max(1.0, rr.right - rr.left);
+        double h = Math.max(1.0, rr.bottom - rr.top);
+        return Group.of(List.of(RectNode.plain(rr.left, rr.top, w, h, Fill.of(rr.rect.color()), null)));
     }
 
     // ---- preparation ----
@@ -192,6 +295,7 @@ public final class SequenceLayout {
                     baseFont, 0);
             pl.nameBlock = TextBlock.measure(measurer, baseFont, pl.nameLines);
             pl.actor = p.actor();
+            pl.created = p.created();
             pl.boxW = Math.max(60.0, pl.nameBlock.width() + 24.0);
             pl.boxH = Math.max(34.0, pl.nameBlock.height() + 14.0);
             pl.actorW = Math.max(56.0, Math.max(26.0, pl.nameBlock.width()) + 12.0);
@@ -208,7 +312,7 @@ public final class SequenceLayout {
             if (ev instanceof SeqMessage m) {
                 List<String> lines = LabelNormalizer.normalize(m.label(), m.line(), m.column(), warnings, measurer,
                         msgFont, 0);
-                if (m.sequenceNumber() > 0) {
+                if (m.sequenceNumber() != null) {
                     List<String> nl = new ArrayList<>(lines);
                     String first = nl.get(0);
                     nl.set(0, first.isEmpty() ? m.sequenceNumber() + "." : m.sequenceNumber() + ". " + first);
@@ -223,6 +327,8 @@ public final class SequenceLayout {
                 for (SeqBranch br : block.branches()) {
                     prepareLabels(br.events());
                 }
+            } else if (ev instanceof SeqRect rect) {
+                prepareLabels(rect.events());
             }
         }
     }
@@ -299,6 +405,8 @@ public final class SequenceLayout {
                 for (SeqBranch br : block.branches()) {
                     changed |= collectGapDeficits(br.events(), gaps);
                 }
+            } else if (ev instanceof SeqRect rect) {
+                changed |= collectGapDeficits(rect.events(), gaps);
             }
         }
         return changed;
@@ -344,8 +452,50 @@ public final class SequenceLayout {
                 }
             } else if (ev instanceof SeqBlock block) {
                 layoutBlock(block, depth, cur);
+            } else if (ev instanceof SeqRect rect) {
+                layoutRect(rect, depth, cur);
+            } else if (ev instanceof SeqDestroy destroy) {
+                layoutDestroy(destroy, cur);
             }
         }
+    }
+
+    private void layoutRect(SeqRect rect, int depth, Cursor cur) {
+        double inset = Math.min(depth * 8.0, 40.0);
+        double baseLeft = centers[0] - 34.0;
+        double baseRight = centers[n - 1] + 34.0;
+        double left = baseLeft + inset;
+        double right = baseRight - inset;
+        if (right - left < 100.0) {
+            left = baseLeft;
+            right = baseRight;
+        }
+        RectRender rr = new RectRender();
+        rr.rect = rect;
+        rr.left = left;
+        rr.right = right;
+        rr.top = cur.y;
+        rectRenders.add(rr);
+        cur.y += 2.0;
+        layoutEvents(rect.events(), depth + 1, cur);
+        cur.y += 4.0;
+        rr.bottom = Math.max(cur.y, rr.top + 4.0);
+    }
+
+    private void layoutDestroy(SeqDestroy destroy, Cursor cur) {
+        int idx = destroy.participantIndex();
+        PartLayout p = parts.get(idx);
+        double y = cur.y + 6.0;
+        if (p.created) {
+            double halfH = p.actor ? p.actorH / 2.0 : p.boxH / 2.0;
+            y = Math.max(y, p.createCenterY + halfH + 8.0);
+        }
+        p.destroyed = true;
+        p.destroyY = y;
+        while (!activeStacks.get(idx).isEmpty()) {
+            deactivate(idx, y, destroy.line(), destroy.column(), true);
+        }
+        cur.y = y + 10.0;
     }
 
     private void layoutMessage(SeqMessage m, Cursor cur) {
@@ -379,6 +529,9 @@ public final class SequenceLayout {
             deactivate(m.fromIndex(), arrowY, m.line(), m.column(), false);
         } else if (m.activation() == '+') {
             activate(m.toIndex(), arrowY);
+        }
+        if (m.createsTarget()) {
+            parts.get(m.toIndex()).createCenterY = arrowY;
         }
         MessageRender r = new MessageRender();
         r.message = m;
@@ -457,7 +610,7 @@ public final class SequenceLayout {
         for (int bi = 0; bi < branches.size(); bi++) {
             SeqBranch br = branches.get(bi);
             if (bi > 0) {
-                String kw = block.kind() == BlockKind.ALT ? "else" : "and";
+                String kw = block.kind().separatorKeyword();
                 String sepText = kw + (br.label().isEmpty() ? "" : " " + br.label());
                 List<String> sepLines = LabelNormalizer.normalize(sepText, block.line(), block.column(), warnings,
                         measurer, blockFont, Math.max(80.0, f.right - f.left - 24.0));
@@ -554,11 +707,24 @@ public final class SequenceLayout {
             double bottom = r.loopBottom;
             double ext = x + LOOP_WIDTH;
             Path raw = Path.builder().moveTo(x, top).cubicTo(ext, top, ext, bottom, x, bottom).build();
-            double backoff = markerBackoff(m.arrow().end());
-            Path linePath = backoff > 0 ? PathUtils.trimEnd(raw, backoff) : raw;
+            Path linePath = raw;
+            double endBackoff = markerBackoff(m.arrow().end());
+            if (endBackoff > 0) {
+                linePath = PathUtils.trimEnd(linePath, endBackoff);
+            }
+            double startBackoff = markerBackoff(m.arrow().start());
+            if (startBackoff > 0) {
+                linePath = PathUtils.trimStart(linePath, startBackoff);
+            }
             items.add(new PathNode(linePath, null, stroke));
-            double[] t = PathUtils.tangentAtEnd(raw);
-            items.addAll(markerNodes(new Pt(x, bottom), t[0], t[1], m.arrow().end(), stroke));
+            if (m.arrow().start() != SeqEnd.NONE) {
+                double[] ts = PathUtils.tangentAtStart(raw);
+                items.addAll(markerNodes(new Pt(x, top), -ts[0], -ts[1], m.arrow().start(), stroke));
+            }
+            if (m.arrow().end() != SeqEnd.NONE) {
+                double[] t = PathUtils.tangentAtEnd(raw);
+                items.addAll(markerNodes(new Pt(x, bottom), t[0], t[1], m.arrow().end(), stroke));
+            }
             if (hasText(r.block)) {
                 items.add(TextNode.fromBlock(r.labelX + shift, r.labelTop, Anchor.START, r.block, msgFont, fontFamily,
                         Fill.of(palette.text())));
@@ -574,18 +740,22 @@ public final class SequenceLayout {
                 x1 = dir > 0 ? fromExtent[1] : fromExtent[0];
             }
             double x2 = toCenter;
-            double[] toExtent = activeExtent(m.toIndex(), y);
-            if (toExtent != null) {
-                x2 = dir > 0 ? toExtent[0] : toExtent[1];
+            if (m.createsTarget()) {
+                double halfW = parts.get(m.toIndex()).headerW / 2.0;
+                x2 = dir > 0 ? toCenter - halfW : toCenter + halfW;
+            } else {
+                double[] toExtent = activeExtent(m.toIndex(), y);
+                if (toExtent != null) {
+                    x2 = dir > 0 ? toExtent[0] : toExtent[1];
+                }
             }
-            double lineEnd = x2;
-            if (m.arrow().end() == SeqEnd.CROSS) {
-                lineEnd = x2 - dir * 5.0;
-            } else if (m.arrow().end() == SeqEnd.OPEN) {
-                lineEnd = x2 - dir * 8.0;
-            }
-            Path lp = Path.builder().moveTo(x1, y).lineTo(lineEnd, y).build();
+            double lineStart = x1 + dir * markerBackoff(m.arrow().start());
+            double lineEnd = x2 - dir * markerBackoff(m.arrow().end());
+            Path lp = Path.builder().moveTo(lineStart, y).lineTo(lineEnd, y).build();
             items.add(new PathNode(lp, null, stroke));
+            if (m.arrow().start() != SeqEnd.NONE) {
+                items.addAll(markerNodes(new Pt(x1, y), -dir, 0.0, m.arrow().start(), stroke));
+            }
             if (m.arrow().end() != SeqEnd.NONE) {
                 items.addAll(markerNodes(new Pt(x2, y), dir, 0.0, m.arrow().end(), stroke));
             }
@@ -705,8 +875,15 @@ public final class SequenceLayout {
     }
 
     private SceneNode renderParticipant(PartLayout p, double rowTop, double rowHeight) {
+        return renderParticipantTop(p, rowTop + (rowHeight - p.headerH) / 2.0);
+    }
+
+    private SceneNode renderCreatedParticipant(PartLayout p) {
+        return renderParticipantTop(p, p.createCenterY - p.headerH / 2.0);
+    }
+
+    private SceneNode renderParticipantTop(PartLayout p, double top) {
         List<SceneNode> items = new ArrayList<>();
-        double top = rowTop + (rowHeight - p.headerH) / 2.0;
         double cx = p.centerX;
         Stroke actorStroke = new Stroke(palette.actorStroke(), 1.0, 1.5, List.of(), LineCap.ROUND, LineJoin.ROUND);
         Fill actorFill = Fill.of(palette.actorFill());
@@ -756,6 +933,25 @@ public final class SequenceLayout {
         double actorW;
         double actorH;
         double centerX;
+        boolean created;
+        boolean destroyed;
+        double createCenterY;
+        double destroyY;
+    }
+
+    private static final class RectRender {
+        SeqRect rect;
+        double left;
+        double right;
+        double top;
+        double bottom;
+    }
+
+    private static final class BoxRender {
+        SeqBox box;
+        double left;
+        double right;
+        TextBlock titleBlock;
     }
 
     private static final class MessageRender {

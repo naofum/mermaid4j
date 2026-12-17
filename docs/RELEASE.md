@@ -47,7 +47,7 @@ Set-Clipboard -Value ' '
 
 1. GitHub の **Actions → release → Run workflow** を開く。
 2. 最初は `dry_run` を `true` のまま実行する。テスト、GPG 署名、Central バンドルの組み立て（`-DskipUpload=true`）が行われ、`central-bundle-<version>` がワークフロー成果物に保存される。アップロードはされない。
-3. 成功したら、`dry_run` を `false`、`confirm_version` に POM のバージョン（例: `0.1.0`）を入力して実行する。`confirm_version` が一致しない場合や `-SNAPSHOT` の場合はアップロード前に停止する。
+3. 成功したら、`dry_run` を `false`、`confirm_version` に POM のバージョン（例: `0.2.0`）を入力して実行する。`confirm_version` が一致しない場合や `-SNAPSHOT` の場合はアップロード前に停止する。
 4. ワークフローは `-P release clean deploy` を実行し、`autoPublish=false`・`waitUntil=validated` で Central Portal へのアップロードと検証待ちまで行う。**公開はまだされない。**
 5. [Central Portal](https://central.sonatype.com) の **Deployments** で deployment 名 `mermaid4j <version>` の内容を確認し、**Publish** を押す。
 
@@ -70,32 +70,32 @@ Remove-Item Env:MAVEN_GPG_PASSPHRASE
 ## 4. Central Portal での公開
 
 1. https://central.sonatype.com の **Deployments** を開く。
-2. deployment 名 `mermaid4j 0.1.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
+2. deployment 名 `mermaid4j 0.2.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
 3. 問題がなければ **Publish** を押す。内容に誤りがあれば **Drop** して修正版を再アップロードする（Maven Central では公開後の削除・上書きはできない）。
 4. 数分〜数十分後に Maven Central の下記 URL で成果物が見えることを確認する。
-   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.1.0/
-   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-md2doc4j/0.1.0/
+   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.2.0/
+   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-md2doc4j/0.2.0/
 
 ## 5. タグと次の開発版
 
 公開を確認したら、タグを付けて次の開発版に進みます。
 
 ```powershell
-git tag 0.1.0
-git push origin main 0.1.0
+git tag 0.2.0
+git push origin main 0.2.0
 
-# 次の開発版（例: 0.2.0-SNAPSHOT）へ
-.\mvnw.cmd -B versions:set -DnewVersion=0.2.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
-git commit -am "0.2.0-SNAPSHOT"
+# 次の開発版（例: 0.3.0-SNAPSHOT）へ
+.\mvnw.cmd -B versions:set -DnewVersion=0.3.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
+git commit -am "0.3.0-SNAPSHOT"
 git push origin main
 ```
 
-- タグは公開したコミット（`0.1.0` のバージョンでビルド・公開したコミット）に付ける。
-- README の「状態」と Maven 座標のバージョンを公開版に合わせ、GitHub Release（タグ `0.1.0`）に変更履歴を添える。
+- タグは公開したコミット（`0.2.0` のバージョンでビルド・公開したコミット）に付ける。
+- README の「状態」と Maven 座標のバージョンを公開版に合わせ、GitHub Release（タグ `0.2.0`）に変更履歴を添える。
 
 ## 6. リリース後チェックリスト
 
-- [x] `io.github.naofum.mermaid4j:mermaid4j-core:0.1.0` を空のローカルリポジトリから取得できる
-- [x] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.1.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
-- [x] `docs/TODO.md` の M2-16 / M2-17 を更新し、進捗メモを最新にする
-- [x] タグ `0.1.0` を push し、GitHub Release を作成する
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.2.0` を空のローカルリポジトリから取得できる
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.2.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
+- [ ] `docs/TODO.md` の M3-10 を更新し、進捗メモを最新にする
+- [ ] タグ `0.2.0` を push し、GitHub Release を作成する

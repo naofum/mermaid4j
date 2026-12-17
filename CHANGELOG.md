@@ -1,8 +1,8 @@
 # 変更履歴
 
-## 0.2.0（開発中・未公開）
+## 0.2.0（2026-12-17）
 
-`0.2.0-SNAPSHOT` で `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しました。正式な公開日と公開確認はリリース作業時に更新します。
+`classDiagram`、`stateDiagram-v2`、`erDiagram` を追加し、6 図種に対応しました。
 
 ### 追加
 

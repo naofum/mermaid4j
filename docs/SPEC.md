@@ -1,10 +1,10 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0` で公開済みで、現在は v0.2（開発版 `0.2.0-SNAPSHOT`）で `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.2 では `classDiagram`、`stateDiagram-v2`、`erDiagram` を追加しました。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.2.0`（開発版 `0.2.0-SNAPSHOT`）
+- 対象バージョン: `0.2.0`
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
 - 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`
 - 将来の図種（`gantt` など）は §14 で概要のみ示す

@@ -39,11 +39,11 @@ class PublicApiTest {
     }
 
     @Test
-    void supportedTypesAreAllNineAndImmutable() {
+    void supportedTypesAreAllTenAndImmutable() {
         MermaidRenderer r = MermaidRenderer.create();
         assertThat(r.supportedTypes()).containsExactlyInAnyOrder(DiagramType.FLOWCHART, DiagramType.SEQUENCE,
                 DiagramType.PIE, DiagramType.CLASS, DiagramType.STATE, DiagramType.ER, DiagramType.GANTT,
-                DiagramType.MINDMAP, DiagramType.JOURNEY);
+                DiagramType.MINDMAP, DiagramType.JOURNEY, DiagramType.GITGRAPH);
         assertThatThrownBy(() -> r.supportedTypes().add(DiagramType.PIE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }

@@ -38,5 +38,7 @@ public enum DiagramType {
     /** {@code mindmap}。 */
     MINDMAP,
     /** {@code journey}。 */
-    JOURNEY
+    JOURNEY,
+    /** {@code gitGraph}。 */
+    GITGRAPH
 }

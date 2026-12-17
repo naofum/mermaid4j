@@ -1,13 +1,13 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8 開発版（`0.8.0-SNAPSHOT`）では `gitGraph` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.7.0`
+- 対象バージョン: `0.8.0-SNAPSHOT`（直前の確定版は `0.7.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
-- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`
-- 将来の図種（`journey`、`gitGraph` など）は §14 で概要のみ示す
+- 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`
+- 将来の図種（`timeline` など）は §14 で概要のみ示す
 
 ## 2. 用語と適合レベル
 
@@ -34,7 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK` |
-| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`。将来のバージョンで値が追加され得る |
+| `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
 | `MermaidParseException` | MermaidException | 図の構文エラー。`line`、`column`（1 始まり）を持つ |
@@ -145,8 +145,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `flowchart` または `graph`（大文字小文字を無視）→ `FLOWCHART`
 - `sequenceDiagram`（大文字小文字を無視）→ `SEQUENCE`
 - `pie`（大文字小文字を無視）→ `PIE`
-- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`（いずれも大文字小文字を無視）
-- 代表的な未対応図種キーワード（`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
+- `classDiagram` / `classDiagram-v2` → `CLASS`、`stateDiagram` / `stateDiagram-v2` → `STATE`、`erDiagram` → `ER`、`gantt` → `GANTT`、`mindmap` → `MINDMAP`、`journey` → `JOURNEY`、`gitGraph` → `GITGRAPH`（いずれも大文字小文字を無視）
+- 代表的な未対応図種キーワード（`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk` など）→ `UnsupportedDiagramException`
 - それ以外 → `MermaidParseException`（図種を認識できない）
 
 ### 4.5 タイトル
@@ -505,6 +505,40 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 顔アイコン（絵文字）、アクターアイコン（P1。代替表示のみ）
 - `click` / リンク、テーマ変数の詳細指定、アニメーション（P2）
 
+### 5.11 GitGraph（`gitGraph`、v0.8）
+
+#### 必須構文（P0）
+
+- ヘッダー: `gitGraph`（大文字小文字を無視）。任意で向き `LR:`（既定）、`TB:`、`BT:`（末尾の `:` は省略可）。
+- 初期ブランチは `main` でカレント。コミットが 1 つもない図はエラー。
+- `commit`: 現在のブランチへコミットを作る。属性は `id: "..."`、`tag: "..."`、`type: NORMAL|REVERSE|HIGHLIGHT`（任意順・重複不可・未知属性エラー）。
+- コミット ID は図全体で一意。省略時は作成順から `C0`、`C1`、…（衝突時は末尾に `_` を付ける）。既存 ID との重複はエラー。
+- `branch <名前>`: 現在のブランチの先頭から分岐してカレントにする。現在のブランチにコミットが必要。重複・空名はエラー。
+- `checkout <名前>` / `switch <名前>`: 既存ブランチへ切り替える。未知はエラー。
+- `merge <名前> [id/tag/type 属性]`: 別ブランチを現在のブランチへマージする。対象は存在し、現在と異なり、双方にコミットがあり、先頭コミットが異なること。親は [現在の先頭, 対象の先頭] の順。
+- `cherry-pick id: "ID" [parent: "ID"]`: 別ブランチの既存コミットを現在のブランチへ取り込む。現在のブランチにコミットがあること。対象がマージコミット（親 2 個）なら `parent` 必須で、対象の親のいずれかを指すこと。マージコミット以外での `parent` 指定はエラー。作成されるコミットは現在の先頭を親とする菱形のコミットで、元コミットから破線コネクタを引く。
+- ブランチ名・ID・タグは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換）に従う。
+- 資源上限: コミット 1,000、ブランチ 100。超過は `MermaidRenderException`。
+
+#### 挙動の規定
+
+- 向きは `LR`（コミットは左から右、ブランチは上から下）、`TB`（コミットは上から下、ブランチは左から右）、`BT`（コミットは下から上、ブランチは左から右）。
+- ブランチ色は宣言順（`main` が 0）に `pieColors` を循環。ブランチラベルは時間軸の開始側（`LR` 左、`TB` 上、`BT` 下）にブランチ色の角丸ラベルとして置き、文字色は背景輝度に応じた白または濃灰。
+- コミット図形: 半径 8 px の円が基本でブランチ色塗り。`NORMAL` は円、`REVERSE` は円にコントラスト色の X、`HIGHLIGHT` は 24×16 px・角丸 3 px の矩形、マージ（既定）は二重円、チェリーピックは菱形。
+- コミット ID は `edgeLabelBackground` の角丸背景に `text` 色、タグはブランチ色を白に 78% 混合した淡色の角丸矩形に `#1a1a1a`。ID は `LR` でコミットの下、`TB`/`BT` で右。タグは `LR` でコミットの上、`TB`/`BT` で右（ID の上）。
+- 親子コミットはブランチ色（子のブランチ色）の線で結ぶ。同じレーンは直線、レーンをまたぐ区間は向きに沿った接線の 3 次ベジェ。チェリーピックは元コミットから元ブランチ色の破線コネクタを引く。線は背面。
+- 時間軸方向・ブランチ方向の間隔はラベル・タグ・ブランチ名の最大寸法から自動で広げる（最小 56〜72 px）。
+- レイアウトは次の不変条件を満たす。
+  - コミット図形・ID・タグ・ブランチラベルは互いに重ならない。
+  - 同じブランチのコミットは同じレーン上にあり、作成順に並ぶ。
+  - すべての要素がキャンバス内に収まる。
+
+#### v0.8 の対象外（P1/P2）
+
+- `branch` の `order:` 属性（P1。明示的な構文エラー）
+- `config.gitGraph` の `showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`（P1。未知設定として警告）
+- `themeVariables` の `git*` 上書き、クリック / リンク、アニメーション（P2）
+
 ## 6. 共通レイアウト・描画仕様
 
 - 座標系は左上原点、x 右方向、y 下方向の CSS px。出力のルートはコンテンツの外接矩形に共通余白（既定 16 px）を加えたもの。
@@ -719,6 +753,8 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Mindmap の深さ | 100 |
 | Journey のタスク数 | 500 |
 | Journey のセクション数 | 100 |
+| GitGraph のコミット数 | 1,000 |
+| GitGraph のブランチ数 | 100 |
 | 論理キャンバス寸法 | 各辺 32,768 px |
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
@@ -780,7 +816,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
-- **統合テスト**: `md2doc4j` で 9 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **統合テスト**: `md2doc4j` で 10 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -815,6 +851,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.3.0` | `gantt` | セクション、タスク、日付、依存関係、完了・進行中・クリティカル・マイルストーン、軸の日付書式 |
 | `0.6.0` | `mindmap` | インデント階層、6 図形、左右ツリー配置、枝色と深さ別の太さ |
 | `0.7.0` | `journey` | セクション、タスク、スコアの 5 点表示、アクター、カードの折り返し配置 |
-| 以降 | その他 | `gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
+| `0.8.0` | `gitGraph` | コミット、ブランチ、マージ、タグ、チェリーピック、3 方向、決定的 ID |
+| 以降 | その他 | `timeline`、`quadrantChart`、`requirementDiagram`、`C4`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。

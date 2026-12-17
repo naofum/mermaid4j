@@ -32,6 +32,9 @@ import io.github.naofum.mermaid4j.internal.flowchart.FlowchartParser;
 import io.github.naofum.mermaid4j.internal.gantt.GanttLayout;
 import io.github.naofum.mermaid4j.internal.gantt.GanttModel;
 import io.github.naofum.mermaid4j.internal.gantt.GanttParser;
+import io.github.naofum.mermaid4j.internal.gitgraph.GitGraphLayout;
+import io.github.naofum.mermaid4j.internal.gitgraph.GitGraphModel;
+import io.github.naofum.mermaid4j.internal.gitgraph.GitGraphParser;
 import io.github.naofum.mermaid4j.internal.journey.JourneyLayout;
 import io.github.naofum.mermaid4j.internal.journey.JourneyModel;
 import io.github.naofum.mermaid4j.internal.journey.JourneyParser;
@@ -147,6 +150,11 @@ final class MermaidPipeline {
                     JourneyModel model = JourneyParser.parse(pre, ctx);
                     layout = JourneyLayout.layout(model, ctx);
                     title = model.title() != null ? model.title() : pre.title();
+                }
+                case GITGRAPH -> {
+                    GitGraphModel model = GitGraphParser.parse(pre, ctx);
+                    layout = GitGraphLayout.layout(model, ctx);
+                    title = pre.title();
                 }
                 default -> throw new UnsupportedDiagramException(type.name());
             }

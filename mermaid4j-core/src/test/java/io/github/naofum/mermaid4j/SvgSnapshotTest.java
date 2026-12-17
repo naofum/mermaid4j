@@ -217,6 +217,21 @@ class SvgSnapshotTest {
                     二階を降りる: 5: 自分
                     座る: 5: 自分
                 """);
+        map.put("gitgraph-basic", """
+                ---
+                title: GitGraph サンプル
+                ---
+                gitGraph LR:
+                  commit id: "init"
+                  commit id: "feature" type: HIGHLIGHT tag: "v0.1"
+                  branch develop
+                  commit id: "dev-1"
+                  commit id: "dev-2" type: REVERSE
+                  checkout main
+                  commit id: "main-1"
+                  merge develop id: "merge-1" tag: "v0.2"
+                  cherry-pick id: "dev-1"
+                """);
         map.put("gantt-basic", """
                 gantt
                   title ガントサンプル

@@ -1,8 +1,8 @@
 # 対応する Mermaid 構文
 
-対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap` に加え、v0.7 では `journey` の P0 構文を実装しています。
+対象は Mermaid 12.x の一般的な構文です。v0.1 の 3 図種（`flowchart` / `graph`、`sequenceDiagram`、`pie`）、v0.2 の 3 図種（`classDiagram`（`classDiagram-v2` を含む）、`stateDiagram-v2`（`stateDiagram` を含む）、`erDiagram`）、v0.3 の `gantt`、v0.4 の `sequenceDiagram` P1 構文、v0.5 の `flowchart` P1 構文、v0.6 の `mindmap`、v0.7 の `journey` に加え、v0.8 開発版では `gitGraph` の P0 構文を実装します。
 
-v0.1〜v0.5 の構文はそのまま維持します。
+v0.1〜v0.7 の構文はそのまま維持します。
 
 ## 0. 凡例
 
@@ -996,13 +996,63 @@ journey
   - セクション帯とカードは重ならず、文書順に上から下へ並ぶ。
   - 全要素がキャンバス内に収まる。
 
-## 11. v0.7 で未対応の図種
+## 11. GitGraph
+
+### 11.1 基本構文
+
+```mermaid
+gitGraph LR:
+  commit
+  commit id: "alpha" tag: "v1" type: HIGHLIGHT
+  branch develop
+  commit id: "beta"
+  checkout main
+  commit
+  merge develop id: "merge1" tag: "v2"
+  cherry-pick id: "alpha"
+```
+
+- ヘッダーは `gitGraph`（大文字小文字を無視）。直後に任意で向き `LR:`（既定）、`TB:`、`BT:` を書けます（末尾の `:` は省略可）。追加トークンはエラーです。
+- 初期状態ではブランチ `main` だけが存在し、カレントブランチです。コミットは 1 つ以上必要です。
+- `commit` は現在のブランチにコミットを作ります。任意で属性 `id: "..."`、`tag: "..."`、`type: NORMAL|REVERSE|HIGHLIGHT` を空白区切りで任意の順に指定できます。`id` / `tag` の値は二重引用符付き文字列（`\"` / `\\` エスケープ、または空白を含まない裸のトークン）です。同じ属性の重複・未知の属性・未知の `type` はエラーです。
+- コミット ID は図全体で一意です。`id` を省略した場合は作成順（0 始まり）から `C0`、`C1`、… と決め、既存 ID と衝突する場合は末尾に `_` を付けます。既存 ID と重複する `id` はエラーです。
+- `branch <名前>` は現在のブランチの先頭から新しいブランチを作り、そこへ切り替えます。現在のブランチにコミットが 1 つ以上必要です。名前は一意で空にできません。空白や予約語を含む名前は二重引用符で囲みます。
+- `checkout <名前>` / `switch <名前>` は既存のブランチへ切り替えます。未知のブランチはエラーです。
+- `merge <名前> [属性...]` は別ブランチを現在のブランチへマージし、マージコミットを作ります。対象ブランチは存在し、現在のブランチと異なり、双方にコミットがあり、先頭コミットが異なる必要があります。マージコミットの親は「現在のブランチの先頭」「対象ブランチの先頭」の順です。属性 `id` / `tag` / `type` を指定できます（既定の図形は二重円）。
+- `cherry-pick id: "ID" [parent: "ID"]` は既存コミットを現在のブランチへ取り込みます。
+  - `id` は必須で、既存コミットの ID を指します。現在のブランチにコミットがあり、対象コミットが別ブランチのコミットである必要があります。
+  - 対象コミットがマージコミット（親 2 個）の場合は `parent` が必須で、対象コミットの親のいずれかの ID を指します。マージコミット以外で `parent` を指定した場合や、親でない ID はエラーです。
+  - 取り込まれたコミットは現在のブランチの先頭を親とする新しいコミットになり、菱形で描画します。元のコミットから破線のコネクタを引きます。
+  - `id` / `parent` 以外の属性はエラーです。
+- ブランチ名・コミット ID・タグは共通のテキスト正規化（`<br>` 改行、HTML タグ除去と `HTML_IGNORED` 警告、CJK・絵文字、XML 1.0 制御文字の置換、エンティティコード変換）に従います。
+- 資源上限: コミット数 1,000、ブランチ数 100。上限超過は `MermaidRenderException`。
+- 未対応（P1/P2）: `branch` の `order:` 属性、`config.gitGraph` の `showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`、`themeVariables` の `git*` 上書き。`order:` は明示的な構文エラー、設定キーは未知設定として警告になります。
+
+### 11.2 レイアウトと描画
+
+- 向きは `LR`（既定、コミットは左から右、ブランチは上から下）、`TB`（コミットは上から下、ブランチは左から右）、`BT`（コミットは下から上、ブランチは左から右）です。コミットの時間位置は作成順の連番で決め、同じ作成順に複数のコミットはありません。
+- ブランチの色は宣言順（`main` が 0 番目）にテーマの `pieColors` を循環して割り当てます。ブランチ名のラベルは向きの時間軸の開始側（`LR` は左、`TB` は上、`BT` は下）に、ブランチ色で塗った角丸ラベルとコントラスト文字色で描きます。
+- コミットの図形は半径 8 px を基本とし、ブランチ色で塗ります。
+  - `NORMAL`: 円
+  - `REVERSE`: 円の内側にコントラスト色の X 印
+  - `HIGHLIGHT`: 24×16 px・角丸 3 px の矩形
+  - マージコミット（`type` 明示がなければ）: 外円と内円の二重円
+  - チェリーピック: 菱形
+- コミット ID ラベルはテーマの `edgeLabelBackground` の角丸背景と `text` 色で描きます。タグはブランチ色を白に 78% 混ぜた淡色の角丸矩形に濃色 `#1a1a1a` の文字で描き、コミットの上側（`LR`）または右側（`TB`/`BT`）に置きます。コミット ID は `LR` ではコミットの下、`TB`/`BT` ではコミットの右に置きます。
+- コミット間は親から子へブランチ色の線で結びます。同じレーンの直線区間は直線、レーンをまたぐ区間は向きに沿った接線の 3 次ベジェ曲線にします。チェリーピックは元コミットから破線のコネクタを引きます。線はコミット図形の背面に描きます。
+- 時間軸方向のコミット間隔とブランチ間隔は、ラベル・タグ・ブランチ名の最大寸法と重ならないよう自動で広げます（最小 56〜72 px）。
+- レイアウトは次の不変条件を満たします。
+  - コミットの図形・ラベル・タグ・ブランチラベルは互いに重ならない。
+  - 同じブランチのコミットは同じレーン上にあり、時間順に並ぶ。
+  - すべての要素がキャンバス内に収まる。
+
+## 12. v0.8 で未対応の図種
 
 次の図種は `UnsupportedDiagramException` になります。
 
-`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
+`timeline`、`quadrantChart`、`requirementDiagram`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`sankey-beta`、`xychart-beta`、`block-beta`、`architecture-beta`、`packet-beta`、`kanban`、`radar-beta`、`treemap-beta`、`flowchart-elk`
 
-## 12. 対応構文の更新ルール
+## 13. 対応構文の更新ルール
 
 - 新しい構文や図種を実装するときは、先にこの文書の P0/P1 を更新します。
 - P1 から P0 に昇格した構文は、最低 1 つの正常系テストと 1 つの異常系または境界テストを持ちます。

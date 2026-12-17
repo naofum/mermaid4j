@@ -1,5 +1,34 @@
 # 変更履歴
 
+## 0.8.0-SNAPSHOT（開発中・未公開）
+
+`0.8.0-SNAPSHOT` で `gitGraph` を追加し、主要 10 図種に対応しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - `DiagramType` に `GITGRAPH` を追加し、`gitGraph` を検出・描画
+  - `gitGraph`: `gitGraph [LR:|TB:|BT:]` ヘッダー、任意向き 3 種（既定 `LR`）
+  - `commit`: 現在のブランチにコミットを作成。属性 `id` / `tag` / `type: NORMAL|REVERSE|HIGHLIGHT` を任意順で指定。未知属性・重複属性・未知 type はエラー
+  - コミット ID は明示指定を優先し、省略時は作成順から `C0`, `C1`, …（衝突時は末尾に `_`）。図全体で一意
+  - `branch`: 現在のブランチの先頭から新ブランチを作成して切替。引用符付き名前・エスケープに対応。`order:` は未対応の構文エラー
+  - `checkout` / `switch`: 既存ブランチへ切替
+  - `merge`: 別ブランチを現在のブランチへマージ。先頭コミットの存在・相違を検証し、`id` / `tag` / `type` を受理。既定図形は二重円
+  - `cherry-pick id: "..." [parent: "..."]`: 別ブランチの既存コミットを現在のブランチへ取り込み。マージコミットでは `parent` 必須・実親を検証。菱形と元コミットからの破線で描画
+  - 図形と色: ブランチ色は `pieColors` 循環、`NORMAL` 円、`REVERSE` X 印、`HIGHLIGHT` 矩形、マージ二重円、チェリーピック菱形。ブランチラベル・ID・タグの背景と相対輝度によるコントラスト文字色
+  - レイアウト: 作成順の等間隔時間軸 × ブランチ宣言順のレーン（LR / TB / BT）。ラベル・タグ・ブランチ名の最大寸法による自動間隔、同一レーン直線・レーンをまたぐ 3 次ベジェの親子エッジ、チェリー破線
+  - 共通テキスト正規化（`<br>`、HTML タグ除去と警告、CJK、エンティティコード）
+  - 資源上限: GitGraph コミット 1,000、ブランチ 100
+- テスト・ドキュメント
+  - core 202 テスト、アダプター 6 テスト。`GitGraphRenderingTest`、`GitGraphParserTest`、`GitGraphLayoutTest` と 10 図種の並列描画・docx 統合テストを追加
+  - 固定メトリクスの SVG スナップショットに `gitgraph-basic` を追加（計 13 件）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- GitGraph の `branch order:`、`config.gitGraph`（`showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`）、`themeVariables` の `git*` 上書き、`click` / リンクは未対応です（`order:` は明示的な構文エラー、設定は警告して無視します）。
+- 未対応図種（`timeline` など）は引き続き `UnsupportedDiagramException` になります。
+
 ## 0.7.0（2026-12-17）
 
 `journey` を追加し、主要 9 図種に対応しました。

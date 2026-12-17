@@ -52,7 +52,8 @@ io.github.naofum.mermaid4j
    ├─ er                        ErModel、ErParser、ErLayout、ErCardinality
    ├─ gantt                     GanttModel、GanttParser、GanttLayout、WorkingCalendar、GanttDatePattern、GanttAxisFormat
    ├─ mindmap                   MindmapModel、MindmapNode、MindmapShape、MindmapParser、MindmapLayout
-   └─ journey                   JourneyModel、JourneySection、JourneyTask、JourneyParser、JourneyLayout
+   ├─ journey                   JourneyModel、JourneySection、JourneyTask、JourneyParser、JourneyLayout
+   └─ gitgraph                  GitGraphModel、GitBranch、GitCommit、GitGraphOrientation、GitCommitType、GitGraphParser、GitGraphLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -91,7 +92,7 @@ Mermaid ソース（String）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
 
-図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout）。公開拡張 SPI は設けません。
+図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout）。公開拡張 SPI は設けません。
 
 各段階は描画ごとの可変状態を `RenderContext` に持ちます。`RenderContext` は次を提供します。
 
@@ -154,6 +155,7 @@ Mermaid ソース（String）
 - **Gantt**: ヘッダー後の行を一度正規化し（`axisFormat` 行を除く行中 `%%` コメントを除去）、先に最後の `dateFormat` / `axisFormat` を確定させる。次に `title`・`excludes`・`section`・タスク行を分類し、タスク行はタグ列・ID・開始指定（日時または `after ID...`）・終了指定（期間または日時）に分解する。除外日から `WorkingCalendar` を作り、タスクを文書順に解決して稼働時間軸上の開始・終了を確定する。`until`・`M`/`y` 期間・`tickInterval` などの P1 構文は明示エラーにする。
 - **Mindmap**: 行頭の空白（タブは 4）を深さとして数え、直前の行のインデントとの比較でスタックを出し入れして木を作る。行の本文は先頭の ID と図形開始記号（`[` / `(` / `((` / `{{` / `)` / `))`）を最長一致で判定し、続くラベルを閉じ記号まで読む。引用符付きラベルは `\"` / `\\` を解き、閉じ記号の後ろに余分な文字があればエラーにする。`::icon` / `:::` / Markdown 文字列 / 形のない `{` は P1 として明示エラーにし、明示 ID の重複・複数ルート・空ラベル・ノード数・深さを検証する。
 - **Journey**: ヘッダー後を `title`（`title:` を含む）・`section`・タスク行に分類する。タスク行は最初の `:` までをタイトル、次の `:` までをスコア（`[1-5]` の 1 文字だけを受理）、残りをカンマ区切りのアクターに分解し、空のタイトル・アクターや範囲外スコアをエラーにする。`section` より前のタスクは空文字名の既定セクションへ入れ、タスク数・セクション数を検証する。
+- **GitGraph**: 最初の有効行を `gitGraph` ヘッダーとして向き（`LR` / `TB` / `BT`、末尾の `:` 省略可）を読み、残りの行をキーワード（`commit` / `branch` / `checkout` / `switch` / `merge` / `cherry-pick`）で分類する。属性は空白区切りの `key: "値"` または裸トークンとして読み、引用符内の `\"` / `\\` を解き、未知属性・重複属性・未知の `type` をエラーにする。ブランチは名前からインデックスを引く表、コミットは ID からインデックスを引く表で管理し、初期ブランチ `main` はカレントから始める。コミット ID は明示指定を優先し、省略時は作成順の `C<順番>` に衝突時 `_` を付けて決定的に発番する。`branch` は現在の先頭から分岐、`checkout` / `switch` は既存ブランチへ切替、`merge` は現在と対象の先頭を親に持ち先頭が異なることを検証、`cherry-pick` は別ブランチの既存コミットを対象に、マージコミット（親 2 個）では `parent` 必須・実親の検証を行い、元コミットのインデックスを保持する。ブランチの `order:` は P1 として明示エラーにし、ブランチ数・コミット数を検証する。
 - 未対応の構文（P1 の記法など）に遭遇したら、汎用の「構文エラー」にせず、可能な範囲で「未対応の構文である」ことが分かるメッセージを付ける。
 
 ### 5.3 テキスト正規化と HTML の扱い
@@ -313,7 +315,16 @@ Mermaid ソース（String）
 4. **カード**: 角丸 6 px の矩形（`nodeFill` / `nodeStroke`）に、タイトル（中央揃え、`text`）、半径 4 px・間隔 14 px の点 5 個（左からスコアの数だけ塗る。塗り色はスコア 1〜5 が `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、残りは塗りなしで `line` 枠）、アクター名（中央揃え、`text`）を上から順に描く。顔アイコン・絵文字は使わない（D-035）。
 5. **正規化**: セクション帯とカードを `Group.identified` として文書順に並べ、`SceneOps.normalize` で原点へ移す。
 
-### 6.10 テキスト計測と折り返し
+### 6.10 GitGraph レイアウト
+
+1. **計測**: ブランチ名は太字 `fontSize`・幅 140 px、コミット ID とタグは `max(10, fontSize - 3)`・幅 160 px の折り返しで `LabelNormalizer`（エンティティコード変換を含む）により計測する。ブランチラベルの角丸ラベルは内容幅 + 12 px・内容高 + 6 px、コミット ID とタグの背景は内容幅 + 8 px・内容高 + 4 px とする。全ラベルから時間方向・レーン方向の最大寸法を求める。
+2. **色**: ブランチ色は宣言順（`main` が 0）に `pieColors` を循環して割り当て、枠線は RGB を 0.72 倍に暗くした色、文字色は相対輝度 0.58 を境界に `#1a1a1a` または `#ffffff` を選ぶ。タグの背景はブランチ色に白を 78% 混合した色、文字は `#1a1a1a`、コミット ID の背景は `edgeLabelBackground`、文字は `text` とする。
+3. **配置**: コミットは作成順の連番を時間位置、所属ブランチの宣言順をレーン位置として等間隔に置く。`LR` は時間軸を右、レーンを下へ、`TB` は時間軸を下、レーンを右へ、`BT` は時間軸を上、レーンを右へ進める。時間方向の間隔は最小 72 px（`LR`）/ 56 px（`TB`・`BT`）からラベル・タグの最大幅・高さに合わせて広げ、レーン方向の間隔は最小 64 px からブランチラベルの高さ（`LR`）または幅（`TB`・`BT`）とコミットラベルの最大寸法に合わせて広げる。ブランチラベルは向きの時間軸の開始側（`LR` は左、`TB` は上、`BT` は下）に置く。
+4. **図形とラベル**: コミット図形は半径 8 px の円（`NORMAL`）、円内にコントラスト色の X を重ねた円（`REVERSE`）、24×16 px・角丸 3 px の矩形（`HIGHLIGHT`）、外円と内円の二重円（マージの既定）、菱形（チェリーピック）を `EllipseNode` / `RectNode` / `PathNode` で描く。ID ラベルは `LR` で図形の下、`TB`・`BT` で右に置き、タグは `LR` で図形の上（ID と反対側）、`TB`・`BT` で ID の上に置く。
+5. **エッジ**: 親から子へのエッジは子のブランチ色・太さ 3 px で描き、同じレーンは直線、レーンをまたぐ区間は向きに沿った接線の 3 次ベジェ（制御点は時間方向の差分の 0.5 倍）にする。チェリーピックは元コミットから現在のコミットへ元ブランチ色・破線 `5 4` の 3 次ベジェを引く。エッジは図形の背面グループにまとめる。
+6. **正規化**: コミットとブランチラベルを `Group.identified` として文書順に並べ、`SceneOps.normalize` で原点へ移す。配置・自動間隔により図形・ID・タグ・ブランチラベルは互いに重ならず、すべてキャンバス内に収まる。
+
+### 6.11 テキスト計測と折り返し
 
 - `TextMeasurer` は内部インターフェースで、`measure(FontSpec, String line)` が幅・アセント・ディセント・行送りを返す。`FontSpec` はサイズ・太字・斜体を持ち、ファミリはレンダラー全体の CSS フォントリストから解決する。
 - 既定実装 `AwtTextMeasurer` は、CSS フォントリストから最初に利用可能なファミリを選び、`java.awt.Font` を作り、`FontRenderContext` と `TextLayout` / `LineMetrics` を使って計測する。GUI や `Toolkit` は使わない。
@@ -379,16 +390,16 @@ Mermaid ソース（String）
 | 単体 | 各パーサー | 正常系、境界、異常系（例外種別・行・列・メッセージ） |
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
-| スナップショット | 全 9 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | 全 10 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
-| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、4 方向と決定性 |
-| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、9 図種の同時描画 |
+| 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、4 方向と決定性 |
+| 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、10 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 12 件）。更新時は差分を目視確認してからコミットする。
-- v0.7 のテストは core 185 件、アダプター 6 件。既存 8 図種の回帰テストに、Journey の構文・セクション・スコア点・アクター・折り返し配置・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 13 件）。更新時は差分を目視確認してからコミットする。
+- v0.8 開発版のテストは core 202 件、アダプター 6 件。既存 9 図種の回帰テストに、GitGraph の構文・属性・ID 一意性・参照・親検証・図形・タグ・マージ・チェリーピック・3 方向・レーン配置・不変条件・上限・異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

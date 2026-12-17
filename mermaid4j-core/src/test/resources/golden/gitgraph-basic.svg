@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="619" height="214" viewBox="0 0 619 214">
+  <title>GitGraph サンプル</title>
+  <g>
+    <rect x="0" y="0" width="619" height="214" fill="#ffffff"/>
+    <g id="m4j-1">
+      <text font-family="sans-serif" font-size="20" font-weight="bold" fill="#333333">
+        <tspan x="244.13" y="31">GitGraph サンプル</tspan>
+      </text>
+    </g>
+    <g>
+      <g>
+        <path d="M 126.75 82.25 L 204.25 82.25" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 204.25 82.25 C 243 82.25 243 164.25 281.75 164.25" fill="none" stroke="#f28e2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 281.75 164.25 L 359.25 164.25" fill="none" stroke="#f28e2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 204.25 82.25 L 436.75 82.25" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 436.75 82.25 L 514.25 82.25" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 359.25 164.25 C 436.75 164.25 436.75 82.25 514.25 82.25" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 514.25 82.25 L 591.75 82.25" fill="none" stroke="#4e79a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 281.75 164.25 C 436.75 164.25 436.75 82.25 591.75 82.25" fill="none" stroke="#f28e2b" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="m4j-2">
+        <ellipse cx="126.75" cy="82.25" rx="8" ry="8" fill="#4e79a7" stroke="#385778" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="109.75" y="98.25" width="34" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="113.75" y="110">init</tspan>
+        </text>
+      </g>
+      <g id="m4j-3">
+        <rect x="192.25" y="74.25" width="24" height="16" rx="3" ry="3" fill="#4e79a7" stroke="#385778" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="187.25" y="49.25" width="34" height="17" rx="3" ry="3" fill="#d8e2ec" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="13" fill="#1a1a1a">
+          <tspan x="191.25" y="61">v0.1</tspan>
+        </text>
+        <rect x="177.5" y="98.25" width="53.5" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="181.5" y="110">feature</tspan>
+        </text>
+      </g>
+      <g id="m4j-4">
+        <ellipse cx="281.75" cy="164.25" rx="8" ry="8" fill="#f28e2b" stroke="#ae661f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="261.5" y="180.25" width="40.5" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="265.5" y="192">dev-1</tspan>
+        </text>
+      </g>
+      <g id="m4j-5">
+        <ellipse cx="359.25" cy="164.25" rx="8" ry="8" fill="#f28e2b" stroke="#ae661f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 354.25 159.25 L 364.25 169.25 M 354.25 169.25 L 364.25 159.25" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="339" y="180.25" width="40.5" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="343" y="192">dev-2</tspan>
+        </text>
+      </g>
+      <g id="m4j-6">
+        <ellipse cx="436.75" cy="82.25" rx="8" ry="8" fill="#4e79a7" stroke="#385778" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="413.25" y="98.25" width="47" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="417.25" y="110">main-1</tspan>
+        </text>
+      </g>
+      <g id="m4j-7">
+        <ellipse cx="514.25" cy="82.25" rx="9" ry="9" fill="#4e79a7" stroke="#385778" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="514.25" cy="82.25" rx="4.5" ry="4.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="497.25" y="49.25" width="34" height="17" rx="3" ry="3" fill="#d8e2ec" stroke="#385778" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="13" fill="#1a1a1a">
+          <tspan x="501.25" y="61">v0.2</tspan>
+        </text>
+        <rect x="487.5" y="98.25" width="53.5" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="491.5" y="110">merge-1</tspan>
+        </text>
+      </g>
+      <g id="m4j-8">
+        <path d="M 591.75 73.25 L 600.75 82.25 L 591.75 91.25 L 582.75 82.25 Z" fill="#4e79a7" stroke="#385778" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="581.25" y="98.25" width="21" height="17" rx="3" ry="3" fill="#ffffff"/>
+        <text font-family="sans-serif" font-size="13" fill="#333333">
+          <tspan x="585.25" y="110">C6</tspan>
+        </text>
+      </g>
+      <g id="m4j-9">
+        <rect x="40" y="71.25" width="44" height="22" rx="6" ry="6" fill="#4e79a7" stroke="#385778" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff">
+          <tspan x="46" y="86.25">main</tspan>
+        </text>
+      </g>
+      <g id="m4j-10">
+        <rect x="16" y="153.25" width="68" height="22" rx="6" ry="6" fill="#f28e2b" stroke="#ae661f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text font-family="sans-serif" font-size="16" font-weight="bold" fill="#1a1a1a">
+          <tspan x="22" y="168.25">develop</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>

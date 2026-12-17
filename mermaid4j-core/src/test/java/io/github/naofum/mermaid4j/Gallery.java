@@ -194,6 +194,18 @@ public final class Gallery {
                     string note "任意のメモ"
                   }
                 """);
+        samples.put("gitgraph", """
+                gitGraph LR:
+                  commit id: "init"
+                  commit id: "feature" type: HIGHLIGHT tag: "v0.1"
+                  branch develop
+                  commit id: "dev-1"
+                  commit id: "dev-2" type: REVERSE
+                  checkout main
+                  commit id: "main-1"
+                  merge develop id: "merge-1" tag: "v0.2"
+                  cherry-pick id: "dev-1"
+                """);
         samples.put("gantt", """
                 gantt
                   title リリース計画

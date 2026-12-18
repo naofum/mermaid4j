@@ -2,13 +2,14 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
+> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark` を追加しています。
 
-## 特徴（v0.20.0）
+## 特徴（v0.21 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
 - **PNG 出力**: SVG を解析し直さず、同じシーングラフから Java2D で直接描画。ヘッドレス環境で動作
+- **テーマ**: `default` / `neutral` / `forest` / `dark` に加え、色相を持たないグレースケールの `redux` / `redux-dark` を API・ソース内設定・CLI から選択可能（明示スタイルの色は保持）
 - **対応図種**:
   - `flowchart` / `graph`（14 図形、P0 エッジ一式、入れ子サブグラフ・サブグラフ内 `direction`・サブグラフ端点・スタイル、エッジ ID・最小長・追加終端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）
   - `sequenceDiagram`（参加者、10 種の矢印（双方向含む）、アクティベーション、ノート、`loop` / `alt` / `opt` / `par` / `critical` / `option` / `break`、`rect`、`box`、`create` / `destroy`、自動採番の開始値・増分）
@@ -124,7 +125,7 @@ MermaidDiagram d = withIcons.render("""
 - `mermaid4j.bat` はリポジトリ直下のランチャーで、`mermaid4j-cli\target` と `mermaid4j-core\target` のビルド済み jar を自動検出して CLI を実行します（先にビルドしてください）。`JAVA_HOME` が設定されていればその `java.exe` を使います。
 - Linux / macOS では同じ jar を `java -cp` で実行します（クラスパスの区切りは `:`）。
 - 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
-- オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
+- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
 - 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。
 
 ### md2doc4j で使う
@@ -153,7 +154,7 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.20.0）
+## 既知の制限（v0.21 開発版）
 
 - CLI は単一ファイル変換のみです。stdin / stdout パイプ、複数ファイルの一括変換、監視モードは未対応です。出力形式は拡張子で決まり、`--scale` は PNG 専用、`--timeout` / `--idPrefix` は提供しません。
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、Sankey 図（`sankey-beta` / `sankey`）、XY Chart（`xychart` / `xychart-beta`）、Radar 図（`radar` / `radar-beta`）、Treemap 図（`treemap` / `treemap-beta`）、Block 図（`block` / `block-beta`）、Architecture 図（`architecture` / `architecture-beta`）、Packet 図（`packet` / `packet-beta`）、Kanban 図（`kanban` / `kanban-beta`）です。`flowchart-elk` などは `UnsupportedDiagramException` になります。

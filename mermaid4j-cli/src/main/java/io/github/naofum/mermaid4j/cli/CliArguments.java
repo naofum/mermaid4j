@@ -225,8 +225,11 @@ final class CliArguments {
                 case "neutral" -> Theme.NEUTRAL;
                 case "forest" -> Theme.FOREST;
                 case "dark" -> Theme.DARK;
+                case "redux" -> Theme.REDUX;
+                case "redux-dark" -> Theme.REDUX_DARK;
                 default -> throw new UsageException(
-                        "Invalid value for --theme: '" + themeValue + "' (expected default, neutral, forest, or dark)");
+                        "Invalid value for --theme: '" + themeValue
+                                + "' (expected default, neutral, forest, dark, redux, or redux-dark)");
             };
         }
 

@@ -47,10 +47,12 @@ public record ThemePalette(
         Rgba ganttActiveFill,
         Rgba ganttActiveStroke,
         Rgba ganttCritFill,
-        Rgba ganttCritStroke) {
+        Rgba ganttCritStroke,
+        List<Rgba> journeyScoreColors) {
 
     public ThemePalette {
         pieColors = List.copyOf(pieColors);
+        journeyScoreColors = List.copyOf(journeyScoreColors);
     }
 
     /** 円グラフの i 番目の色（循環）。 */
@@ -60,5 +62,14 @@ public record ThemePalette(
         }
         int n = pieColors.size();
         return pieColors.get(((index % n) + n) % n);
+    }
+
+    /** Journey のスコア（0 始まり）の点の塗り色（循環）。 */
+    public Rgba journeyScoreColor(int index) {
+        if (journeyScoreColors.isEmpty()) {
+            return text();
+        }
+        int n = journeyScoreColors.size();
+        return journeyScoreColors.get(((index % n) + n) % n);
     }
 }

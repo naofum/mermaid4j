@@ -243,6 +243,33 @@ class CliTest {
     }
 
     @Test
+    void passesReduxThemeOptions(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, SIMPLE_FLOW);
+        String[][] cases = {
+                {"redux", "redux"},
+                {"REDUX-DARK", "redux-dark"}
+        };
+        for (String[] testCase : cases) {
+            Theme theme = testCase[1].equals("redux") ? Theme.REDUX : Theme.REDUX_DARK;
+            Path output = dir.resolve("theme-" + testCase[1] + ".svg");
+            Result result = run(input.toString(), "-o", output.toString(), "--theme", testCase[0]);
+            assertThat(result.exitCode()).isZero();
+            assertThat(result.stdout()).isEmpty();
+            assertThat(result.stderr()).isEmpty();
+            String expected = MermaidRenderer.builder().theme(theme).build().render(SIMPLE_FLOW).svg();
+            assertThat(Files.readString(output, StandardCharsets.UTF_8)).isEqualTo(expected);
+        }
+        Path output = dir.resolve("invalid.svg");
+        Result invalid = run(input.toString(), "-o", output.toString(), "--theme", "sepia");
+        assertThat(invalid.exitCode()).isEqualTo(2);
+        assertThat(invalid.stdout()).isEmpty();
+        assertThat(invalid.stderr())
+                .contains("Invalid value for --theme: 'sepia'")
+                .contains("default, neutral, forest, dark, redux, or redux-dark");
+        assertThat(output).doesNotExist();
+    }
+
+    @Test
     void iconPackOptionLoadsLocalPacksForArchitectureDiagrams(@TempDir Path dir) throws Exception {
         String alphaJson = """
                 {"prefix":"alpha","width":24,"height":24,"icons":{"box":{"body":"<rect x='2' y='2' width='20' height='20' fill='currentColor'/>"}}}

@@ -21,9 +21,12 @@ import io.github.naofum.mermaid4j.internal.color.Rgba;
 import java.util.List;
 
 /**
- * 組み込み 4 テーマのパレット。
+ * 組み込み 6 テーマのパレット。
  */
 public final class Themes {
+
+    private static final List<Rgba> JOURNEY_SCORE = colors(
+            "#e15759", "#f28e2b", "#edc948", "#8cd17d", "#59a14f");
 
     private static final List<Rgba> DEFAULT_PIE = colors(
             "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948",
@@ -41,6 +44,20 @@ public final class Themes {
             "#6ea8fe", "#f4a261", "#e76f51", "#64b5a6", "#8ac926", "#ffd166",
             "#b388eb", "#ff8fab", "#c9ada7", "#9aa5b1", "#5ec8e5", "#e5989b");
 
+    private static final List<Rgba> REDUX_PIE = colors(
+            "#262626", "#d9d9d9", "#595959", "#f0f0f0", "#404040", "#bfbfbf",
+            "#737373", "#e6e6e6", "#333333", "#cccccc", "#808080", "#b3b3b3");
+
+    private static final List<Rgba> REDUX_DARK_PIE = colors(
+            "#f2f2f2", "#8f8f8f", "#d9d9d9", "#6e6e6e", "#fafafa", "#a6a6a6",
+            "#c2c2c2", "#7a7a7a", "#e0e0e0", "#999999", "#cccccc", "#b3b3b3");
+
+    private static final List<Rgba> REDUX_SCORE = colors(
+            "#262626", "#525252", "#7d7d7d", "#a6a6a6", "#cfcfcf");
+
+    private static final List<Rgba> REDUX_DARK_SCORE = colors(
+            "#f5f5f5", "#cccccc", "#a3a3a3", "#7a7a7a", "#595959");
+
     private static final ThemePalette DEFAULT = new ThemePalette(
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#333333"),
             Rgba.fromHex("#ececff"), Rgba.fromHex("#9370db"), Rgba.fromHex("#333333"),
@@ -52,7 +69,8 @@ public final class Themes {
             Rgba.fromHex("#333333"), DEFAULT_PIE,
             Rgba.fromHex("#d5f5d5"), Rgba.fromHex("#2e7d32"),
             Rgba.fromHex("#dbeafe"), Rgba.fromHex("#1565c0"),
-            Rgba.fromHex("#ffcdd2"), Rgba.fromHex("#c62828"));
+            Rgba.fromHex("#ffcdd2"), Rgba.fromHex("#c62828"),
+            JOURNEY_SCORE);
 
     private static final ThemePalette NEUTRAL = new ThemePalette(
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#333333"),
@@ -65,7 +83,8 @@ public final class Themes {
             Rgba.fromHex("#333333"), NEUTRAL_PIE,
             Rgba.fromHex("#e3efe3"), Rgba.fromHex("#3f6b3f"),
             Rgba.fromHex("#dce7ef"), Rgba.fromHex("#3f5f7a"),
-            Rgba.fromHex("#f4dede"), Rgba.fromHex("#8a3b3b"));
+            Rgba.fromHex("#f4dede"), Rgba.fromHex("#8a3b3b"),
+            JOURNEY_SCORE);
 
     private static final ThemePalette FOREST = new ThemePalette(
             Rgba.fromHex("#ffffff"), Rgba.fromHex("#2f3b2b"),
@@ -78,7 +97,8 @@ public final class Themes {
             Rgba.fromHex("#2f3b2b"), FOREST_PIE,
             Rgba.fromHex("#d9f0c4"), Rgba.fromHex("#2f6b1f"),
             Rgba.fromHex("#d6e8f5"), Rgba.fromHex("#2d5a7a"),
-            Rgba.fromHex("#f7d6c4"), Rgba.fromHex("#a23b1f"));
+            Rgba.fromHex("#f7d6c4"), Rgba.fromHex("#a23b1f"),
+            JOURNEY_SCORE);
 
     private static final ThemePalette DARK = new ThemePalette(
             Rgba.fromHex("#1f2020"), Rgba.fromHex("#e0e0e0"),
@@ -91,7 +111,36 @@ public final class Themes {
             Rgba.fromHex("#f3f3f3"), DARK_PIE,
             Rgba.fromHex("#2e4a36"), Rgba.fromHex("#7bd88f"),
             Rgba.fromHex("#2e405a"), Rgba.fromHex("#7fb3ff"),
-            Rgba.fromHex("#5a2f33"), Rgba.fromHex("#ff8a8a"));
+            Rgba.fromHex("#5a2f33"), Rgba.fromHex("#ff8a8a"),
+            JOURNEY_SCORE);
+
+    private static final ThemePalette REDUX = new ThemePalette(
+            Rgba.fromHex("#ffffff"), Rgba.fromHex("#1f1f1f"),
+            Rgba.fromHex("#f5f5f5"), Rgba.fromHex("#3a3a3a"), Rgba.fromHex("#1f1f1f"),
+            Rgba.fromHex("#333333"), Rgba.fromHex("#ffffff"),
+            Rgba.fromHex("#ededed"), Rgba.fromHex("#8a8a8a"), Rgba.fromHex("#1f1f1f"),
+            Rgba.fromHex("#f0f0f0"), Rgba.fromHex("#7a7a7a"),
+            Rgba.fromHex("#e8e8e8"), Rgba.fromHex("#4d4d4d"), Rgba.fromHex("#d9d9d9"),
+            Rgba.fromHex("#f7f7f7"), Rgba.fromHex("#7a7a7a"),
+            Rgba.fromHex("#1f1f1f"), REDUX_PIE,
+            Rgba.fromHex("#e6e6e6"), Rgba.fromHex("#5c5c5c"),
+            Rgba.fromHex("#d4d4d4"), Rgba.fromHex("#404040"),
+            Rgba.fromHex("#f0f0f0"), Rgba.fromHex("#1a1a1a"),
+            REDUX_SCORE);
+
+    private static final ThemePalette REDUX_DARK = new ThemePalette(
+            Rgba.fromHex("#1c1c1c"), Rgba.fromHex("#e8e8e8"),
+            Rgba.fromHex("#2c2c2c"), Rgba.fromHex("#b8b8b8"), Rgba.fromHex("#f0f0f0"),
+            Rgba.fromHex("#cfcfcf"), Rgba.fromHex("#1c1c1c"),
+            Rgba.fromHex("#262626"), Rgba.fromHex("#8a8a8a"), Rgba.fromHex("#e8e8e8"),
+            Rgba.fromHex("#343434"), Rgba.fromHex("#9a9a9a"),
+            Rgba.fromHex("#333333"), Rgba.fromHex("#a0a0a0"), Rgba.fromHex("#444444"),
+            Rgba.fromHex("#2a2a2a"), Rgba.fromHex("#9a9a9a"),
+            Rgba.fromHex("#f5f5f5"), REDUX_DARK_PIE,
+            Rgba.fromHex("#2e2e2e"), Rgba.fromHex("#9a9a9a"),
+            Rgba.fromHex("#3d3d3d"), Rgba.fromHex("#c0c0c0"),
+            Rgba.fromHex("#4d4d4d"), Rgba.fromHex("#f5f5f5"),
+            REDUX_DARK_SCORE);
 
     private Themes() {
     }
@@ -102,6 +151,8 @@ public final class Themes {
             case NEUTRAL -> NEUTRAL;
             case FOREST -> FOREST;
             case DARK -> DARK;
+            case REDUX -> REDUX;
+            case REDUX_DARK -> REDUX_DARK;
         };
     }
 

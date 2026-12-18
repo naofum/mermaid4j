@@ -54,6 +54,27 @@ final class TestSupport {
         assertCompatibleSvg(diagram.svg(), diagram.width(), diagram.height(), "m4j");
     }
 
+    static void assertGrayscaleSvg(String svg) throws Exception {
+        Document doc = parse(svg);
+        List<Element> elements = new ArrayList<>();
+        collect(doc.getDocumentElement(), elements);
+        for (Element element : elements) {
+            for (String attribute : List.of("fill", "stroke")) {
+                String value = element.getAttribute(attribute);
+                if (value.isEmpty() || value.equals("none")) {
+                    continue;
+                }
+                assertThat(value).as("%s on <%s>", attribute, element.getLocalName())
+                        .matches("#[0-9a-fA-F]{6}");
+                int r = Integer.parseInt(value.substring(1, 3), 16);
+                int g = Integer.parseInt(value.substring(3, 5), 16);
+                int b = Integer.parseInt(value.substring(5, 7), 16);
+                assertThat(r).as("%s=%s on <%s> is grayscale", attribute, value, element.getLocalName())
+                        .isEqualTo(g).isEqualTo(b);
+            }
+        }
+    }
+
     static void assertCompatibleSvg(String svg, int width, int height, String idPrefix) throws Exception {
         assertThat(svg).startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         assertThat(svg).endsWith("\n");

@@ -343,7 +343,7 @@ Mermaid ソース（String）
 1. **計測**: セクション名を太字 `fontSize`・幅 360 px の折り返しで計測し、タスクタイトルを `fontSize`・幅 160 px、アクター名を `fontSize - 2`（最小 10）・幅 160 px で計測する。アクターは `, ` で連結した 1 つのテキストとして扱う。カード幅は `max(156 px, 内容幅 + 24 px)`、高さはタイトル・5 点スコア（直径 8 px）・アクターの 3 段の高さ + 段間 8 px × 2 + 上下 12 px とする。
 2. **行への折り返し**: 各セクションのタスクを宣言順に横へ並べ、行幅が 960 px を超える場合は次の行へ折り返す。全体幅は 240 px・最大行幅・セクション名幅 + 24 px の最大値。
 3. **配置**: セクションを文書順に縦へ積む。名前があるセクションは全幅のヘッダー帯（角丸 4 px、`clusterFill` / `clusterStroke`、左から 12 px・上下 6 px の位置に太字名、`clusterText`）を描き、その 8 px 下からカード行を並べる。同じ行のカードは上端を揃え、カード間 16 px・行間 12 px、セクション間は 18 px 空ける。名前のない既定セクションはヘッダー帯を描かない。
-4. **カード**: 角丸 6 px の矩形（`nodeFill` / `nodeStroke`）に、タイトル（中央揃え、`text`）、半径 4 px・間隔 14 px の点 5 個（左からスコアの数だけ塗る。塗り色はスコア 1〜5 が `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、残りは塗りなしで `line` 枠）、アクター名（中央揃え、`text`）を上から順に描く。顔アイコン・絵文字は使わない（D-035）。
+4. **カード**: 角丸 6 px の矩形（`nodeFill` / `nodeStroke`）に、タイトル（中央揃え、`text`）、半径 4 px・間隔 14 px の点 5 個（左からスコアの数だけ塗る。塗り色はテーマの `journeyScoreColors` の 1〜5 番目で、既定テーマは `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、`redux` / `redux-dark` はグレー階調、残りは塗りなしで `line` 枠）、アクター名（中央揃え、`text`）を上から順に描く。顔アイコン・絵文字は使わない（D-035）。
 5. **正規化**: セクション帯とカードを `Group.identified` として文書順に並べ、`SceneOps.normalize` で原点へ移す。
 
 ### 6.10 GitGraph レイアウト
@@ -465,7 +465,7 @@ Mermaid ソース（String）
 
 ## 7. スタイルとテーマ
 
-- `Theme` は役割トークンの不変な集合。4 テーマをコード内の定数として持つ。追加のテーマ定義ファイルは読み込まない。
+- `Theme` は役割トークンの不変な集合。6 テーマをコード内の定数として持つ。`redux` / `redux-dark` は全トークンと Journey のスコア色をグレースケールにし、ユーザーの明示スタイルはテーマより優先する。追加のテーマ定義ファイルは読み込まない。
 - `StyleResolver` はテーマの既定スタイルに、`classDef` → `style` → `linkStyle` の順でプロパティを重ね、シーングラフ用の `Paint` / `Stroke` / フォント属性に変換する。
 - `StyleParser` は許可リストに従ってプロパティを解析する。色は `ColorParser` で `#rrggbb` とアルファに正規化する。`url()` や CSS 変数、未知の関数は拒否して警告する。
 - `style` 文字列は SVG にそのまま出さない。必ずシーングラフの属性に変換する。
@@ -526,7 +526,7 @@ Mermaid ソース（String）
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
 - スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 25 件）。更新時は差分を目視確認してからコミットする。
-- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 12 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。現在は core 377 件、アダプター 6 件、CLI 12 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 13 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。v0.21 開発版ではモノクロテーマ `redux` / `redux-dark` のテスト 3 件（`ReduxThemeTest`）を追加し、`RenderingRobustnessTest` を 6 テーマ・22 図種の描画と redux テーマのグレースケール検証へ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加した。現在は core 380 件、アダプター 6 件、CLI 13 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

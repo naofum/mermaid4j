@@ -434,6 +434,13 @@
 - **理由**: ユーザーの明示的な指示による。`0.3.0`〜`0.19.0` と同様に GitHub のタグとリリースノートからソース・ビルド物を利用できるようにし、Maven Central の最新公開版は `0.2.0` のままとする。
 - **影響**: README・SPEC・RELEASE に「Maven Central の最新公開版は `0.2.0`、`0.3.0`〜`0.20.0` は GitHub Release 配布」と明記する。Central 公開用の `release` プロファイルやワークフローは将来のリリース向けに残す。
 
+## D-069 0.21 開発版でモノクロテーマ `redux` / `redux-dark` を追加する（決定）
+
+- **決定**: 組み込みテーマに `redux`（ライト）と `redux-dark`（ダーク）を追加する。Mermaid 13 系の同名テーマに合わせ、背景・文字・ノード・線・クラスタ・ノート・アクター・ブロック・円グラフ・Gantt・Journey のスコア点を含むすべてのテーマ色をグレースケール（`R=G=B`）にする。テーマ名は大文字小文字を無視し、API の `Theme.REDUX` / `Theme.REDUX_DARK`、ソース内設定 `theme: redux|redux-dark`、CLI `--theme redux|redux-dark`、md2doc4j の `theme` オプションで選択できる。`classDef` / `style` / `linkStyle` で利用者が明示した色はテーマより優先し、そのまま保持する。
+- **理由**: 色相を持たない `redux` テーマの要望による。既存の `neutral` は円グラフ・Gantt・Journey のスコア点などに色が残るため、全トークンを厳密にモノクロ化したテーマを別に用意する。既存 4 テーマの色・出力は変更しない。
+- **実装**: `Theme` に 2 値、`Themes` にグレースケールの `REDUX` / `REDUX_DARK` パレットを追加する。`JourneyLayout` のハードコードされたスコア 5 色を `ThemePalette.journeyScoreColors` に移し、既存 4 テーマは従来の 5 色を維持、`redux` / `redux-dark` はグレー階調を使う。`CliArguments` と CLI ヘルプも 6 テーマ名へ更新する。
+- **影響**: `docs/SPEC.md` §4.3・§9.1・§10.3・§15.2、`docs/SYNTAX.md` §1.4・§23、`docs/ARCHITECTURE.md`、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`ReduxThemeTest`、`RenderingRobustnessTest`、`CliTest`、`Mermaid4jDiagramRendererTest` を追加・更新する。`handDrawn` は別タスク（B-22）とし、`sequence` も対象に含める方針とする。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

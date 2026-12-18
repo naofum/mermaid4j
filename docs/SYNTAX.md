@@ -65,7 +65,7 @@ flowchart TB
 | キー | 値 | 既定値 |
 |---|---|---|
 | `title`（Front Matter） | 文字列 | なし |
-| `theme` | `default` / `neutral` / `forest` / `dark` | `default` |
+| `theme` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` | `default` |
 | `fontFamily` | フォントファミリのリスト | `sans-serif` |
 | `fontSize` | 6〜72 | `16` |
 | `flowchart.curve` | `basis` / `linear` / `step` / `stepBefore` / `stepAfter` | `basis` |
@@ -987,7 +987,7 @@ journey
 - セクションは文書順に縦へ積みます。各セクションは名前がある場合、左上にセクション名を置いた全幅のヘッダー帯（テーマの `clusterFill` / `clusterStroke` / `clusterText`、太字）を描き、その下にタスクカードを左から右へ並べます。行に収まらない場合は幅 960 px を上限に次の行へ折り返します。セクションの後は 18 px 空けます。
 - タスクカードは幅 `max(156 px, 内容幅 + 左右 12 px)` の角丸矩形（半径 6 px、`nodeFill` / `nodeStroke`）です。内容は次の 3 段です。
   1. タイトル: `fontSize` の通常フォント、幅 160 px で折り返し、中央揃え、`text` 色。
-  2. スコア: 半径 4 px の円 5 個を 14 px 間隔で並べ、スコアの数だけ左から塗ります。塗り色はスコア 1〜5 に対して `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、残りは塗りなしで `line` 色の枠線です。顔アイコンは描きません。
+  2. スコア: 半径 4 px の円 5 個を 14 px 間隔で並べ、スコアの数だけ左から塗ります。塗り色はテーマの `journeyScoreColors` の 1〜5 番目で、既定テーマは `#e15759` / `#f28e2b` / `#edc948` / `#8cd17d` / `#59a14f`、`redux` / `redux-dark` はグレー階調です。残りは塗りなしで `line` 色の枠線です。顔アイコンは描きません。
   3. アクター: `fontSize - 2`（最小 10）の通常フォントでアクター名を `, ` で連結し、幅 160 px で折り返して中央揃え、`text` 色。
 - カードの高さは上記 3 段の高さと 8 px の段間・上下 12 px の余白から決め、同じ行のカードは上端を揃えます。行間は 12 px、カード間は 16 px です。
 - 図全体の幅は 240 px と「全セクションの最大行幅」「セクション名 + 左右 24 px」の最大値です。セクション名は幅 360 px で折り返します。

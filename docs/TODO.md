@@ -473,13 +473,14 @@
 | [x] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17）。`packet-beta` / `packet` は M20 で実装（v0.18）。`kanban` / `kanban-beta` は M21 で実装（v0.19）。B-12 の対象図種をすべて実装した |
 | [x] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | M22 で実装（v0.20）。`.mmd` ファイルを SVG / PNG に変換する単一ファイルコマンド。picocli は使わず core のみに依存する自前の引数解析にした |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
-| [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う |
+| [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う。0.21.0-SNAPSHOT でモノクロテーマ `redux` / `redux-dark` を実装済み（D-069）。残りは `base` と `themeVariables` 安全サブセット、`wrappingWidth` API、`handDrawn`（B-22） |
 | [ ] | B-16 | 性能・品質の継続改善を行う | 計測に基づくレイアウト改善、ラベル衝突削減、SVG サイズ削減、テストカバレッジ向上 |
 | [x] | B-17 | Architecture 図の見た目を第 1 段階で Mermaid に近づける | サービスを `64×64 px` の正方形の枠・中央 `32×32 px` アイコン・枠外下の名称（幅 140 px 折り返し）に変更し、辺を直線／直角折れ線（`M` / `L` のみ）にした。配置は現状の BFS 列＋棚詰めを維持し、辺の向きに応じた配置と一般的な障害物回避は第 2 段階として先送りした（D-063）。`ArchitectureLayoutTest` に全 16 辺の組み合わせの直交ルーティング検証を追加し、`architecture-basic.svg` を更新した（core 354 テスト） |
 | [x] | B-18 | Architecture 図の第 2 段階として辺の向きに応じた配置と障害物回避を実装する | 辺の `T/B/L/R` ヒントから列・行の同値グループと順序制約を作る格子配置、名称下余白 16 px・グループ内容間隔 16 px、全サービスの枠・名称・ジャンクション・グループヘッダー・端点を含まないグループ境界を 4 px クリアランスで避ける再帰的直角ルーティングを実装した（D-064）。辺の向き配置・障害物回避のテストを追加し、`architecture-basic.svg` を更新した（core 356 テスト） |
 | [x] | B-19 | Architecture 図のサービス名称を枠の下 4 px に近づけ、障害物扱いしない | サービスの名称下余白を 4 px に縮小し、名称矩形をルーティングの障害物から除外した。名称は辺より後に描画されて線の上に重なることをテストとゴールデンで確認した（D-065） |
 | [x] | B-20 | Architecture 図でローカル Iconify JSON アイコンパックを使えるようにする | `Builder.iconPack(String)`、CLI `--icon-pack <file>`（複数回指定可）、`prefix:name` 参照、`IconifyJsonParser`・`IconSvgParser`・`IconGraphic` による安全な SVG ボディ変換（図形・パス・円弧・変換・色・`currentColor`・エイリアス・`viewBox`）、`ICON_UNSUPPORTED` 警告、行・列付きエラーを実装した（D-066）。`IconifyJsonParserTest`（5 件）、`IconSvgParserTest`（7 件）、`ArchitectureIconPackTest`（4 件）、`ArchitectureIconPackRenderingTest`（4 件）と `CliTest` の 2 件を追加し、`verify` 成功（core 376 テスト、アダプター 6 テスト、CLI 12 テスト）。仕様・ドキュメントを更新し、サードパーティのアイコンデータは同梱していない |
 | [x] | B-21 | アイコンパックのサービスアイコンを枠なし・64×64 px 表示にし、未解決時は枠付きの既定アイコンへフォールバックする | 外部アイコンを使うサービスの枠矩形を消してアイコンを `64×64 px` に拡大し、未登録パック・不在アイコンは `ICON_FALLBACK` 警告を出して組み込み `cloud` / `server` の枠付き既定アイコンへフォールバックした（D-067）。`ArchitectureIconPackTest` を 5 件に更新し、`ArchitectureIconPackRenderingTest` でフォールバックと枠の有無を検証、`verify` 成功（core 377 テスト、アダプター 6 テスト、CLI 12 テスト） |
+| [ ] | B-22 | 手書き風 `handDrawn` ルックを追加する | `flowchart` / `class` / `state` / `er` に加えて `sequence` も対象にする。レイアウト後に決定的なスケッチ輪郭を重ね、テキスト・矢印先端・アイコンはスケッチせず、SVG/PNG 共通のシーンで描画する。実装前にスパイクで見た目と SVG サイズを確認する |
 
 ## 更新ルール
 

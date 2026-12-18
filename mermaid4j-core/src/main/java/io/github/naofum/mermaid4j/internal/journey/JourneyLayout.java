@@ -16,7 +16,6 @@
 package io.github.naofum.mermaid4j.internal.journey;
 
 import io.github.naofum.mermaid4j.RenderWarning;
-import io.github.naofum.mermaid4j.internal.color.Rgba;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
 import io.github.naofum.mermaid4j.internal.config.RenderContext;
 import io.github.naofum.mermaid4j.internal.scene.Anchor;
@@ -62,10 +61,6 @@ public final class JourneyLayout {
     private static final double DOT_RADIUS = 4.0;
     private static final double DOT_STEP = 14.0;
     private static final double DOTS_WIDTH = DOT_STEP * 4.0 + 2.0 * DOT_RADIUS;
-    private static final Rgba[] SCORE_COLORS = {
-            Rgba.fromHex("#e15759"), Rgba.fromHex("#f28e2b"), Rgba.fromHex("#edc948"),
-            Rgba.fromHex("#8cd17d"), Rgba.fromHex("#59a14f")
-    };
 
     private JourneyLayout() {
     }
@@ -234,7 +229,7 @@ public final class JourneyLayout {
             double dotsTop = titleTop + card.titleBlock.height() + STAGE_GAP;
             double dotCy = dotsTop + DOT_RADIUS;
             double startCx = cx - DOTS_WIDTH / 2.0 + DOT_RADIUS;
-            Fill filledFill = Fill.of(SCORE_COLORS[card.task.score() - 1]);
+            Fill filledFill = Fill.of(palette.journeyScoreColor(card.task.score() - 1));
             Stroke hollowStroke = new Stroke(palette.line(), 1.0, 1.2, List.of(), LineCap.ROUND, LineJoin.ROUND);
             for (int i = 0; i < 5; i++) {
                 double dotCx = startCx + i * DOT_STEP;

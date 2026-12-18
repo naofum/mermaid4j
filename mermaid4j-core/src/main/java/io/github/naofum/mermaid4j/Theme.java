@@ -26,7 +26,11 @@ public enum Theme {
     /** 森林をイメージした緑系のテーマ。 */
     FOREST("forest"),
     /** 暗い背景のテーマ。 */
-    DARK("dark");
+    DARK("dark"),
+    /** 色相を持たないライトのモノクロテーマ。 */
+    REDUX("redux"),
+    /** 色相を持たないダークのモノクロテーマ。 */
+    REDUX_DARK("redux-dark");
 
     private final String configName;
 

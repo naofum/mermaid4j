@@ -1,5 +1,24 @@
 # 変更履歴
 
+## 0.21.0-SNAPSHOT（開発中・未公開）
+
+`0.21.0-SNAPSHOT` でモノクロテーマ `redux` / `redux-dark` を追加しました。
+
+### 追加
+
+- `mermaid4j-core`
+  - 組み込みテーマに `redux`（ライト）と `redux-dark`（ダーク）を追加。背景・文字・ノード・線・円グラフ・Gantt・Journey のスコア点を含む全テーマ色をグレースケール（`R=G=B`）にし、明示スタイルの色は保持
+  - `ThemePalette` に Journey のスコア色トークン `journeyScoreColors` を追加し、`JourneyLayout` のハードコード色をテーマ由来に変更（既存 4 テーマの既定色は維持）
+- `mermaid4j-cli`
+  - `--theme` に `redux` / `redux-dark` を追加
+- テスト・ドキュメント
+  - `ReduxThemeTest`（3 件）を追加し、`RenderingRobustnessTest` の全テーマ検証を 6 テーマへ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加（core 380 テスト、アダプター 6 テスト、CLI 13 テスト）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
+
+### 未対応（予定）
+
+- `handDrawn` ルックは B-22 として後続で実装し、`sequence` も対象に含める
+
 ## 0.20.0（2026-12-18）
 
 CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応を追加し、Architecture 図の見た目を改善しました。

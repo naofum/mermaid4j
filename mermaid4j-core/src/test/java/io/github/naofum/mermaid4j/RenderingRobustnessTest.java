@@ -118,6 +118,9 @@ class RenderingRobustnessTest {
                     PACKET, KANBAN)) {
                 MermaidDiagram d = r.render(src);
                 TestSupport.assertCompatibleSvg(d);
+                if ((theme == Theme.REDUX || theme == Theme.REDUX_DARK) && !src.equals(QUADRANT)) {
+                    TestSupport.assertGrayscaleSvg(d.svg());
+                }
                 TestSupport.assertPng(d.png(1.0), d.width(), d.height());
             }
         }
@@ -125,6 +128,13 @@ class RenderingRobustnessTest {
         assertThat(dark.svg()).contains("fill=\"#1f2020\"");
         BufferedImage img = ImageIO.read(new ByteArrayInputStream(dark.png(1.0)));
         assertThat(new Color(img.getRGB(0, 0))).isEqualTo(Color.decode("#1f2020"));
+
+        MermaidDiagram redux = MermaidRenderer.builder().theme(Theme.REDUX).build().render(FLOW);
+        assertThat(redux.svg()).contains("fill=\"#ffffff\"");
+        TestSupport.assertGrayscaleSvg(redux.svg());
+        MermaidDiagram reduxDark = MermaidRenderer.builder().theme(Theme.REDUX_DARK).build().render(FLOW);
+        assertThat(reduxDark.svg()).contains("fill=\"#1c1c1c\"");
+        TestSupport.assertGrayscaleSvg(reduxDark.svg());
     }
 
     @Test

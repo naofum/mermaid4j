@@ -15,6 +15,7 @@
  */
 package io.github.naofum.mermaid4j.cli;
 
+import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.MermaidDiagram;
 import io.github.naofum.mermaid4j.MermaidRenderer;
 import io.github.naofum.mermaid4j.Theme;
@@ -282,6 +283,33 @@ class CliTest {
     }
 
     @Test
+    void passesHandDrawnLookOption(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, SIMPLE_FLOW);
+        Path output = dir.resolve("handdrawn.svg");
+        Result result = run(input.toString(), "-o", output.toString(), "--look", "HANDDRAWN");
+        assertThat(result.exitCode()).isZero();
+        assertThat(result.stdout()).isEmpty();
+        assertThat(result.stderr()).isEmpty();
+        String expected = MermaidRenderer.builder().look(Look.HAND_DRAWN).build().render(SIMPLE_FLOW).svg();
+        assertThat(Files.readString(output, StandardCharsets.UTF_8)).isEqualTo(expected);
+
+        Path invalidOutput = dir.resolve("invalid.svg");
+        Result invalid = run(input.toString(), "-o", invalidOutput.toString(), "--look", "sketchy");
+        assertThat(invalid.exitCode()).isEqualTo(2);
+        assertThat(invalid.stdout()).isEmpty();
+        assertThat(invalid.stderr())
+                .contains("Invalid value for --look: 'sketchy'")
+                .contains("expected classic or handDrawn");
+        assertThat(invalidOutput).doesNotExist();
+
+        Result duplicate = run(input.toString(), "-o", invalidOutput.toString(),
+                "--look", "classic", "--look", "handDrawn");
+        assertThat(duplicate.exitCode()).isEqualTo(2);
+        assertThat(duplicate.stderr()).contains("Option --look may only be specified once");
+        assertThat(invalidOutput).doesNotExist();
+    }
+
+    @Test
     void iconPackOptionLoadsLocalPacksForArchitectureDiagrams(@TempDir Path dir) throws Exception {
         String alphaJson = """
                 {"prefix":"alpha","width":24,"height":24,"icons":{"box":{"body":"<rect x='2' y='2' width='20' height='20' fill='currentColor'/>"}}}
@@ -385,8 +413,8 @@ class CliTest {
             assertThat(result.stderr()).isEmpty();
             assertThat(result.stdout())
                     .contains("Usage: mermaid4j [options] <input>")
-                    .contains("--output", "--scale", "--theme", "--font-family", "--font-size", "--background",
-                            "--icon-pack", "--help", "--version");
+                    .contains("--output", "--scale", "--theme", "--look", "--font-family", "--font-size",
+                            "--background", "--icon-pack", "--help", "--version");
         }
 
         Result version = run("--version");

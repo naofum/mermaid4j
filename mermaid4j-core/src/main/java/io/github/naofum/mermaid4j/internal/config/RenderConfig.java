@@ -15,6 +15,7 @@
  */
 package io.github.naofum.mermaid4j.internal.config;
 
+import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.RenderWarning;
 import io.github.naofum.mermaid4j.Theme;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
@@ -40,19 +41,21 @@ import java.util.Map;
  * @param timeout         タイムアウト
  * @param curve           フローチャートの曲線
  * @param wrappingWidth   フローチャートのラベル折り返し幅（0 で無効）
+ * @param look            描画ルック
  */
 public record RenderConfig(Theme theme, ThemePalette palette, String fontFamily, double fontSize,
                            String backgroundColor, String idPrefix, Duration timeout, Curve curve,
-                           double wrappingWidth) {
+                           double wrappingWidth, Look look) {
 
     public static final double DEFAULT_WRAPPING_WIDTH = 200.0;
 
     /**
-     * パレットをテーマの既定値で補う簡易コンストラクタ。
+     * パレットをテーマの既定値、ルックを {@link Look#CLASSIC} で補う簡易コンストラクタ。
      */
     public RenderConfig(Theme theme, String fontFamily, double fontSize, String backgroundColor,
                         String idPrefix, Duration timeout, Curve curve, double wrappingWidth) {
-        this(theme, Themes.of(theme), fontFamily, fontSize, backgroundColor, idPrefix, timeout, curve, wrappingWidth);
+        this(theme, Themes.of(theme), fontFamily, fontSize, backgroundColor, idPrefix, timeout, curve, wrappingWidth,
+                Look.CLASSIC);
     }
 
     /**
@@ -62,7 +65,8 @@ public record RenderConfig(Theme theme, ThemePalette palette, String fontFamily,
         Map<String, Object> cfg = source.config();
         for (String key : cfg.keySet()) {
             if (!key.equals("theme") && !key.equals("themeVariables") && !key.equals("fontFamily")
-                    && !key.equals("fontSize") && !key.equals("flowchart") && !key.equals("layout")) {
+                    && !key.equals("fontSize") && !key.equals("flowchart") && !key.equals("layout")
+                    && !key.equals("look")) {
                 warnings.add(new RenderWarning(WarningCodes.CONFIG_UNKNOWN_KEY, 0, 0,
                         "Unknown configuration key ignored: " + key));
             }
@@ -158,6 +162,19 @@ public record RenderConfig(Theme theme, ThemePalette palette, String fontFamily,
             wrappingWidth = api.wrappingWidth();
         }
 
+        Look sourceLook = Look.CLASSIC;
+        if (cfg.containsKey("look")) {
+            Object raw = cfg.get("look");
+            Look parsed = raw instanceof String s ? Look.fromName(s) : null;
+            if (parsed == null) {
+                warnings.add(new RenderWarning(WarningCodes.CONFIG_VALUE_IGNORED, 0, 0,
+                        "Unsupported look '" + raw + "'; using classic"));
+            } else {
+                sourceLook = parsed;
+            }
+        }
+        Look look = api.look() != null ? api.look() : sourceLook;
+
         if (cfg.containsKey("layout")) {
             Object raw = cfg.get("layout");
             if (!(raw instanceof String s) || !s.trim().equalsIgnoreCase("dagre")) {
@@ -171,7 +188,7 @@ public record RenderConfig(Theme theme, ThemePalette palette, String fontFamily,
                 : palette.background().hex();
 
         return new RenderConfig(theme, palette, fontFamily, fontSize, backgroundColor, api.idPrefix(),
-                api.timeout(), curve, wrappingWidth);
+                api.timeout(), curve, wrappingWidth, look);
     }
 
     /** API のフォントファミリとして妥当か。 */

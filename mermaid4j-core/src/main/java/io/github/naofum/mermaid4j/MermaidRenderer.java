@@ -44,18 +44,20 @@ public final class MermaidRenderer {
     private final String apiFontFamily;
     private final Double apiFontSize;
     private final Double apiWrappingWidth;
+    private final Look apiLook;
     private final String apiBackgroundColor;
     private final String idPrefix;
     private final Duration timeout;
     private final Map<String, IconPack> iconPacks;
 
     private MermaidRenderer(Theme apiTheme, String apiFontFamily, Double apiFontSize, Double apiWrappingWidth,
-                            String apiBackgroundColor, String idPrefix, Duration timeout,
+                            Look apiLook, String apiBackgroundColor, String idPrefix, Duration timeout,
                             Map<String, IconPack> iconPacks) {
         this.apiTheme = apiTheme;
         this.apiFontFamily = apiFontFamily;
         this.apiFontSize = apiFontSize;
         this.apiWrappingWidth = apiWrappingWidth;
+        this.apiLook = apiLook;
         this.apiBackgroundColor = apiBackgroundColor;
         this.idPrefix = idPrefix;
         this.timeout = timeout;
@@ -120,6 +122,10 @@ public final class MermaidRenderer {
         return apiWrappingWidth;
     }
 
+    Look apiLook() {
+        return apiLook;
+    }
+
     String apiBackgroundColor() {
         return apiBackgroundColor;
     }
@@ -144,6 +150,7 @@ public final class MermaidRenderer {
         private String fontFamily;
         private Double fontSize;
         private Double wrappingWidth;
+        private Look look;
         private String backgroundColor;
         private String idPrefix = "m4j";
         private Duration timeout = Duration.ofSeconds(30);
@@ -208,6 +215,20 @@ public final class MermaidRenderer {
                 throw new IllegalArgumentException("wrappingWidth must be 0 or a finite number between 40 and 2000");
             }
             this.wrappingWidth = pixels;
+            return this;
+        }
+
+        /**
+         * 描画ルックを指定する。指定した場合はソース内設定の {@code look} より優先される。
+         *
+         * @param look 描画ルック（null 不可）
+         * @return このビルダー
+         */
+        public Builder look(Look look) {
+            if (look == null) {
+                throw new IllegalArgumentException("look must not be null");
+            }
+            this.look = look;
             return this;
         }
 
@@ -286,8 +307,8 @@ public final class MermaidRenderer {
          * @return レンダラー
          */
         public MermaidRenderer build() {
-            return new MermaidRenderer(theme, fontFamily, fontSize, wrappingWidth, backgroundColor, idPrefix, timeout,
-                    new LinkedHashMap<>(iconPacks));
+            return new MermaidRenderer(theme, fontFamily, fontSize, wrappingWidth, look, backgroundColor, idPrefix,
+                    timeout, new LinkedHashMap<>(iconPacks));
         }
     }
 }

@@ -15,10 +15,12 @@
  */
 package io.github.naofum.mermaid4j;
 
+import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.ApiOptions;
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
+import io.github.naofum.mermaid4j.internal.handdrawn.HandDrawnScene;
 import io.github.naofum.mermaid4j.internal.architecture.ArchitectureLayout;
 import io.github.naofum.mermaid4j.internal.architecture.ArchitectureModel;
 import io.github.naofum.mermaid4j.internal.architecture.ArchitectureParser;
@@ -63,6 +65,7 @@ import io.github.naofum.mermaid4j.internal.preprocess.DiagramDetector;
 import io.github.naofum.mermaid4j.internal.preprocess.PreprocessedSource;
 import io.github.naofum.mermaid4j.internal.preprocess.SourcePreprocessor;
 import io.github.naofum.mermaid4j.internal.scene.DiagramLayout;
+import io.github.naofum.mermaid4j.internal.scene.Scene;
 import io.github.naofum.mermaid4j.internal.scene.SceneComposer;
 import io.github.naofum.mermaid4j.internal.sequence.SequenceLayout;
 import io.github.naofum.mermaid4j.internal.sequence.SequenceModel;
@@ -125,7 +128,8 @@ final class MermaidPipeline {
             PreprocessedSource pre = SourcePreprocessor.process(source);
             List<RenderWarning> warnings = new ArrayList<>(pre.warnings());
             ApiOptions api = new ApiOptions(renderer.apiTheme(), renderer.apiFontFamily(), renderer.apiFontSize(),
-                    renderer.apiWrappingWidth(), renderer.apiBackgroundColor(), renderer.idPrefix(), renderer.timeout());
+                    renderer.apiWrappingWidth(), renderer.apiLook(), renderer.apiBackgroundColor(), renderer.idPrefix(),
+                    renderer.timeout());
             RenderConfig config = RenderConfig.resolve(pre, api, warnings);
             TextMeasurer measurer = measurerOverride != null ? measurerOverride : new AwtTextMeasurer(config.fontFamily());
             if (measurerOverride == null && measurer instanceof AwtTextMeasurer awt && awt.fallback()) {
@@ -257,13 +261,29 @@ final class MermaidPipeline {
             SceneComposer.Composed composed = SceneComposer.compose(layout, title, accTitle, accDescr, config,
                     ctx.palette(), measurer, warnings);
             ctx.checkDeadline();
-            String svg = SvgWriter.write(composed.scene(), composed.documentTitle(), composed.description(),
+            Scene scene = composed.scene();
+            if (config.look() == Look.HAND_DRAWN) {
+                if (supportsHandDrawn(type)) {
+                    scene = HandDrawnScene.apply(scene);
+                } else {
+                    warnings.add(new RenderWarning(WarningCodes.CONFIG_VALUE_IGNORED, 0, 0,
+                            "look=handDrawn is not supported for diagram type " + type.name() + "; using classic"));
+                }
+            }
+            String svg = SvgWriter.write(scene, composed.documentTitle(), composed.description(),
                     config.idPrefix());
-            return new MermaidDiagram(svg, composed.scene().width(), composed.scene().height(), type,
-                    List.copyOf(warnings), composed.scene(), measurer);
+            return new MermaidDiagram(svg, scene.width(), scene.height(), type,
+                    List.copyOf(warnings), scene, measurer);
         } catch (InternalParseException e) {
             throw new MermaidParseException(e.line(), e.column(), e.getMessage());
         }
+    }
+
+    private static boolean supportsHandDrawn(DiagramType type) {
+        return switch (type) {
+            case FLOWCHART, SEQUENCE, CLASS, STATE, ER -> true;
+            default -> false;
+        };
     }
 
     private static long deadline(long startNanos, java.time.Duration timeout) {

@@ -434,6 +434,35 @@ class SvgSnapshotTest {
                   コーディング :crit, coding, after des, 8d
                   リリース :milestone, rel, after coding, 0d
                 """);
+        map.put("flowchart-handdrawn", """
+                ---
+                title: 手書きフローチャート
+                config:
+                  look: handDrawn
+                ---
+                flowchart LR
+                  A[開始] --> B{判定}
+                  B -->|Yes| C((完了))
+                  subgraph G[グループ]
+                    D[処理] --> E[(DB)]
+                  end
+                """);
+        map.put("sequence-handdrawn", """
+                ---
+                config:
+                  look: handDrawn
+                ---
+                sequenceDiagram
+                  participant A as Alice
+                  actor B as Bob
+                  A->>+B: Hello
+                  Note over A,B: Memo
+                  alt ok
+                    B-->>-A: OK
+                  else ng
+                    B--xA: Fail
+                  end
+                """);
         return map;
     }
 

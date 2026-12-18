@@ -2,7 +2,7 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプションを追加しています。
+> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しています。
 
 ## 特徴（v0.21 開発版）
 
@@ -10,6 +10,7 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
 - **PNG 出力**: SVG を解析し直さず、同じシーングラフから Java2D で直接描画。ヘッドレス環境で動作
 - **テーマ**: `default` / `neutral` / `forest` / `dark` / `base` と色相を持たないグレースケールの `redux` / `redux-dark` を API・ソース内設定・CLI から選択可能（明示スタイルの色は保持）。`base` はソース内 `themeVariables` の安全な色許可リスト（不透明色のみ、未対応・不正値は警告して無視）でカスタマイズ可能
+- **手書き風ルック**: `look: handDrawn`（API `Look.HAND_DRAWN`、CLI `--look handDrawn`）で `flowchart` / `classDiagram` / `stateDiagram` / `erDiagram` / `sequenceDiagram` の輪郭を固定シードの決定的なスケッチ線に変換。塗り・テキスト・矢印先端・小アイコンはそのまま、SVG / PNG 共通シーンで描画
 - **対応図種**:
   - `flowchart` / `graph`（14 図形、P0 エッジ一式、入れ子サブグラフ・サブグラフ内 `direction`・サブグラフ端点・スタイル、エッジ ID・最小長・追加終端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）
   - `sequenceDiagram`（参加者、10 種の矢印（双方向含む）、アクティベーション、ノート、`loop` / `alt` / `opt` / `par` / `critical` / `option` / `break`、`rect`、`box`、`create` / `destroy`、自動採番の開始値・増分）
@@ -94,6 +95,8 @@ List<RenderWarning> warnings = diagram.warnings();
 
 `theme` を `base` にして Front Matter の `config.themeVariables` または init の `themeVariables` に色トークン（`primaryColor`、`lineColor`、`background` など）を書くとテーマ色を上書きできます（例: `%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eef2ff'}}}%%`）。詳細は [docs/SPEC.md](docs/SPEC.md) §9.1.1 を参照してください。
 
+手書き風に描く場合は Front Matter の `config.look` または init の `look` に `handDrawn` を指定するか、`MermaidRenderer.builder().look(Look.HAND_DRAWN)` を使います（例: `---\nconfig:\n  look: handDrawn\n---\nflowchart LR\n  A --> B`）。対象は `flowchart` / `classDiagram` / `stateDiagram` / `erDiagram` / `sequenceDiagram` で、他の図種では警告して通常の `classic` で描画します。詳細は [docs/SPEC.md](docs/SPEC.md) §9.5 を参照してください。
+
 Architecture 図でローカルの Iconify JSON アイコンパックを使う場合、JSON ファイルを文字列として読み、`iconPack` に渡します。図では `prefix:name` で参照します。
 
 ```java
@@ -127,7 +130,7 @@ MermaidDiagram d = withIcons.render("""
 - `mermaid4j.bat` はリポジトリ直下のランチャーで、`mermaid4j-cli\target` と `mermaid4j-core\target` のビルド済み jar を自動検出して CLI を実行します（先にビルドしてください）。`JAVA_HOME` が設定されていればその `java.exe` を使います。
 - Linux / macOS では同じ jar を `java -cp` で実行します（クラスパスの区切りは `:`）。
 - 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
-- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark / base）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
+- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark / base）、`--look`（classic / handDrawn）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
 - 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。
 
 ### md2doc4j で使う
@@ -180,6 +183,7 @@ Java 17 以上と Maven Wrapper を使います。
 - クラス図の `namespace`・クラスエイリアス・`note`・ロリポップ関係・`cssClass` / `style` / `classDef`・自己関係、状態図の別スコープ間の遷移・`<<choice>>` / `<<fork>>` / `<<join>>`・並行状態・`note over`・状態スタイル・行末コメント、ER 図のエンティティエイリアス・基数の単語別名・`to` / `optionally to`・Markdown 書式・`:::class`・自己関係は未対応です（明示的な構文エラーになります）。
 - Gantt の `until`、期間単位 `M` / `y`、前方参照、`tickInterval`、`weekend` 設定、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、スタイルクラス・リンクは未対応です（明示的な構文エラーになります）。
 - フォントは同梱しません。SVG の見た目は閲覧環境のフォントに依存し、レイアウトの座標は Java2D が利用できるフォントに依存します。
+- 手書き風ルック `handDrawn` は `flowchart` / `classDiagram` / `stateDiagram` / `erDiagram` / `sequenceDiagram` の輪郭スケッチだけに対応します（塗りは通常の単色、対象外の図種は警告して `classic` 描画）。ハッチング塗りやラフな文字・矢印先端・アイコンのスケッチは行いません。SVG サイズは `classic` の約 2.2〜3.3 倍になります。
 - 資源上限（入力 1,048,576 文字、ノード 2,000、クラス 1,000・関係 5,000、状態 1,000・遷移 5,000、エンティティ 1,000・関係 5,000、Gantt タスク 1,000・稼働日数換算 36,500 日、Journey タスク 500・セクション 100、GitGraph コミット 1,000・ブランチ 100、Timeline 期間 500・イベント 1,000・セクション 100、QuadrantChart データ点 1,000・クラス定義 200、RequirementDiagram ノード 1,000・関係 2,000、C4 要素 500・境界 100・関係 1,000・入れ子深さ 20、Sankey ノード 1,000・リンク 5,000、XY Chart カテゴリ 1,000・系列 100・データ点数合計 10,000、Radar 軸 100・曲線 100・目盛り 50、Treemap ノード 1,000・深さ 20、Block ブロック 1,000・リンク 2,000・入れ子深さ 20・列数 100、Architecture グループ 200・ノード 1,000・辺 2,000・入れ子深さ 20、アイコンパック JSON 33,554,432 文字・ボディ 65,536 文字・要素 4,096・パスセグメント 16,384、Packet フィールド 1,000・ビット数 4,096、Kanban 列 100・タスク 1,000 など）とタイムアウト（既定 30 秒）があります。詳細は [docs/SPEC.md](docs/SPEC.md) §11 を参照してください。
 
 ## ドキュメント

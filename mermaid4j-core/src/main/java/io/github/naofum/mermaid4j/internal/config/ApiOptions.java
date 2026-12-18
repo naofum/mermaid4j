@@ -15,6 +15,7 @@
  */
 package io.github.naofum.mermaid4j.internal.config;
 
+import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.Theme;
 
 import java.time.Duration;
@@ -22,6 +23,6 @@ import java.time.Duration;
 /**
  * API のビルダーで明示されたオプション。null は未指定。
  */
-public record ApiOptions(Theme theme, String fontFamily, Double fontSize, Double wrappingWidth,
+public record ApiOptions(Theme theme, String fontFamily, Double fontSize, Double wrappingWidth, Look look,
                          String backgroundColor, String idPrefix, Duration timeout) {
 }

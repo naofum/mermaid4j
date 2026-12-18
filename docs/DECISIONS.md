@@ -455,6 +455,15 @@
 - **代替**: 任意の `themeVariables` を受理してテーマの派生色計算を模倣する案。未対応の派生規則が多く、暗黙の色が出力を不安定にするため却下。`base` だけで `themeVariables` を受理し他テーマでは無視する案。Mermaid と同様に解決後テーマへの上書きとして扱う方が一貫し、CLI やアダプターの既存のテーマ選択と競合しないため却下。
 - **影響**: `Theme`、`Themes`、`ThemeVariables`（新規）、`RenderConfig`、`RenderContext`、`CliArguments`、`Cli`、`docs/SPEC.md` §3.2・§4.2・§4.3・§9.1.1・§10.3・§15.2、`docs/SYNTAX.md` §1.4、`docs/ARCHITECTURE.md` §7・§9・§11、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`BaseThemeTest` 6 件、`CliTest` の `base` 検証、アダプターテストの `base` 検証を追加する。
 
+## D-072 手書き風ルック `handDrawn` を決定的なシーン変換で追加する（決定）
+
+- **決定**: 描画ルック `Look`（`CLASSIC` / `HAND_DRAWN`、設定名 `classic` / `handDrawn`）を追加し、`Builder.look(Look)`、Front Matter / init の `look`、CLI `--look` で選択できるようにする。優先順位は API 明示値 > ソース内設定 > `classic`。未対応の値は `CONFIG_VALUE_IGNORED` 警告で `classic` にする。`handDrawn` の対象は `flowchart`、`sequenceDiagram`、`classDiagram`、`stateDiagram`、`erDiagram` の 5 図種とし、それ以外の図種では 1 回の `CONFIG_VALUE_IGNORED` 警告を出して `classic` で描画する。
+- **変換方式**: `SceneComposer` 後の共有シーンを `HandDrawnScene` が深さ優先で走査し、固定シード（SplitMix64 ベース）の決定的な擬似乱数で輪郭だけを変換する。矩形・楕円・閉じた `PathNode` は塗りを残して主線と副線を描く（副線は元の色・破線を保ち、不透明度 55%・線幅は 85%・最小 0.8 px）。開いたパス（エッジ・ライフライン・区切り線）は 48 px 以下に再分割して内部点を揺らし、端点は固定して滑らかな 2 次曲線 1 本に置き換える。矩形は折れ線（角丸は滑らかな閉曲線）、楕円と曲線を含む閉パスは閉じた 3 次曲線、直線のみの閉パスは折れ線で描く。スケッチは既存の `RectNode` / `EllipseNode` / `PathNode` の `PathNode` だけで表現し、SVG の許可要素・属性を増やさない。PNG は SVG を再解釈せず、同じ変換済みシーンを `PngWriter` で描く。論理寸法・グループ ID 構造・塗り・テキスト・色は維持する。
+- **スケッチしないもの**: 閉じた塗りつぶし矢印先端、バウンディングボックス最大辺 20 px 未満の `PathNode`（端点マーカー・クラス/ER の記号・アクター像の手足など）、半径 6 px 未満の楕円（フローチャートの円・クロス端点、シーケンスのアクター頭）、幅または高さ 2 px 未満の矩形は元のシーン要素を残す。これによりテキスト・矢印先端・小アイコンはスケッチせず、エッジ端点と矢印の接続を崩さない。
+- **理由**: B-22 の手書き風ルック要望。rough.js やそのコード・データは使わず、自前の単純な決定論的輪郭変換に留めることで、依存ゼロ・決定的出力・SVG 制約・SVG/PNG 共通シーンを維持できる。スパイクでは代表 5 図種で論理寸法が `classic` と一致し、SVG サイズは約 2.2〜3.3 倍、既存 25 件のゴールデン SVG は変化しなかった。
+- **代替**: rough.js 風のハッチング塗り・二重線・全要素スケッチを最初から実装する案。ハッチングと文字の揺らぎは実装・検証コストが大きく可読性も落ちるため Phase 1 では却下し、塗りは単色のまま輪郭のみスケッチする。各レイアウト内で個別にスケッチ線を作る案。5 レイアウトへ分類ロジックが分散し SVG/PNG 共通化もしにくいため却下。対象外図種で警告なしに `classic` にする案。指定が無視されたことを利用者に伝えるため却下。
+- **影響**: `Look`（新規公開列挙）、`MermaidRenderer`、`ApiOptions`、`RenderConfig`、`MermaidPipeline`、`HandDrawnScene`（新規）、`CliArguments`、`Cli`、`docs/SPEC.md` §3.1・§3.2・§4.3・§9.5・§10.3・§15.2・§15.3、`docs/SYNTAX.md` §1.4、`docs/ARCHITECTURE.md` §7・§9・§11、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`HandDrawnRenderingTest` 5 件、`CliTest` の `--look` 検証、アダプターテストの `look` 検証、`SvgSnapshotTest` の `flowchart-handdrawn` / `sequence-handdrawn` ゴールデン 2 件を追加する。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

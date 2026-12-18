@@ -15,6 +15,7 @@
  */
 package io.github.naofum.mermaid4j.cli;
 
+import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.Theme;
 
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ final class CliArguments {
         PNG
     }
 
-    record Options(String input, String output, Format format, Theme theme, String fontFamily,
+    record Options(String input, String output, Format format, Theme theme, Look look, String fontFamily,
                    Double fontSize, String background, double scale, List<String> iconPacks) {
 
         Options {
@@ -68,6 +69,7 @@ final class CliArguments {
         String input = null;
         String output = null;
         String themeValue = null;
+        String lookValue = null;
         String fontFamily = null;
         String fontSizeValue = null;
         String background = null;
@@ -111,6 +113,17 @@ final class CliArguments {
                             themeValue = inlineValue;
                         } else {
                             themeValue = requireNext(args, i, name);
+                            i++;
+                        }
+                    }
+                    case "--look" -> {
+                        if (lookValue != null) {
+                            throw duplicate("--look");
+                        }
+                        if (inlineValue != null) {
+                            lookValue = inlineValue;
+                        } else {
+                            lookValue = requireNext(args, i, name);
                             i++;
                         }
                     }
@@ -234,6 +247,15 @@ final class CliArguments {
             };
         }
 
+        Look look = null;
+        if (lookValue != null) {
+            look = Look.fromName(lookValue);
+            if (look == null) {
+                throw new UsageException(
+                        "Invalid value for --look: '" + lookValue + "' (expected classic or handDrawn)");
+            }
+        }
+
         Double fontSize = null;
         if (fontSizeValue != null) {
             double value = parseNumber("--font-size", fontSizeValue);
@@ -255,7 +277,7 @@ final class CliArguments {
         }
 
         return new Parsed(Action.RENDER,
-                new Options(input, output, format, theme, fontFamily, fontSize, background, scale, iconPacks));
+                new Options(input, output, format, theme, look, fontFamily, fontSize, background, scale, iconPacks));
     }
 
     private static String requireNext(String[] args, int index, String name) throws UsageException {

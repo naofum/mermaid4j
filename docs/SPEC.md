@@ -1,6 +1,6 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0`）では CLI モジュール `mermaid4j-cli` を追加し、Architecture 図のローカル Iconify JSON アイコンパックに対応しています（`0.20.0` も Maven Central への公開をスキップしています）。v0.21（`0.21.0-SNAPSHOT` 開発版）ではモノクロテーマ `redux` / `redux-dark` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0`）では CLI モジュール `mermaid4j-cli` を追加し、Architecture 図のローカル Iconify JSON アイコンパックに対応しています（`0.20.0` も Maven Central への公開をスキップしています）。v0.21（`0.21.0-SNAPSHOT` 開発版）ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
@@ -34,6 +34,7 @@
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK`、`REDUX`、`REDUX_DARK`、`BASE` |
+| `Look` | enum | `CLASSIC`、`HAND_DRAWN`（設定名は `classic` / `handDrawn`） |
 | `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`、`ARCHITECTURE`、`PACKET`、`KANBAN`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
@@ -56,6 +57,7 @@ public final class MermaidRenderer {
         public Builder fontFamily(String cssFontFamilyList);
         public Builder fontSize(double pixels);
         public Builder wrappingWidth(double pixels);
+        public Builder look(Look look);
         public Builder backgroundColor(String color);
         public Builder idPrefix(String prefix);
         public Builder timeout(Duration timeout);
@@ -78,12 +80,13 @@ public final class MermaidRenderer {
 | `fontFamily(String)` | 未指定（解決後は `sans-serif`） | null・空・制御文字・256 文字超は不可 | CSS の `font-family` リスト。SVG にそのまま出力し、計測には最初に利用可能なフォントを使う |
 | `fontSize(double)` | 未指定（解決後は `16`） | 6 以上 72 以下、有限値 | 基本フォントサイズ（CSS px） |
 | `wrappingWidth(double)` | 未指定（解決後は `200`） | 0 または 40 以上 2000 以下の有限値 | フローチャートとマインドマップのラベル折り返し幅（CSS px）。0 で折り返し無効。API 明示値はソース内設定 `flowchart.wrappingWidth` より優先 |
+| `look(Look)` | 未指定（解決後は `CLASSIC`） | null 不可 | 描画ルック。API 明示値はソース内設定 `look` より優先 |
 | `backgroundColor(String)` | 未指定（解決後はテーマの `background`） | `#rrggbb` または `transparent` | キャンバス背景。API からのみ指定可能。`DEFAULT` / `NEUTRAL` / `FOREST` / `REDUX` の `background` は白、`BASE` は `#f4f4f4`、`DARK` / `REDUX_DARK` は暗色。`themeVariables.background` より優先 |
 | `idPrefix(String)` | `m4j` | `[A-Za-z_][A-Za-z0-9_-]{0,31}` | SVG 内の ID 接頭辞。API からのみ指定可能 |
 | `timeout(Duration)` | 30 秒 | null 不可、0 より大きい | `render` の協調的タイムアウト |
 | `iconPack(String)` | 未指定（パックなし） | null、不正な Iconify JSON、上限超過、既存パックと重複する `prefix` は不可 | ローカルの Iconify JSON アイコンパックを登録する。Architecture 図から `prefix:name` で参照できる。呼び出しごとに別の `prefix` のパックを登録できる |
 
-不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize`、`wrappingWidth` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。`iconPack` は JSON とパックのメタデータを呼び出し時に検証し、SVG ボディは最初に図から参照された描画時に解析します。解析結果はレンダラー内でスレッドセーフにキャッシュされ、複数回の `render` で再利用されます。`iconPack` に渡す文字列は呼び出し側がローカルファイルから読み込むもので、core はファイル・ネットワークへアクセスしません（§5.21）。
+不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize`、`wrappingWidth`、`look` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。`iconPack` は JSON とパックのメタデータを呼び出し時に検証し、SVG ボディは最初に図から参照された描画時に解析します。解析結果はレンダラー内でスレッドセーフにキャッシュされ、複数回の `render` で再利用されます。`iconPack` に渡す文字列は呼び出し側がローカルファイルから読み込むもので、core はファイル・ネットワークへアクセスしません（§5.21）。
 
 ### 3.3 `MermaidDiagram`
 
@@ -140,6 +143,7 @@ public final class MermaidDiagram {
 | `flowchart.wrappingWidth` | 数値（px） | `200` | `0` で折り返し無効。40〜2000 または 0。範囲外は警告して 200。API `wrappingWidth` 未指定時だけ採用 |
 | `flowchart.htmlLabels` | `false` のみ対応 | `false` | `true` は `CONFIG_VALUE_IGNORED` 警告。常に SVG の `<text>` で描く |
 | `layout` | `dagre` のみ対応 | `dagre` | `elk` などは `CONFIG_VALUE_IGNORED` 警告で自前レイアウト |
+| `look` | `classic` / `handDrawn` | `classic` | 大文字小文字を無視。未対応の値は `CONFIG_VALUE_IGNORED` 警告で `classic`。対象外の図種で `handDrawn` を指定した場合も `CONFIG_VALUE_IGNORED` 警告で `classic` 描画（§9.5） |
 
 優先順位は **API で明示した値 > ソース内設定 > 既定値** です。ソース内設定は Front Matter より init ディレクティブが後勝ちです。`themeVariables` は解決後のテーマ（API > ソース > 既定）のパレットに適用され、Front Matter と init の `themeVariables` はマップとして深くマージされます。色の最終的な優先順位は「テーマの既定 → `themeVariables` → `classDef` / `style` / `linkStyle` の明示色」です。API の `backgroundColor` は `themeVariables.background` より優先します。
 
@@ -1106,6 +1110,17 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `stepBefore` | 曲がり角を始点寄りに置く階段状 |
 | `stepAfter` | 曲がり角を終点寄りに置く階段状 |
 
+### 9.5 手書き風ルック（`handDrawn`）
+
+`look: handDrawn`（API は `Look.HAND_DRAWN`、CLI は `--look handDrawn`）で、対応図種の輪郭を手書き風に描きます。既定の `classic` とゴールデン出力は変更しません。
+
+- **対象図種**: `flowchart`、`classDiagram`、`stateDiagram`、`erDiagram`、`sequenceDiagram`。それ以外の図種で `handDrawn` を指定した場合は `CONFIG_VALUE_IGNORED` 警告を出し、`classic` として描画します。API 明示値 > ソース内設定（Front Matter / init） > `classic` の順で解決します。
+- **輪郭の変換**: レイアウトとシーン合成の後に、共有シーン上で決定的な擬似乱数（固定シード）により輪郭だけを揺らします。角丸矩形・楕円・多角形などの閉じた図形は塗りを残して輪郭を 2 回（主線と薄い副線）描き、エッジ・ライフライン・区切り線などの開いた線は 1 回の滑らかな揺らぎ線に置き換えます。直線は区間分割して微小に揺らし、曲線と閉じた曲線は制御点を揺らして滑らかな曲線のままにします。
+- **スケッチしないもの**: テキストとそのフォント・色、塗りつぶしの矢印先端、小さな端点マーカー（円・クロス・クラス/ER の端点記号）、シーケンス図のアクター像などの小アイコンは元のシーン要素をそのまま残します。閾値はバウンディングボックスの最大辺 20 px 未満（楕円は半径 6 px 未満）です。
+- **スタイルと整合性**: 塗り色・線色・線幅・破線・不透明度は元のシーン由来の値を維持し、副線は同じ色・破線で不透明度 55%・線幅 85% にします。`classDef` / `style` / `linkStyle` やテーマ・`themeVariables` の色はそのまま反映されます。SVG は許可要素・属性だけで出力し、PNG は同じ変換済みシーンを Java2D で描画するため、両者の形状は一致します。論理寸法は変えません（スケッチはシーンの余白内に収まります）。
+- **決定性**: 入力とバージョンが同じなら、実行環境・複数回・並列描画にかかわらず同じ SVG / PNG を生成します。乱数は図形の走査順に固定シードから消費し、時刻・識別ハッシュ・`HashMap` の順に依存しません。
+- **スパイク結果**: 代表 5 図種では `classic` と論理寸法が一致し、SVG サイズは約 2.2〜3.3 倍、ゴールデン出力は `classic` のまま変化しないことを確認しています。`handDrawn` のゴールデン SVG は `flowchart-handdrawn` と `sequence-handdrawn` の 2 件を追加しています。
+
 ## 10. md2doc4j アダプター
 
 ### 10.1 モジュールと登録
@@ -1140,6 +1155,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `timeout`（`DiagramRequest.timeout()`） | リクエストの値 | 正の値なら `Builder.timeout` に渡す。0 以下または null は 30 秒にフォールバックする |
 
 - 背景色は API で上書きせず、テーマの `background` に従う（`default` / `neutral` / `forest` / `redux` は白、`base` は `#f4f4f4`、`dark` / `redux-dark` は暗色。ソース内の `themeVariables.background` も反映）。PNG 倍率は常に 2.0 とする。
+- 描画ルックは専用の `DiagramRequest` オプションを持たず、図のソース内設定 `look` に従う（未指定は `classic`）。
 - アダプターは `idPrefix` を指定せず、core の既定値 `m4j` を使う。
 - フォールバックが発生した場合は `System.Logger` で DEBUG レベルに記録する。md2doc4j の `DiagramRenderer` には警告を返す口がないため、変換全体の警告にはしない。
 
@@ -1367,7 +1383,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.18.0` | Packet 図 | `packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、タイトル、32 ビット行グリッド、ビット番号、行分割セグメントとラベル |
 | `0.19.0` | Kanban 図 | `kanban` / `kanban-beta`、列とタスクのインデント階層、メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード |
 | `0.20.0` | CLI・Architecture アイコンパック | `mermaid4j-cli`（単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率・`--icon-pack` オプション、終了コードと警告出力）、Architecture 図のローカル Iconify JSON アイコンパック（`Builder.iconPack`、`prefix:name` 参照、安全な SVG ボディ変換） |
-| `0.21.0`（開発中） | テーマ・設定 | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化、`wrappingWidth` API オプション、`base` テーマと `themeVariables` の安全な色サブセット |
+| `0.21.0`（開発中） | テーマ・設定・描画 | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化、`wrappingWidth` API オプション、`base` テーマと `themeVariables` の安全な色サブセット、手書き風ルック `handDrawn`（flowchart / class / state / er / sequence） |
 | 以降 | その他 | `flowchart-elk` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。
@@ -1399,6 +1415,7 @@ mermaid4j [options] <input>
 |---|---|---|---|
 | `-o`, `--output <file>` | パス | なし（必須） | 出力ファイル。拡張子で形式を決める |
 | `--theme <name>` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用 |
+| `--look <name>` | `classic` / `handDrawn`（大小無視） | ソース内設定に従う | API 明示ルックとして最優先で適用 |
 | `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証 |
 | `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ |
 | `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色 |
@@ -1424,7 +1441,7 @@ mermaid4j [options] <input>
 |---|---|
 | 0 | 成功（警告を含む。`--help` / `--version` も成功） |
 | 1 | 入力・出力ファイルやアイコンパックファイルの I/O 失敗、アイコンパックの内容不正・`prefix` 重複、構文エラー、未対応図種、描画・PNG 生成失敗 |
-| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、空の `--icon-pack`、拡張子不正、`--scale` と SVG の併用など） |
+| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、空の `--icon-pack`、`--look` の未対応値、拡張子不正、`--scale` と SVG の併用など） |
 
 ### 15.4 制限
 

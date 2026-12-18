@@ -45,6 +45,7 @@ final class Cli {
               -o, --output <file>       Output file; .svg or .png selects the format (required)
                   --scale <factor>      PNG scale factor from 0.25 to 4.0 (default: 1.0, PNG only)
                   --theme <name>        Theme: default, neutral, forest, dark, redux, redux-dark, or base
+                  --look <name>         Look: classic or handDrawn
                   --font-family <list>  CSS font-family list
                   --font-size <px>      Base font size from 6 to 72
                   --background <color>  Background color: #rrggbb or transparent
@@ -95,6 +96,9 @@ final class Cli {
         MermaidRenderer.Builder builder = MermaidRenderer.builder();
         if (options.theme() != null) {
             builder.theme(options.theme());
+        }
+        if (options.look() != null) {
+            builder.look(options.look());
         }
         if (options.fontFamily() != null) {
             try {

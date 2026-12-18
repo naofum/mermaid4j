@@ -131,6 +131,11 @@ class Mermaid4jDiagramRendererTest {
         Map<String, String> base = Map.of(DiagramRequest.THEME, "base");
         RenderedDiagram baseOut = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), base));
         assertThat(baseOut.svg()).contains("fill=\"#f4f4f4\"", "fill=\"#fff4dd\"");
+
+        String handSource = "---\nconfig:\n  look: handDrawn\n---\n" + FLOW;
+        RenderedDiagram hand = r.render(new DiagramRequest("mermaid", handSource, Duration.ofSeconds(10), Map.of()));
+        RenderedDiagram classic = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), Map.of()));
+        assertThat(hand.svg()).isNotEqualTo(classic.svg()).contains("stroke-opacity=\"0.55\"");
     }
 
     @Test

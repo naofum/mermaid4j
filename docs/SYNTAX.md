@@ -73,8 +73,11 @@ flowchart TB
 | `flowchart.wrappingWidth` | 0 または 40〜2000 | `200` |
 | `flowchart.htmlLabels` | `false` のみ | `false` |
 | `layout` | `dagre` のみ | `dagre` |
+| `look` | `classic` / `handDrawn` | `classic` |
 
-API で明示したテーマ・フォント・フォントサイズ・折り返し幅は、ソース内設定より優先されます。`themeVariables` はテーマのパレットに適用する色トークンの許可リストだけを受理し、許可外の変数や不正値・マップ以外は警告して無視します（[SPEC.md](SPEC.md) §9.1.1）。`layout: elk` や `flowchart.htmlLabels: true` は無視して警告を出します。
+API で明示したテーマ・フォント・フォントサイズ・折り返し幅・ルックは、ソース内設定より優先されます。`themeVariables` はテーマのパレットに適用する色トークンの許可リストだけを受理し、許可外の変数や不正値・マップ以外は警告して無視します（[SPEC.md](SPEC.md) §9.1.1）。`layout: elk` や `flowchart.htmlLabels: true` は無視して警告を出します。
+
+`look: handDrawn` は対応図種（`flowchart` / `classDiagram` / `stateDiagram` / `erDiagram` / `sequenceDiagram`）を手書き風ルックで描きます（[SPEC.md](SPEC.md) §9.5）。未対応の値や対象外の図種での指定は `CONFIG_VALUE_IGNORED` 警告で `classic` として描画します。主な記法は上記の P0/P1 構文のまま変わりません。
 
 ### 1.5 改行とテキスト
 

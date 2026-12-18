@@ -61,6 +61,13 @@ class PublicApiTest {
         assertThatThrownBy(() -> MermaidRenderer.builder().fontSize(Double.NaN)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> MermaidRenderer.builder().fontSize(5.9)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> MermaidRenderer.builder().fontSize(72.1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> MermaidRenderer.builder().wrappingWidth(-1.0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> MermaidRenderer.builder().wrappingWidth(39.9)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> MermaidRenderer.builder().wrappingWidth(2000.1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> MermaidRenderer.builder().wrappingWidth(Double.NaN)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> MermaidRenderer.builder().wrappingWidth(Double.POSITIVE_INFINITY))
+                .isInstanceOf(IllegalArgumentException.class);
+        MermaidRenderer.builder().wrappingWidth(0.0).wrappingWidth(40.0).wrappingWidth(2000.0).build();
         assertThatThrownBy(() -> MermaidRenderer.builder().backgroundColor("red")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> MermaidRenderer.builder().backgroundColor("#fff")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> MermaidRenderer.builder().idPrefix(null)).isInstanceOf(IllegalArgumentException.class);

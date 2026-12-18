@@ -125,7 +125,7 @@ final class MermaidPipeline {
             PreprocessedSource pre = SourcePreprocessor.process(source);
             List<RenderWarning> warnings = new ArrayList<>(pre.warnings());
             ApiOptions api = new ApiOptions(renderer.apiTheme(), renderer.apiFontFamily(), renderer.apiFontSize(),
-                    renderer.apiBackgroundColor(), renderer.idPrefix(), renderer.timeout());
+                    renderer.apiWrappingWidth(), renderer.apiBackgroundColor(), renderer.idPrefix(), renderer.timeout());
             RenderConfig config = RenderConfig.resolve(pre, api, warnings);
             TextMeasurer measurer = measurerOverride != null ? measurerOverride : new AwtTextMeasurer(config.fontFamily());
             if (measurerOverride == null && measurer instanceof AwtTextMeasurer awt && awt.fallback()) {

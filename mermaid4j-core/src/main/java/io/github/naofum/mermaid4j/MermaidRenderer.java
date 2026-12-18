@@ -43,16 +43,19 @@ public final class MermaidRenderer {
     private final Theme apiTheme;
     private final String apiFontFamily;
     private final Double apiFontSize;
+    private final Double apiWrappingWidth;
     private final String apiBackgroundColor;
     private final String idPrefix;
     private final Duration timeout;
     private final Map<String, IconPack> iconPacks;
 
-    private MermaidRenderer(Theme apiTheme, String apiFontFamily, Double apiFontSize, String apiBackgroundColor,
-                            String idPrefix, Duration timeout, Map<String, IconPack> iconPacks) {
+    private MermaidRenderer(Theme apiTheme, String apiFontFamily, Double apiFontSize, Double apiWrappingWidth,
+                            String apiBackgroundColor, String idPrefix, Duration timeout,
+                            Map<String, IconPack> iconPacks) {
         this.apiTheme = apiTheme;
         this.apiFontFamily = apiFontFamily;
         this.apiFontSize = apiFontSize;
+        this.apiWrappingWidth = apiWrappingWidth;
         this.apiBackgroundColor = apiBackgroundColor;
         this.idPrefix = idPrefix;
         this.timeout = timeout;
@@ -113,6 +116,10 @@ public final class MermaidRenderer {
         return apiFontSize;
     }
 
+    Double apiWrappingWidth() {
+        return apiWrappingWidth;
+    }
+
     String apiBackgroundColor() {
         return apiBackgroundColor;
     }
@@ -136,6 +143,7 @@ public final class MermaidRenderer {
         private Theme theme;
         private String fontFamily;
         private Double fontSize;
+        private Double wrappingWidth;
         private String backgroundColor;
         private String idPrefix = "m4j";
         private Duration timeout = Duration.ofSeconds(30);
@@ -183,6 +191,23 @@ public final class MermaidRenderer {
                 throw new IllegalArgumentException("fontSize must be a finite number between 6 and 72");
             }
             this.fontSize = pixels;
+            return this;
+        }
+
+        /**
+         * ラベルの折り返し幅（CSS px）を指定する。
+         *
+         * <p>0 を指定すると折り返しを無効にする。未指定時はソース内設定
+         * {@code flowchart.wrappingWidth}、それもなければ 200 px を使う。</p>
+         *
+         * @param pixels 0 または 40 以上 2000 以下の有限値
+         * @return このビルダー
+         */
+        public Builder wrappingWidth(double pixels) {
+            if (!Double.isFinite(pixels) || (pixels != 0.0 && (pixels < 40.0 || pixels > 2000.0))) {
+                throw new IllegalArgumentException("wrappingWidth must be 0 or a finite number between 40 and 2000");
+            }
+            this.wrappingWidth = pixels;
             return this;
         }
 
@@ -261,7 +286,7 @@ public final class MermaidRenderer {
          * @return レンダラー
          */
         public MermaidRenderer build() {
-            return new MermaidRenderer(theme, fontFamily, fontSize, backgroundColor, idPrefix, timeout,
+            return new MermaidRenderer(theme, fontFamily, fontSize, wrappingWidth, backgroundColor, idPrefix, timeout,
                     new LinkedHashMap<>(iconPacks));
         }
     }

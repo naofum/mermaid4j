@@ -138,6 +138,9 @@ public record RenderConfig(Theme theme, String fontFamily, double fontSize, Stri
                         "flowchart configuration must be a mapping; ignored"));
             }
         }
+        if (api.wrappingWidth() != null) {
+            wrappingWidth = api.wrappingWidth();
+        }
 
         if (cfg.containsKey("layout")) {
             Object raw = cfg.get("layout");

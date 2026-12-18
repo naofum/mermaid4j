@@ -90,7 +90,7 @@ int displayHeight = diagram.height();
 List<RenderWarning> warnings = diagram.warnings();
 ```
 
-`MermaidRenderer` と `MermaidDiagram` は不変かつスレッドセーフです。
+`MermaidRenderer` と `MermaidDiagram` は不変かつスレッドセーフです。`MermaidRenderer.builder().wrappingWidth(px)` でフローチャートとマインドマップのラベル折り返し幅（CSS px）を指定できます（`0` で折り返し無効、既定 `200`、有効範囲は `0` または `40`〜`2000`）。
 
 Architecture 図でローカルの Iconify JSON アイコンパックを使う場合、JSON ファイルを文字列として読み、`iconPack` に渡します。図では `prefix:name` で参照します。
 

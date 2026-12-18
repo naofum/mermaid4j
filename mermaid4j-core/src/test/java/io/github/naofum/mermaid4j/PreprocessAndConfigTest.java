@@ -79,6 +79,39 @@ class PreprocessAndConfigTest {
     }
 
     @Test
+    void apiWrappingWidthAffectsWrappingAndOverridesSourceConfig() throws Exception {
+        String label = "This is a very long label with many words that should wrap under a narrow width";
+        String source = "flowchart LR\n  A[" + label + "] --> B\n";
+        String sourceNoWrap = "---\nconfig:\n  flowchart:\n    wrappingWidth: 0\n---\n" + source;
+        String sourceNarrow = "---\nconfig:\n  flowchart:\n    wrappingWidth: 40\n---\n" + source;
+        MermaidDiagram unwrapped = MermaidRenderer.builder().wrappingWidth(0).build().render(source);
+        MermaidDiagram narrow = MermaidRenderer.builder().wrappingWidth(40).build().render(source);
+        MermaidDiagram defaultWidth = MermaidRenderer.create().render(source);
+        assertThat(unwrapped.warnings()).isEmpty();
+        assertThat(narrow.warnings()).isEmpty();
+        assertThat(defaultWidth.warnings()).isEmpty();
+        assertThat(narrow.svg()).isNotEqualTo(unwrapped.svg());
+        assertThat(narrow.width()).isLessThan(unwrapped.width());
+        assertThat(narrow.height()).isGreaterThan(unwrapped.height());
+        assertThat(defaultWidth.width()).isLessThan(unwrapped.width());
+        TestSupport.assertCompatibleSvg(narrow);
+        TestSupport.assertCompatibleSvg(unwrapped);
+
+        MermaidDiagram apiNoWrapOverridesConfig = MermaidRenderer.builder().wrappingWidth(0).build().render(sourceNarrow);
+        assertThat(apiNoWrapOverridesConfig.warnings()).isEmpty();
+        assertThat(apiNoWrapOverridesConfig.svg()).isEqualTo(unwrapped.svg());
+        MermaidDiagram apiNarrowOverridesConfig = MermaidRenderer.builder().wrappingWidth(40).build().render(sourceNoWrap);
+        assertThat(apiNarrowOverridesConfig.warnings()).isEmpty();
+        assertThat(apiNarrowOverridesConfig.svg()).isEqualTo(narrow.svg());
+
+        String mindmap = "mindmap\n  root[" + label + "]\n";
+        MermaidDiagram mindUnwrapped = MermaidRenderer.builder().wrappingWidth(0).build().render(mindmap);
+        MermaidDiagram mindNarrow = MermaidRenderer.builder().wrappingWidth(40).build().render(mindmap);
+        assertThat(mindNarrow.svg()).isNotEqualTo(mindUnwrapped.svg());
+        assertThat(mindNarrow.height()).isGreaterThan(mindUnwrapped.height());
+    }
+
+    @Test
     void unknownAndInvalidConfigProduceWarnings() {
         String source = "---\ntitle: T\nunknownTop: 1\nconfig:\n  unknownKey: 1\n  theme: purple\n  fontSize: 200\n  flowchart:\n    curve: wiggle\n    wrappingWidth: 5\n    htmlLabels: true\n    mystery: 1\n  layout: elk\n---\nflowchart LR\n  A --> B\n";
         MermaidDiagram d = MermaidRenderer.create().render(source);

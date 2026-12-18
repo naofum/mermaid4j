@@ -491,7 +491,7 @@ Mermaid ソース（String）
 
 ## 9. 公開 API の実装
 
-- `MermaidRenderer` は不変な解決済み設定（API 明示値の有無を含む）とキャッシュだけを持ち、`render` のたびに `RenderContext` を作る。
+- `MermaidRenderer` は不変な解決済み設定（API 明示値の有無を含む）とキャッシュだけを持ち、`render` のたびに `RenderContext` を作る。`Builder` は `theme` / `fontFamily` / `fontSize` / `wrappingWidth` / `backgroundColor` / `idPrefix` / `timeout` / `iconPack` を保持し、`RenderConfig.resolve` が API 明示値 > ソース内設定 > 既定値の順で解決する（`wrappingWidth` は `0` または `40`〜`2000`）。
 - `MermaidDiagram` は SVG 文字列、論理寸法、図種、警告、シーングラフ、レンダラーへの参照（フォント解決と描画用）を不変に保持する。`png(scale)` はシーングラフとキャッシュ済みフォント解決結果だけを使い、新しい可変状態をローカルに作る。
 - `MermaidRenderer.render` は同じパッケージの `MermaidPipeline` に処理を委譲し、`MermaidPipeline` が内部の前処理・設定解決・図種判定・パーサー・レイアウト・シーン合成・SVG 生成を順に呼ぶ。
 - 公開境界で内部例外を変換する。
@@ -526,7 +526,7 @@ Mermaid ソース（String）
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
 - スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 25 件）。更新時は差分を目視確認してからコミットする。
-- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 13 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。v0.21 開発版ではモノクロテーマ `redux` / `redux-dark` のテスト 3 件（`ReduxThemeTest`）を追加し、`RenderingRobustnessTest` を 6 テーマ・22 図種の描画と redux テーマのグレースケール検証へ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加した。現在は core 380 件、アダプター 6 件、CLI 13 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 13 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。v0.21 開発版ではモノクロテーマ `redux` / `redux-dark` のテスト 3 件（`ReduxThemeTest`）を追加し、`RenderingRobustnessTest` を 6 テーマ・22 図種の描画と redux テーマのグレースケール検証へ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加した。v0.21 開発版では `wrappingWidth` API の折り返し反映・上書き・マインドマップ適用のテストを追加した。現在は core 381 件、アダプター 6 件、CLI 13 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

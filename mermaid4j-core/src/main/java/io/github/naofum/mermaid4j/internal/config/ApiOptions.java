@@ -22,6 +22,6 @@ import java.time.Duration;
 /**
  * API のビルダーで明示されたオプション。null は未指定。
  */
-public record ApiOptions(Theme theme, String fontFamily, Double fontSize, String backgroundColor,
-                         String idPrefix, Duration timeout) {
+public record ApiOptions(Theme theme, String fontFamily, Double fontSize, Double wrappingWidth,
+                         String backgroundColor, String idPrefix, Duration timeout) {
 }

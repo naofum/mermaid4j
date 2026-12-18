@@ -55,6 +55,7 @@ public final class MermaidRenderer {
         public Builder theme(Theme theme);
         public Builder fontFamily(String cssFontFamilyList);
         public Builder fontSize(double pixels);
+        public Builder wrappingWidth(double pixels);
         public Builder backgroundColor(String color);
         public Builder idPrefix(String prefix);
         public Builder timeout(Duration timeout);
@@ -76,12 +77,13 @@ public final class MermaidRenderer {
 | `theme(Theme)` | 未指定（解決後は `DEFAULT`） | null 不可 | API で明示したテーマ。ソース内設定より優先 |
 | `fontFamily(String)` | 未指定（解決後は `sans-serif`） | null・空・制御文字・256 文字超は不可 | CSS の `font-family` リスト。SVG にそのまま出力し、計測には最初に利用可能なフォントを使う |
 | `fontSize(double)` | 未指定（解決後は `16`） | 6 以上 72 以下、有限値 | 基本フォントサイズ（CSS px） |
+| `wrappingWidth(double)` | 未指定（解決後は `200`） | 0 または 40 以上 2000 以下の有限値 | フローチャートとマインドマップのラベル折り返し幅（CSS px）。0 で折り返し無効。API 明示値はソース内設定 `flowchart.wrappingWidth` より優先 |
 | `backgroundColor(String)` | 未指定（解決後はテーマの `background`） | `#rrggbb` または `transparent` | キャンバス背景。API からのみ指定可能。`DEFAULT` / `NEUTRAL` / `FOREST` / `REDUX` の `background` は白、`DARK` / `REDUX_DARK` は暗色 |
 | `idPrefix(String)` | `m4j` | `[A-Za-z_][A-Za-z0-9_-]{0,31}` | SVG 内の ID 接頭辞。API からのみ指定可能 |
 | `timeout(Duration)` | 30 秒 | null 不可、0 より大きい | `render` の協調的タイムアウト |
 | `iconPack(String)` | 未指定（パックなし） | null、不正な Iconify JSON、上限超過、既存パックと重複する `prefix` は不可 | ローカルの Iconify JSON アイコンパックを登録する。Architecture 図から `prefix:name` で参照できる。呼び出しごとに別の `prefix` のパックを登録できる |
 
-不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。`iconPack` は JSON とパックのメタデータを呼び出し時に検証し、SVG ボディは最初に図から参照された描画時に解析します。解析結果はレンダラー内でスレッドセーフにキャッシュされ、複数回の `render` で再利用されます。`iconPack` に渡す文字列は呼び出し側がローカルファイルから読み込むもので、core はファイル・ネットワークへアクセスしません（§5.21）。
+不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize`、`wrappingWidth` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。`iconPack` は JSON とパックのメタデータを呼び出し時に検証し、SVG ボディは最初に図から参照された描画時に解析します。解析結果はレンダラー内でスレッドセーフにキャッシュされ、複数回の `render` で再利用されます。`iconPack` に渡す文字列は呼び出し側がローカルファイルから読み込むもので、core はファイル・ネットワークへアクセスしません（§5.21）。
 
 ### 3.3 `MermaidDiagram`
 
@@ -134,7 +136,7 @@ public final class MermaidDiagram {
 | `fontFamily` | 文字列 | `sans-serif` | API で未指定のときだけ採用 |
 | `fontSize` | 数値（px） | `16` | 6〜72。範囲外は警告して既定値 |
 | `flowchart.curve` | `basis` / `linear` / `step` / `stepBefore` / `stepAfter` | `basis` | それ以外は `CONFIG_VALUE_IGNORED` 警告で `basis` |
-| `flowchart.wrappingWidth` | 数値（px） | `200` | `0` で折り返し無効。40〜2000 または 0。範囲外は警告して 200 |
+| `flowchart.wrappingWidth` | 数値（px） | `200` | `0` で折り返し無効。40〜2000 または 0。範囲外は警告して 200。API `wrappingWidth` 未指定時だけ採用 |
 | `flowchart.htmlLabels` | `false` のみ対応 | `false` | `true` は `CONFIG_VALUE_IGNORED` 警告。常に SVG の `<text>` で描く |
 | `layout` | `dagre` のみ対応 | `dagre` | `elk` などは `CONFIG_VALUE_IGNORED` 警告で自前レイアウト |
 
@@ -1327,7 +1329,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.18.0` | Packet 図 | `packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、タイトル、32 ビット行グリッド、ビット番号、行分割セグメントとラベル |
 | `0.19.0` | Kanban 図 | `kanban` / `kanban-beta`、列とタスクのインデント階層、メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード |
 | `0.20.0` | CLI・Architecture アイコンパック | `mermaid4j-cli`（単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率・`--icon-pack` オプション、終了コードと警告出力）、Architecture 図のローカル Iconify JSON アイコンパック（`Builder.iconPack`、`prefix:name` 参照、安全な SVG ボディ変換） |
-| `0.21.0`（開発中） | テーマ | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化 |
+| `0.21.0`（開発中） | テーマ・設定 | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化、`wrappingWidth` API オプション |
 | 以降 | その他 | `flowchart-elk` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。
@@ -1389,6 +1391,6 @@ mermaid4j [options] <input>
 ### 15.4 制限
 
 - 単一ファイル変換のみ。複数ファイルの一括変換、再帰探索、監視モード、stdin / stdout パイプは対象外。
-- 出力形式は拡張子で決まり、`--format` はない。フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。
+- 出力形式は拡張子で決まり、`--format` はない。フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。折り返し幅は API の `wrappingWidth` またはソース内設定 `flowchart.wrappingWidth` で指定し、CLI オプションはない。
 - アイコン素材は同梱しません。`--icon-pack` で読み込むファイルのライセンス・商標（AWS などのブランドアイコンを含む）は利用者の責任で確認してください。
 - CLI の jar は `mermaid4j-core` をクラスパスに含めて実行する（core を同梱した単一実行可能 jar は作らない）。

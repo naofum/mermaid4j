@@ -441,6 +441,12 @@
 - **実装**: `Theme` に 2 値、`Themes` にグレースケールの `REDUX` / `REDUX_DARK` パレットを追加する。`JourneyLayout` のハードコードされたスコア 5 色を `ThemePalette.journeyScoreColors` に移し、既存 4 テーマは従来の 5 色を維持、`redux` / `redux-dark` はグレー階調を使う。`CliArguments` と CLI ヘルプも 6 テーマ名へ更新する。
 - **影響**: `docs/SPEC.md` §4.3・§9.1・§10.3・§15.2、`docs/SYNTAX.md` §1.4・§23、`docs/ARCHITECTURE.md`、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`ReduxThemeTest`、`RenderingRobustnessTest`、`CliTest`、`Mermaid4jDiagramRendererTest` を追加・更新する。`handDrawn` は別タスク（B-22）とし、`sequence` も対象に含める方針とする。
 
+## D-070 ラベル折り返し幅を API ビルダーの `wrappingWidth` で指定できるようにする（決定）
+
+- **決定**: `MermaidRenderer.Builder.wrappingWidth(double pixels)` を追加する。有効値は `0`（折り返し無効）または `40`〜`2000` の有限値（CSS px）とし、それ以外は `IllegalArgumentException` にする。未指定時は従来どおりソース内設定 `flowchart.wrappingWidth`、それもなければ `200` を採用する（API 明示値 > ソース内設定 > 既定値）。フローチャートとマインドマップのラベル折り返し幅に適用し、レイアウト・論理寸法・SVG/PNG の両方へ反映する。CLI オプションは今回追加しない。
+- **理由**: B-15 の折り返し幅 API オプション要望。既存の `RenderConfig.wrappingWidth` と検証範囲（`0` または `40`〜`2000`）を再利用でき、低リスクで API からラベルの折り返しを制御できる。既存の未指定時の出力は変えない。
+- **影響**: `MermaidRenderer`、`ApiOptions`、`RenderConfig`、`MermaidPipeline`、`PreprocessAndConfigTest`、`PublicApiTest`、`docs/SPEC.md` §3.2・§4.3・§15.4、`docs/ARCHITECTURE.md`、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

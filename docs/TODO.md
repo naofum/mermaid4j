@@ -429,7 +429,7 @@
 | [x] | M21-02 | Kanban 図のモデルとパーサーを実装する | M21-01 | 2 ヘッダー、行中 `%%` コメント、列・タスクのインデント階層、列 3 形式・タスク 2 形式、メタデータ解析と priority 検証、ID 重複許容、P1 エラー、`DiagramType.KANBAN` と検出・パイプライン、上限を実装する |
 | [x] | M21-03 | Kanban 図のレイアウトと描画を実装する | M21-02 | 固定列幅 280 px・列間 24 px、列コンテナ・タイトル・区切り線、タスクカードの説明・メタデータ折り返し、ラベル収容・非重複・内包の不変条件を実装する |
 | [x] | M21-04 | Kanban 図のテスト・スナップショット・ドキュメントを更新する | M21-03 | 正常系・異常系・不変条件・決定性・テーマ・CJK・上限テスト、スナップショット、ギャラリー、性能・サイズ、README / CHANGELOG / ARCHITECTURE / PERFORMANCE を更新し `verify` が通る |
-| [ ] | M21-05 | v0.19.0 を確定してリリースする | M21-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M21-05 | v0.19.0 を確定してリリースする | M21-04 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-18、Kanban 図）
 
@@ -437,6 +437,7 @@
 - **パーサー/モデル**: `internal.kanban` に `KanbanMetadata`・`KanbanTask`・`KanbanColumn`・`KanbanModel`・`KanbanParser` を追加。`DiagramType.KANBAN`、`DiagramDetector`、`MermaidPipeline`、`Limits`（列 100・タスク 1,000）を配線した。列・タスクのインデント階層、行中 `%%` コメント、引用符・エスケープ付きメタデータ、priority 正規化、重複 ID 許容、P1 エラーを実装した。
 - **レイアウト/描画**: `KanbanLayout` で固定列幅 280 px・列間 24 px、最大列高揃え、列コンテナ・太字タイトル・区切り線、説明と `key: value` メタデータの折り返しカード、非重複・内包の不変条件を実装した。
 - **テスト・確認**: `KanbanRenderingTest`（4 件）、`KanbanParserTest`（3 件）、`KanbanLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 22 図種・132 並列描画・4 テーマへ、`PublicApiTest` を 22 図種へ、`Mermaid4jDiagramRendererTest` を 22 図種の生成・docx 統合へ更新した。`kanban-basic.svg` を追加（計 25 件）。`verify` 成功（core 353 テスト、アダプター 6 テスト）。Gallery で `kanban` の生成を確認し、`docs/PERFORMANCE.md` に Kanban（render 2.23 ms、2 倍 PNG 36.8 ms、920×288）と jar サイズ（core 約 878 KiB）を追記した。
+- **M21-05 完了**: バージョンを `0.19.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.19.0` は Kanban 図を含み、Maven Central への公開をスキップし（DECISIONS D-061）、タグ `0.19.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.20.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 
@@ -453,7 +454,7 @@
 | [x] | B-09 | `requirementDiagram` を追加する | M12-01〜M12-04 で実装（要件 6 種別、要素、7 種の関係、4 方向、カード、矢印エッジ、関係ラベル、仕様とテスト） |
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [x] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）、`radar-beta` は M16、`treemap-beta` は M17（v0.15）。 |
-| [x] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17）。`packet-beta` / `packet` は M20 で実装（v0.18）。`kanban` / `kanban-beta` は M21 で実装（v0.19 開発版）。B-12 の対象図種をすべて実装した |
+| [x] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17）。`packet-beta` / `packet` は M20 で実装（v0.18）。`kanban` / `kanban-beta` は M21 で実装（v0.19）。B-12 の対象図種をすべて実装した |
 | [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
 | [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う |

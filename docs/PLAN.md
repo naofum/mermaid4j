@@ -2,7 +2,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
-> **進捗（2026-12-18）**: v0.2.0 を Maven Central に公開し、v0.3.0〜0.18.0 を確定しました（`0.3.0`〜`0.18.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M20 の全タスクが完了しています。次期 `0.19.0-SNAPSHOT` では M21（Kanban 図の追加）の仕様・実装・テスト・ドキュメント更新まで完了しています（v0.19.0 確定待ち）。
+> **進捗（2026-12-18）**: v0.2.0 を Maven Central に公開し、v0.3.0〜0.19.0 を確定しました（`0.3.0`〜`0.19.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M21 の全タスクが完了しています。次はバックログと次期開発版（`0.20.0-SNAPSHOT`）です。
 
 ## 1. 目的
 
@@ -79,7 +79,7 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 | `0.16.0` | M18 | Block 図 | `block` / `block-beta`、columns、葉 12 形状、space、複合ブロック、矢印・線・ラベル付きリンクが描画できる |
 | `0.17.0` | M19 | Architecture 図 | `architecture` / `architecture-beta`、group / service / junction、アイコン 5 種、入れ子グループ、`T/B/L/R` 辺・矢印・`{group}` 指定の辺が描画できる |
 | `0.18.0` | M20 | Packet 図 | `packet` / `packet-beta`、`title`、ビット範囲・単一ビット・`+COUNT`、32 ビット行グリッド、ビット番号、行分割セグメントとラベルが描画できる |
-| `0.19.0`（開発中） | M21 | Kanban 図 | `kanban` / `kanban-beta`、列・タスクのインデント階層、任意 ID、メタデータ 3 キー、固定列幅ボードとタスクカードが描画できる |
+| `0.19.0` | M21 | Kanban 図 | `kanban` / `kanban-beta`、列・タスクのインデント階層、任意 ID、メタデータ 3 キー、固定列幅ボードとタスクカードが描画できる |
 | 以降 | バックログ | その他の図種、P1 構文、CLI、md2doc4j のソース対応フォールバック | 利用頻度と要望に応じて個別に仕様化する |
 
 バージョン番号は `0.x` の間、公開 API の変更を許容します。ただし変更時は [DECISIONS.md](DECISIONS.md) とリリースノートに記録します。

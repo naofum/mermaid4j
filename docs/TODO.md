@@ -455,6 +455,12 @@
 - **テスト・確認**: `CliTest`（10 件）を追加し、SVG / PNG 変換、PNG 倍率、オプションの反映、警告の標準エラー出力、構文エラー・未対応図種、I/O 失敗、利用法エラー、ヘルプ・バージョン表示、終了コード 0 / 1 / 2 を一時ディレクトリで検証した。`verify` 成功（core 353 テスト、アダプター 6 テスト、CLI 10 テスト）。`docs/PERFORMANCE.md` に CLI の jar サイズとテスト数を追記した。
 - **M22-04 完了**: バージョンを `0.20.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.20.0` は CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック・枠なし拡大表示・フォールバックを含み、Maven Central への公開をスキップし（DECISIONS D-068）、タグ `0.20.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.21.0-SNAPSHOT`。
 
+## v0.21.0 リリース（2026-12-18）
+
+- **機能**: バックログの B-15（D-069〜D-071: `redux` / `redux-dark`、`wrappingWidth` API、`base` テーマと `themeVariables` の安全な色サブセット）と B-22（D-072: 決定的な `handDrawn` ルック、`flowchart` / `class` / `state` / `er` / `sequence`）を実装した。
+- **テスト**: `verify` 成功（core 392 テスト、アダプター 6 テスト、CLI 15 テスト）。ゴールデン SVG は既存 25 件を維持し、`flowchart-handdrawn` / `sequence-handdrawn` の 2 件を追加した。
+- **リリース**: バージョンを `0.21.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-073）。タグ `0.21.0` と GitHub Release を作成し、次の開発版を `0.22.0-SNAPSHOT` とする。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -473,7 +479,7 @@
 | [x] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17）。`packet-beta` / `packet` は M20 で実装（v0.18）。`kanban` / `kanban-beta` は M21 で実装（v0.19）。B-12 の対象図種をすべて実装した |
 | [x] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | M22 で実装（v0.20）。`.mmd` ファイルを SVG / PNG に変換する単一ファイルコマンド。picocli は使わず core のみに依存する自前の引数解析にした |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
-| [x] | B-15 | テーマと設定の拡張を検討する | 0.21.0-SNAPSHOT でモノクロテーマ `redux` / `redux-dark`（D-069）、`wrappingWidth` API オプション（D-070）、`base` テーマと `themeVariables` の安全な色サブセット（D-071）を実装した。手書き風ルック `handDrawn` は B-22（D-072）として実装済み。`BaseThemeTest`（6 件）、`HandDrawnRenderingTest`（5 件）、`CliTest` の `base` / `--look` 検証、アダプターテストの `base` / `look` 検証を追加し、`verify` 成功（core 392 テスト、アダプター 6 テスト、CLI 15 テスト） |
+| [x] | B-15 | テーマと設定の拡張を検討する | `0.21.0` でモノクロテーマ `redux` / `redux-dark`（D-069）、`wrappingWidth` API オプション（D-070）、`base` テーマと `themeVariables` の安全な色サブセット（D-071）を実装した。手書き風ルック `handDrawn` は B-22（D-072）として実装済み。`BaseThemeTest`（6 件）、`HandDrawnRenderingTest`（5 件）、`CliTest` の `base` / `--look` 検証、アダプターテストの `base` / `look` 検証を追加し、`verify` 成功（core 392 テスト、アダプター 6 テスト、CLI 15 テスト） |
 | [ ] | B-16 | 性能・品質の継続改善を行う | 計測に基づくレイアウト改善、ラベル衝突削減、SVG サイズ削減、テストカバレッジ向上 |
 | [x] | B-17 | Architecture 図の見た目を第 1 段階で Mermaid に近づける | サービスを `64×64 px` の正方形の枠・中央 `32×32 px` アイコン・枠外下の名称（幅 140 px 折り返し）に変更し、辺を直線／直角折れ線（`M` / `L` のみ）にした。配置は現状の BFS 列＋棚詰めを維持し、辺の向きに応じた配置と一般的な障害物回避は第 2 段階として先送りした（D-063）。`ArchitectureLayoutTest` に全 16 辺の組み合わせの直交ルーティング検証を追加し、`architecture-basic.svg` を更新した（core 354 テスト） |
 | [x] | B-18 | Architecture 図の第 2 段階として辺の向きに応じた配置と障害物回避を実装する | 辺の `T/B/L/R` ヒントから列・行の同値グループと順序制約を作る格子配置、名称下余白 16 px・グループ内容間隔 16 px、全サービスの枠・名称・ジャンクション・グループヘッダー・端点を含まないグループ境界を 4 px クリアランスで避ける再帰的直角ルーティングを実装した（D-064）。辺の向き配置・障害物回避のテストを追加し、`architecture-basic.svg` を更新した（core 356 テスト） |

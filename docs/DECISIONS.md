@@ -464,6 +464,12 @@
 - **代替**: rough.js 風のハッチング塗り・二重線・全要素スケッチを最初から実装する案。ハッチングと文字の揺らぎは実装・検証コストが大きく可読性も落ちるため Phase 1 では却下し、塗りは単色のまま輪郭のみスケッチする。各レイアウト内で個別にスケッチ線を作る案。5 レイアウトへ分類ロジックが分散し SVG/PNG 共通化もしにくいため却下。対象外図種で警告なしに `classic` にする案。指定が無視されたことを利用者に伝えるため却下。
 - **影響**: `Look`（新規公開列挙）、`MermaidRenderer`、`ApiOptions`、`RenderConfig`、`MermaidPipeline`、`HandDrawnScene`（新規）、`CliArguments`、`Cli`、`docs/SPEC.md` §3.1・§3.2・§4.3・§9.5・§10.3・§15.2・§15.3、`docs/SYNTAX.md` §1.4、`docs/ARCHITECTURE.md` §7・§9・§11、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`HandDrawnRenderingTest` 5 件、`CliTest` の `--look` 検証、アダプターテストの `look` 検証、`SvgSnapshotTest` の `flowchart-handdrawn` / `sequence-handdrawn` ゴールデン 2 件を追加する。
 
+## D-073 0.21.0 は Maven Central へ公開する（決定）
+
+- **決定**: `0.21.0` はバージョン確定、タグ `0.21.0`、GitHub Release に加え、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` を公開する。既存の `release` プロファイル（GPG 署名と `central-publishing-maven-plugin`、`autoPublish=false`・`waitUntil=validated`）を使い、アップロード後に Central Portal で内容を確認して手動で Publish する。リリース後は次の開発版を `0.22.0-SNAPSHOT` とする。
+- **理由**: ユーザーの指示による。Maven Central の最新公開版は `0.2.0` のままで、`0.3.0`〜`0.20.0` は Central 公開をスキップしてきた。22 図種、CLI、アイコンパック、7 テーマ、`themeVariables`、`wrappingWidth`、`handDrawn` を含む `0.21.0` を Central で利用可能にし、B-14（md2doc4j のソース対応フォールバック）に着手する前の安定した配布ベースラインにする。`mermaid4j-cli` は初めての Central 公開になる。
+- **影響**: POM バージョンを `0.21.0` に確定し、`README.md`、`CHANGELOG.md`、`docs/SPEC.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`docs/PERFORMANCE.md`、`docs/ARCHITECTURE.md`、`docs/SYNTAX.md`、`docs/TODO.md` を公開に合わせて更新する。`0.3.0`〜`0.20.0` の Central 公開スキップ（D-027〜D-068）は履歴として残す。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

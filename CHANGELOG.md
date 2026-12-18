@@ -1,8 +1,13 @@
 # 変更履歴
 
-## 0.21.0-SNAPSHOT（開発中・未公開）
+## 0.21.0（2026-12-18）
 
-`0.21.0-SNAPSHOT` でモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しました。
+モノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: Maven Central / GitHub Release / タグ `0.21.0`（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` を公開）
+- Maven Central: `io.github.naofum.mermaid4j:mermaid4j-core:0.21.0` / `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.21.0` / `io.github.naofum.mermaid4j:mermaid4j-cli:0.21.0`
+- 補足: `0.3.0`〜`0.20.0` は Maven Central 公開をスキップし GitHub Release / タグで配布しています
 
 ### 追加
 

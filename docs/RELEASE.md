@@ -1,6 +1,6 @@
 # リリース手順
 
-> **注記（0.3.0〜0.20.0）**: `0.3.0`・`0.4.0`・`0.5.0`・`0.6.0`・`0.7.0`・`0.8.0`・`0.9.0`・`0.10.0`・`0.11.0`・`0.12.0`・`0.13.0`・`0.14.0`・`0.15.0`・`0.16.0`・`0.17.0`・`0.18.0`・`0.19.0`・`0.20.0` は Maven Central への公開をスキップし、バージョン確定・タグ付け・GitHub Release のみ行いました。Maven Central の最新公開版は `0.2.0` です（D-027 / D-029 / D-032 / D-034 / D-036 / D-038 / D-040 / D-042 / D-044 / D-046 / D-048 / D-050 / D-053 / D-055 / D-057 / D-059 / D-061 / D-068）。以下の手順は Central 公開を行う将来のリリース向けです。
+> **注記（0.3.0〜0.20.0）**: `0.3.0`・`0.4.0`・`0.5.0`・`0.6.0`・`0.7.0`・`0.8.0`・`0.9.0`・`0.10.0`・`0.11.0`・`0.12.0`・`0.13.0`・`0.14.0`・`0.15.0`・`0.16.0`・`0.17.0`・`0.18.0`・`0.19.0`・`0.20.0` は Maven Central への公開をスキップし、バージョン確定・タグ付け・GitHub Release のみ行いました。`0.21.0` は Maven Central へ公開しています（D-073）。Maven Central の最新公開版は `0.21.0` です。以下の手順は Central 公開を行うリリース向けです（D-027 / D-029 / D-032 / D-034 / D-036 / D-038 / D-040 / D-042 / D-044 / D-046 / D-048 / D-050 / D-053 / D-055 / D-057 / D-059 / D-061 / D-068 / D-073）。
 
 Maven Central（Sonatype Central Portal）への公開手順です。`mermaid4j` は `io.github.naofum.mermaid4j` 配下の 3 モジュール（`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli`）を公開します。
 
@@ -49,7 +49,7 @@ Set-Clipboard -Value ' '
 
 1. GitHub の **Actions → release → Run workflow** を開く。
 2. 最初は `dry_run` を `true` のまま実行する。テスト、GPG 署名、Central バンドルの組み立て（`-DskipUpload=true`）が行われ、`central-bundle-<version>` がワークフロー成果物に保存される。アップロードはされない。
-3. 成功したら、`dry_run` を `false`、`confirm_version` に POM のバージョン（例: `0.2.0`）を入力して実行する。`confirm_version` が一致しない場合や `-SNAPSHOT` の場合はアップロード前に停止する。
+3. 成功したら、`dry_run` を `false`、`confirm_version` に POM のバージョン（例: `0.21.0`）を入力して実行する。`confirm_version` が一致しない場合や `-SNAPSHOT` の場合はアップロード前に停止する。
 4. ワークフローは `-P release clean deploy` を実行し、`autoPublish=false`・`waitUntil=validated` で Central Portal へのアップロードと検証待ちまで行う。**公開はまだされない。**
 5. [Central Portal](https://central.sonatype.com) の **Deployments** で deployment 名 `mermaid4j <version>` の内容を確認し、**Publish** を押す。
 
@@ -72,32 +72,33 @@ Remove-Item Env:MAVEN_GPG_PASSPHRASE
 ## 4. Central Portal での公開
 
 1. https://central.sonatype.com の **Deployments** を開く。
-2. deployment 名 `mermaid4j 0.2.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
+2. deployment 名 `mermaid4j 0.21.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
 3. 問題がなければ **Publish** を押す。内容に誤りがあれば **Drop** して修正版を再アップロードする（Maven Central では公開後の削除・上書きはできない）。
 4. 数分〜数十分後に Maven Central の下記 URL で成果物が見えることを確認する。
-   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.2.0/
-   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-md2doc4j/0.2.0/
+   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.21.0/
+   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-md2doc4j/0.21.0/
+   - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-cli/0.21.0/
 
 ## 5. タグと次の開発版
 
 公開を確認したら、タグを付けて次の開発版に進みます。
 
 ```powershell
-git tag 0.2.0
-git push origin main 0.2.0
+git tag 0.21.0
+git push origin main 0.21.0
 
-# 次の開発版（例: 0.21.0-SNAPSHOT）へ
-.\mvnw.cmd -B versions:set -DnewVersion=0.21.0-SNAPSHOT -DgenerateBackupPoms=false -DprocessAllModules=true
-git commit -am "0.21.0-SNAPSHOT"
-git push origin main
+# 次の開発版（例: 0.22.0-SNAPSHOT）へ（バージョンは手動で全 POM に反映する）
 ```
 
-- タグは公開したコミット（`0.2.0` のバージョンでビルド・公開したコミット）に付ける。
-- README の「状態」と Maven 座標のバージョンを公開版に合わせ、GitHub Release（タグ `0.2.0`）に変更履歴を添える。
+- タグは公開したコミット（`0.21.0` のバージョンでビルド・公開したコミット）に付ける。
+- README の「状態」と Maven 座標のバージョンを公開版に合わせ、GitHub Release（タグ `0.21.0`）に変更履歴を添える。
 
-## 6. リリース後チェックリスト
+## 6. リリース後チェックリスト（0.21.0）
 
-- [x] `io.github.naofum.mermaid4j:mermaid4j-core:0.2.0` を空のローカルリポジトリから取得できる
-- [x] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.2.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
-- [x] `docs/TODO.md` の M3-10 を更新し、進捗メモを最新にする
-- [x] タグ `0.2.0` を push し、GitHub Release を作成する
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-parent:0.21.0` を空のローカルリポジトリから取得できる
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.21.0` を空のローカルリポジトリから取得できる
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.21.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
+- [ ] `io.github.naofum.mermaid4j:mermaid4j-cli:0.21.0` を取得でき、`Main` で SVG / PNG に変換できる
+- [ ] `docs/TODO.md` の v0.21.0 リリース記録と進捗メモを確認する
+- [ ] タグ `0.21.0` を push し、GitHub Release を作成する
+- [ ] 次の開発版を `0.22.0-SNAPSHOT` にする

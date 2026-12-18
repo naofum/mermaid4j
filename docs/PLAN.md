@@ -2,7 +2,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
-> **進捗（2026-12-18）**: v0.2.0 を Maven Central に公開し、v0.3.0〜0.20.0 を確定しました（`0.3.0`〜`0.20.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M22 の全タスクが完了しています。次はバックログと次期開発版 `0.21.0-SNAPSHOT` です。
+> **進捗（2026-12-18）**: v0.2.0 と v0.21.0 を Maven Central に公開しました（`0.3.0`〜`0.20.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M22 とバックログの B-15・B-22 の全タスクが完了し、`0.21.0` を確定しました。次の開発版は `0.22.0-SNAPSHOT`、次は B-14（md2doc4j のソース対応フォールバック）です。
 
 ## 1. 目的
 
@@ -81,6 +81,7 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 | `0.18.0` | M20 | Packet 図 | `packet` / `packet-beta`、`title`、ビット範囲・単一ビット・`+COUNT`、32 ビット行グリッド、ビット番号、行分割セグメントとラベルが描画できる |
 | `0.19.0` | M21 | Kanban 図 | `kanban` / `kanban-beta`、列・タスクのインデント階層、任意 ID、メタデータ 3 キー、固定列幅ボードとタスクカードが描画できる |
 | `0.20.0` | M22 | CLI | `mermaid4j-cli` が単一の Mermaid ファイルを SVG / PNG に変換でき、引数検証・終了コード・警告出力がテストされている |
+| `0.21.0` | バックログ（テーマ・設定・描画） | 7 テーマ（`redux` / `redux-dark` / `base`）、`themeVariables`、`wrappingWidth`、`handDrawn` | `base` と `themeVariables` の安全な色サブセット、`wrappingWidth` API、5 図種の決定的な `handDrawn` が描画でき、Maven Central と GitHub Release で配布する |
 | 以降 | バックログ | その他の図種、P1 構文、md2doc4j のソース対応フォールバック | 利用頻度と要望に応じて個別に仕様化する |
 
 バージョン番号は `0.x` の間、公開 API の変更を許容します。ただし変更時は [DECISIONS.md](DECISIONS.md) とリリースノートに記録します。

@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しています。
+> **状態**: v0.21.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）を追加しました。v0.21.0 ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しています。Maven Central と GitHub Release / タグ `0.21.0` で配布しています（`mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli`）。`0.3.0`〜`0.20.0` は Maven Central 公開をスキップし GitHub Release / タグ配布、`0.2.0` は Maven Central で公開しています（2026-12-17 公開）。
 
-## 特徴（v0.21 開発版）
+## 特徴（v0.21.0）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -37,19 +37,19 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
 - **CLI**: `mermaid4j-cli` が単一の Mermaid ファイル（`.mmd`）を SVG / PNG に変換する。テーマ・フォント・背景・PNG 倍率・ローカル Iconify JSON アイコンパックを指定でき、警告は標準エラー出力、結果は終了コードで返す（picocli などの追加依存なし）
 - **安全で決定的**: core はネットワーク・ファイルアクセスなし（アイコンパックは呼び出し側がローカルファイルから文字列で渡す）。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
-- **軽量・高速**: core の jar は v0.20.0 で約 951 KiB（v0.19.0 は約 878 KiB、v0.18.0 は約 861 KiB、v0.17.0 は約 849 KiB、v0.16.0 は約 809 KiB、v0.15.0 は約 763 KiB、v0.14.0 は約 722 KiB、v0.13.0 は約 694 KiB、v0.12.0 は約 675 KiB、v0.11.0 は約 632 KiB、v0.10.0 は約 599 KiB、v0.9.0 は約 578 KiB、v0.8.0 は約 558 KiB、v0.7.0 は約 534 KiB、v0.6.0 は約 519 KiB、v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
+- **軽量・高速**: core の jar は v0.21.0 で約 971 KiB（v0.20.0 は約 951 KiB、v0.19.0 は約 878 KiB、v0.18.0 は約 861 KiB、v0.17.0 は約 849 KiB、v0.16.0 は約 809 KiB、v0.15.0 は約 763 KiB、v0.14.0 は約 722 KiB、v0.13.0 は約 694 KiB、v0.12.0 は約 675 KiB、v0.11.0 は約 632 KiB、v0.10.0 は約 599 KiB、v0.9.0 は約 578 KiB、v0.8.0 は約 558 KiB、v0.7.0 は約 534 KiB、v0.6.0 は約 519 KiB、v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
 Mermaid.js とピクセル単位で同じ見た目にはなりません。構文の互換性と、文書に埋め込んだときの読みやすさを優先しています。未対応の構文は、行・列付きの `MermaidParseException` で明示的に失敗します。対応範囲は [docs/SYNTAX.md](docs/SYNTAX.md) を参照してください。
 
 ## Maven 座標
 
-Maven Central から取得できる最新版は `0.2.0` です。`0.3.0`〜`0.20.0` は Maven Central への公開をスキップしたため、GitHub Release（タグ `0.20.0` / `0.19.0` / `0.18.0` / `0.17.0` / `0.16.0` / `0.15.0` / `0.14.0` / `0.13.0` / `0.12.0` / `0.11.0` / `0.10.0` / `0.9.0` / `0.8.0` / `0.7.0` / `0.6.0` / `0.5.0` / `0.4.0` / `0.3.0`）からソースを取得してビルドして使います（例: `git checkout 0.20.0` のうえ `.\mvnw.cmd -DskipTests install`）。
+Maven Central から取得できる最新版は `0.21.0` です。`0.3.0`〜`0.20.0` は Maven Central への公開をスキップしたため、GitHub Release（タグ `0.20.0` / `0.19.0` / `0.18.0` / `0.17.0` / `0.16.0` / `0.15.0` / `0.14.0` / `0.13.0` / `0.12.0` / `0.11.0` / `0.10.0` / `0.9.0` / `0.8.0` / `0.7.0` / `0.6.0` / `0.5.0` / `0.4.0` / `0.3.0`）からソースを取得してビルドして使います（例: `git checkout 0.20.0` のうえ `.\mvnw.cmd -DskipTests install`）。`0.21.0` は Maven Central の成果物（`mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli`）をそのまま利用できます。
 
 ```xml
 <dependency>
   <groupId>io.github.naofum.mermaid4j</groupId>
   <artifactId>mermaid4j-core</artifactId>
-  <version>0.2.0</version>
+  <version>0.21.0</version>
 </dependency>
 ```
 
@@ -59,11 +59,21 @@ md2doc4j の描画エンジンとして使う場合は `mermaid4j-md2doc4j` を�
 <dependency>
   <groupId>io.github.naofum.mermaid4j</groupId>
   <artifactId>mermaid4j-md2doc4j</artifactId>
-  <version>0.2.0</version>
+  <version>0.21.0</version>
 </dependency>
 ```
 
-v0.20.0 の CLI は `mermaid4j-cli` モジュールとしてビルドします（依存は `mermaid4j-core` のみで、Maven Central には公開していません。`0.20.0` は GitHub Release / タグで配布しています）。
+CLI は `mermaid4j-cli` を追加します（依存は `mermaid4j-core` のみ）。
+
+```xml
+<dependency>
+  <groupId>io.github.naofum.mermaid4j</groupId>
+  <artifactId>mermaid4j-cli</artifactId>
+  <version>0.21.0</version>
+</dependency>
+```
+
+v0.21.0 の CLI は `mermaid4j-cli` モジュールとして Maven Central と GitHub Release / タグ `0.21.0` で配布しています（jar の `Main-Class` は `io.github.naofum.mermaid4j.cli.Main`）。
 
 ## 使い方
 
@@ -122,6 +132,7 @@ MermaidDiagram d = withIcons.render("""
 `mermaid4j-cli` は単一の Mermaid ファイルを SVG / PNG に変換します。
 
 ```powershell
+# リポジトリからビルドして実行
 .\mvnw.cmd -q -pl mermaid4j-cli -am -DskipTests package
 .\mermaid4j.bat diagram.mmd -o diagram.svg
 .\mermaid4j.bat diagram.mmd -o diagram.png --scale 2 --theme dark
@@ -141,7 +152,7 @@ MermaidDiagram d = withIcons.render("""
 - Maven プラグイン: `-Dmd2doc4j.diagramRenderer=mermaid4j`（または `<diagramRenderer>mermaid4j</diagramRenderer>`）
 - Java API: `Md2Docx.builder().diagramRenderer("mermaid4j").build()`
 
-現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.20.0 でも 22 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
+現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.21.0 でも 22 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
 
 ## ビルド
 
@@ -159,7 +170,7 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.21 開発版）
+## 既知の制限（v0.21.0）
 
 - CLI は単一ファイル変換のみです。stdin / stdout パイプ、複数ファイルの一括変換、監視モードは未対応です。出力形式は拡張子で決まり、`--scale` は PNG 専用、`--timeout` / `--idPrefix` は提供しません。
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、Sankey 図（`sankey-beta` / `sankey`）、XY Chart（`xychart` / `xychart-beta`）、Radar 図（`radar` / `radar-beta`）、Treemap 図（`treemap` / `treemap-beta`）、Block 図（`block` / `block-beta`）、Architecture 図（`architecture` / `architecture-beta`）、Packet 図（`packet` / `packet-beta`）、Kanban 図（`kanban` / `kanban-beta`）です。`flowchart-elk` などは `UnsupportedDiagramException` になります。

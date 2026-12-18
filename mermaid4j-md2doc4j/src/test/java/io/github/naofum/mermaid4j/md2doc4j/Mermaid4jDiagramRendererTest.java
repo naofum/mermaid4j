@@ -127,6 +127,10 @@ class Mermaid4jDiagramRendererTest {
         Map<String, String> reduxDark = Map.of(DiagramRequest.THEME, "redux-dark");
         RenderedDiagram reduxDarkOut = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), reduxDark));
         assertThat(reduxDarkOut.svg()).contains("fill=\"#1c1c1c\"");
+
+        Map<String, String> base = Map.of(DiagramRequest.THEME, "base");
+        RenderedDiagram baseOut = r.render(new DiagramRequest("mermaid", FLOW, Duration.ofSeconds(10), base));
+        assertThat(baseOut.svg()).contains("fill=\"#f4f4f4\"", "fill=\"#fff4dd\"");
     }
 
     @Test

@@ -30,7 +30,9 @@ public enum Theme {
     /** 色相を持たないライトのモノクロテーマ。 */
     REDUX("redux"),
     /** 色相を持たないダークのモノクロテーマ。 */
-    REDUX_DARK("redux-dark");
+    REDUX_DARK("redux-dark"),
+    /** {@code themeVariables} によるカスタマイズの出発点になるライトテーマ。 */
+    BASE("base");
 
     private final String configName;
 

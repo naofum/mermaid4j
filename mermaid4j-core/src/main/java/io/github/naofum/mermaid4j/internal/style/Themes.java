@@ -21,7 +21,7 @@ import io.github.naofum.mermaid4j.internal.color.Rgba;
 import java.util.List;
 
 /**
- * 組み込み 6 テーマのパレット。
+ * 組み込み 7 テーマのパレット。
  */
 public final class Themes {
 
@@ -142,6 +142,20 @@ public final class Themes {
             Rgba.fromHex("#4d4d4d"), Rgba.fromHex("#f5f5f5"),
             REDUX_DARK_SCORE);
 
+    private static final ThemePalette BASE = new ThemePalette(
+            Rgba.fromHex("#f4f4f4"), Rgba.fromHex("#333333"),
+            Rgba.fromHex("#fff4dd"), Rgba.fromHex("#d4a017"), Rgba.fromHex("#333333"),
+            Rgba.fromHex("#333333"), Rgba.fromHex("#ffffff"),
+            Rgba.fromHex("#e8e8e8"), Rgba.fromHex("#999999"), Rgba.fromHex("#333333"),
+            Rgba.fromHex("#fff5ad"), Rgba.fromHex("#aaaa33"),
+            Rgba.fromHex("#fff4dd"), Rgba.fromHex("#d4a017"), Rgba.fromHex("#f2ddb0"),
+            Rgba.fromHex("#ffffff"), Rgba.fromHex("#999999"),
+            Rgba.fromHex("#333333"), DEFAULT_PIE,
+            Rgba.fromHex("#d5f5d5"), Rgba.fromHex("#2e7d32"),
+            Rgba.fromHex("#dbeafe"), Rgba.fromHex("#1565c0"),
+            Rgba.fromHex("#ffcdd2"), Rgba.fromHex("#c62828"),
+            JOURNEY_SCORE);
+
     private Themes() {
     }
 
@@ -153,6 +167,7 @@ public final class Themes {
             case DARK -> DARK;
             case REDUX -> REDUX;
             case REDUX_DARK -> REDUX_DARK;
+            case BASE -> BASE;
         };
     }
 

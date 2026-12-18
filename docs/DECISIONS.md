@@ -447,6 +447,14 @@
 - **理由**: B-15 の折り返し幅 API オプション要望。既存の `RenderConfig.wrappingWidth` と検証範囲（`0` または `40`〜`2000`）を再利用でき、低リスクで API からラベルの折り返しを制御できる。既存の未指定時の出力は変えない。
 - **影響**: `MermaidRenderer`、`ApiOptions`、`RenderConfig`、`MermaidPipeline`、`PreprocessAndConfigTest`、`PublicApiTest`、`docs/SPEC.md` §3.2・§4.3・§15.4、`docs/ARCHITECTURE.md`、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。
 
+## D-071 `base` テーマと `themeVariables` の安全な色サブセットを追加する（決定）
+
+- **決定**: 組み込みテーマに `base` を追加し、`themeVariables` の色許可リストをテーマパレットへ適用する。`base` は `themeVariables` によるカスタマイズの出発点になるライトテーマとし、背景 `#f4f4f4`、ノード塗り `#fff4dd`、ノード枠 `#d4a017`、クラスタ塗り `#e8e8e8` などの具体値を持つ。`themeVariables` は Front Matter の `config.themeVariables` と init ディレクティブの `themeVariables` で指定でき、`background`、`textColor`、`titleColor`、`lineColor`、`edgeLabelBackground`、`primaryColor` / `mainBkg`、`primaryBorderColor` / `nodeBorder`、`primaryTextColor` / `nodeTextColor`、`secondaryColor` / `clusterBkg`、`secondaryBorderColor` / `clusterBorder`、`secondaryTextColor`、`tertiaryColor` / `noteBkgColor`、`tertiaryBorderColor` / `noteBorderColor`、`actorBkg`、`actorBorder`、`activationBkgColor`、`labelBoxBkgColor`、`labelBoxBorderColor`、Gantt の `done*` / `active*` / `crit*`、`pie1`〜`pie12` だけを許可する。値は `ColorParser` が解釈できる不透明色に限り `#rrggbb` に正規化する。許可外の変数名は `CONFIG_UNKNOWN_KEY`、不正値・アルファ付き・`transparent`・数値など・マップ以外の `themeVariables` は `CONFIG_VALUE_IGNORED` 警告で無視する。Front Matter と複数の init はマップとして深くマージして後勝ちにし、同名トークンへ複数変数が対応する場合は設定順の後勝ちにする。
+- **優先順位**: テーマは API > ソース > 既定で解決し、その解決後テーマのパレットにソース内 `themeVariables` を適用する（API でテーマを上書きしてもソース内 `themeVariables` は適用）。色の最終順位は「テーマの既定 → `themeVariables` → `classDef` / `style` / `linkStyle` の明示色」で後勝ち。API の `backgroundColor` は `themeVariables.background` より優先する。`base` は API の `Theme.BASE`、Front Matter / init の `theme: base`、CLI `--theme base`、md2doc4j の `theme` オプションで選択できる。
+- **理由**: B-15 のテーマ・設定拡張。Mermaid の `base` + `themeVariables` の実用的な色カスタマイズを受け入れつつ、派生色計算・フォント・サイズ・任意 CSS を持ち込まず、既存の `ColorParser` と許可リスト方式で安全に実装できる。未指定時の既存 4 テーマとゴールデン SVG は変更しない。
+- **代替**: 任意の `themeVariables` を受理してテーマの派生色計算を模倣する案。未対応の派生規則が多く、暗黙の色が出力を不安定にするため却下。`base` だけで `themeVariables` を受理し他テーマでは無視する案。Mermaid と同様に解決後テーマへの上書きとして扱う方が一貫し、CLI やアダプターの既存のテーマ選択と競合しないため却下。
+- **影響**: `Theme`、`Themes`、`ThemeVariables`（新規）、`RenderConfig`、`RenderContext`、`CliArguments`、`Cli`、`docs/SPEC.md` §3.2・§4.2・§4.3・§9.1.1・§10.3・§15.2、`docs/SYNTAX.md` §1.4、`docs/ARCHITECTURE.md` §7・§9・§11、`README.md`、`CHANGELOG.md`、`docs/TODO.md` を更新する。`BaseThemeTest` 6 件、`CliTest` の `base` 検証、アダプターテストの `base` 検証を追加する。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

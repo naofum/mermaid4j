@@ -2,7 +2,7 @@
 
 ## 0.21.0-SNAPSHOT（開発中・未公開）
 
-`0.21.0-SNAPSHOT` でモノクロテーマ `redux` / `redux-dark` と `wrappingWidth` API オプションを追加しました。
+`0.21.0-SNAPSHOT` でモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプションを追加しました。
 
 ### 追加
 
@@ -10,12 +10,15 @@
   - 組み込みテーマに `redux`（ライト）と `redux-dark`（ダーク）を追加。背景・文字・ノード・線・円グラフ・Gantt・Journey のスコア点を含む全テーマ色をグレースケール（`R=G=B`）にし、明示スタイルの色は保持
   - `ThemePalette` に Journey のスコア色トークン `journeyScoreColors` を追加し、`JourneyLayout` のハードコード色をテーマ由来に変更（既存 4 テーマの既定色は維持）
   - `MermaidRenderer.Builder.wrappingWidth(double)` を追加。`0`（無効）または `40`〜`2000` px を受理し、API 明示値 > ソース内設定 `flowchart.wrappingWidth` > 既定値 200 の順でフローチャート・マインドマップの折り返しへ適用
+  - 組み込みテーマに `base`（`Theme.BASE`）を追加。`themeVariables` によるカスタマイズの出発点になるライトテーマ（背景 `#f4f4f4`、ノード塗り `#fff4dd`、ノード枠 `#d4a017`）
+  - `themeVariables` の安全な色サブセットを追加。Front Matter の `config.themeVariables` と init ディレクティブの `themeVariables` から、許可リストの色トークン（`background`、`primaryColor` / `mainBkg`、`primaryBorderColor` / `nodeBorder`、`primaryTextColor` / `nodeTextColor`、`secondaryColor` / `clusterBkg`、`lineColor`、`textColor`、`titleColor`、`actorBkg` / `actorBorder`、`noteBkgColor` / `noteBorderColor`、`labelBoxBkgColor` / `labelBoxBorderColor`、Gantt の `done*` / `active*` / `crit*`、`pie1`〜`pie12` など）を不透明色に限って適用。許可外の変数名は `CONFIG_UNKNOWN_KEY`、不正値・アルファ付き・`transparent`・マップ以外は `CONFIG_VALUE_IGNORED` 警告で無視。テーマ既定 → `themeVariables` → `classDef` / `style` / `linkStyle` の順で上書きし、API の `backgroundColor` は `themeVariables.background` より優先
 - `mermaid4j-cli`
-  - `--theme` に `redux` / `redux-dark` を追加
+  - `--theme` に `redux` / `redux-dark` と `base` を追加
 - テスト・ドキュメント
-  - `ReduxThemeTest`（3 件）を追加し、`RenderingRobustnessTest` の全テーマ検証を 6 テーマへ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加
-  - `PreprocessAndConfigTest` に `wrappingWidth` API の折り返し反映・ソース内設定上書き・マインドマップ適用のテストを追加し、`PublicApiTest` に範囲検証を追加（core 381 テスト、アダプター 6 テスト、CLI 13 テスト）
-  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
+  - `ReduxThemeTest`（3 件）を追加し、`RenderingRobustnessTest` の全テーマ検証を 7 テーマ・22 図種へ拡張（redux テーマはグレースケール検証）、`CliTest` とアダプターテストに redux テーマの検証を追加
+  - `PreprocessAndConfigTest` に `wrappingWidth` API の折り返し反映・ソース内設定上書き・マインドマップ適用のテストを追加し、`PublicApiTest` に範囲検証を追加
+  - `BaseThemeTest`（6 件）を追加し、`base` テーマの解決、`themeVariables` の全許可トークン対応・エイリアス・複数図種への適用・優先順位・警告、Front Matter と init のマージを検証。`CliTest` に `base` テーマ検証、アダプターテストに `base` 検証を追加（core 387 テスト、アダプター 6 テスト、CLI 14 テスト）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`（D-069〜D-071）、`docs/TODO.md`、`README.md` を更新
 
 ### 未対応（予定）
 

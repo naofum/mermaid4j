@@ -2,14 +2,14 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark` を追加しています。
+> **状態**: v0.20.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。v0.20.0 では CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応（外部アイコンの枠なし拡大表示と既定アイコンへのフォールバックを含む）も追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.20.0` で配布しています（`0.19.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.21.0-SNAPSHOT` ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプションを追加しています。
 
 ## 特徴（v0.21 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
 - **PNG 出力**: SVG を解析し直さず、同じシーングラフから Java2D で直接描画。ヘッドレス環境で動作
-- **テーマ**: `default` / `neutral` / `forest` / `dark` に加え、色相を持たないグレースケールの `redux` / `redux-dark` を API・ソース内設定・CLI から選択可能（明示スタイルの色は保持）
+- **テーマ**: `default` / `neutral` / `forest` / `dark` / `base` と色相を持たないグレースケールの `redux` / `redux-dark` を API・ソース内設定・CLI から選択可能（明示スタイルの色は保持）。`base` はソース内 `themeVariables` の安全な色許可リスト（不透明色のみ、未対応・不正値は警告して無視）でカスタマイズ可能
 - **対応図種**:
   - `flowchart` / `graph`（14 図形、P0 エッジ一式、入れ子サブグラフ・サブグラフ内 `direction`・サブグラフ端点・スタイル、エッジ ID・最小長・追加終端、複数 `linkStyle`、エンティティコード、Markdown 文字列、`accTitle` / `accDescr`）
   - `sequenceDiagram`（参加者、10 種の矢印（双方向含む）、アクティベーション、ノート、`loop` / `alt` / `opt` / `par` / `critical` / `option` / `break`、`rect`、`box`、`create` / `destroy`、自動採番の開始値・増分）
@@ -92,6 +92,8 @@ List<RenderWarning> warnings = diagram.warnings();
 
 `MermaidRenderer` と `MermaidDiagram` は不変かつスレッドセーフです。`MermaidRenderer.builder().wrappingWidth(px)` でフローチャートとマインドマップのラベル折り返し幅（CSS px）を指定できます（`0` で折り返し無効、既定 `200`、有効範囲は `0` または `40`〜`2000`）。
 
+`theme` を `base` にして Front Matter の `config.themeVariables` または init の `themeVariables` に色トークン（`primaryColor`、`lineColor`、`background` など）を書くとテーマ色を上書きできます（例: `%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#eef2ff'}}}%%`）。詳細は [docs/SPEC.md](docs/SPEC.md) §9.1.1 を参照してください。
+
 Architecture 図でローカルの Iconify JSON アイコンパックを使う場合、JSON ファイルを文字列として読み、`iconPack` に渡します。図では `prefix:name` で参照します。
 
 ```java
@@ -125,7 +127,7 @@ MermaidDiagram d = withIcons.render("""
 - `mermaid4j.bat` はリポジトリ直下のランチャーで、`mermaid4j-cli\target` と `mermaid4j-core\target` のビルド済み jar を自動検出して CLI を実行します（先にビルドしてください）。`JAVA_HOME` が設定されていればその `java.exe` を使います。
 - Linux / macOS では同じ jar を `java -cp` で実行します（クラスパスの区切りは `:`）。
 - 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
-- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
+- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark / base）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
 - 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。
 
 ### md2doc4j で使う
@@ -162,19 +164,19 @@ Java 17 以上と Maven Wrapper を使います。
 - シーケンス図のセミコロンで区切った複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラーになります）。`link` / `links` は警告して無視します。
 - Mindmap の Markdown 文字列、`::icon(...)`、`:::` クラスは未対応です（明示的な構文エラーになります）。`mindmap.colorBy` や追加レイアウト設定は未知設定として警告して無視します。
 - Journey は顔アイコン（絵文字）やアクターアイコンの代わりに 5 点のスコア表示を使います。スコアは 1〜5 の整数のみで、`click` / リンクは対象外です。
-- GitGraph の `branch order:` は明示的な構文エラー、`config.gitGraph`（`showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`）と `themeVariables` の `git*` 上書きは未知設定として警告して無視します。`click` / リンクは対象外です。コミット ID は省略時に作成順の `C0`, `C1`, … と決定的に発番します。
-- Timeline は期間・イベント・セクションと `<br>` による改行・折り返しに対応します。向きは `LR`（既定）と `TD` で、未知の向きはエラーです。`:` は常に区切りとして扱います。`config.timeline.disableMulticolor` と `themeVariables` の `cScale*` 上書きは未知設定として警告して無視し、`click` / リンクは対象外です。
-- QuadrantChart は `config.quadrantChart` の全設定と `themeVariables` の `quadrant*` 上書き、複数クラス指定、`click` / リンクは対象外です。未知のスタイルキー・不正値は `STYLE_UNSUPPORTED`、未定義クラスは `REFERENCE_UNKNOWN` を警告して無視します。
+- GitGraph の `branch order:` は明示的な構文エラー、`config.gitGraph`（`showBranches` / `showCommitLabel` / `mainBranchName` / `mainBranchOrder` / `parallelCommits` / `rotateCommitLabel`）は未知設定、`themeVariables` の `git*` 上書きは許可リスト外として警告して無視します。`click` / リンクは対象外です。コミット ID は省略時に作成順の `C0`, `C1`, … と決定的に発番します。
+- Timeline は期間・イベント・セクションと `<br>` による改行・折り返しに対応します。向きは `LR`（既定）と `TD` で、未知の向きはエラーです。`:` は常に区切りとして扱います。`config.timeline.disableMulticolor` と `themeVariables` の `cScale*` 上書きは許可リスト外として警告して無視し、`click` / リンクは対象外です。
+- QuadrantChart は `config.quadrantChart` の全設定と `themeVariables` の `quadrant*` 上書き（`CONFIG_UNKNOWN_KEY`）、複数クラス指定、`click` / リンクは対象外です。未知のスタイルキー・不正値は `STYLE_UNSUPPORTED`、未定義クラスは `REFERENCE_UNKNOWN` を警告して無視します。
 - RequirementDiagram はスタイル指定（`style` / `classDef` / `class` / `:::`）、Markdown リッチテキスト（`*` やバッククォート）、自己関係は未対応です（明示的な構文エラーになります）。`click` / リンクとテーマ変数の詳細指定は対象外です。
-- C4 図は `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数、自己関係が未対応です（明示的な構文エラーになります）。`config.c4` と `themeVariables` の上書きは未知設定として警告して無視し、`click` / リンクは対象外です。
-- Sankey 図は `config.sankey`（`showValues` / `width` / `height` / `linkColor` / `nodeAlignment` / `labelStyle` / `nodeWidth` / `nodePadding` / `nodeColors` など）と `themeVariables` の上書きを未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。value は正の有限数のみ受理し、0 以下・非数・自己リンク・閉路は明示的な構文エラーになります。
-- XY Chart は各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルが未対応です（明示的な構文エラーになります）。`config.xyChart`（`width` / `height` / `showDataLabel` など）と `themeVariables` の上書きは未知設定として警告して無視し、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
-- Radar 図は曲線の滑らかな補間（`curveTension`）と `config.radar` / `themeVariables` の上書きを未知設定として警告して無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。軸は 3 個以上、値は key-value の場合は全軸を明示する必要があります。
-- Treemap 図は `:::` / `classDef` / `style` によるスタイル指定が未対応です（明示的な構文エラーになります）。`config.treemap`（`showValues` / `padding` / `diagramPadding` / `valueFormat` など）と `themeVariables` の上書きは未知設定として警告して無視し、`accTitle` / `accDescr`、`click` / リンクは対象外です。空のセクション・子を持つ葉・正の有限数以外の値はエラーになります。
-- Block 図は `style` / `classDef` / `class`、ブロック矢印 `<[...]>(dir)`、台形などの未対応形状が P1 の明示エラーです。`config.block` と `themeVariables` の上書きは未知設定として警告して無視し、`accTitle` / `accDescr`、`click` / リンクは対象外です。未定義 ID・自己関係・`space` 参照・列数を超える幅はエラーになります。
-- Architecture 図は `align row|column`、`style` / `classDef` / `class` が P1 の明示エラーです。組み込みアイコンは `cloud` / `database` / `disk` / `internet` / `server` の 5 種です。ローカルの Iconify JSON アイコンパックを `Builder.iconPack(String)` または CLI `--icon-pack <file>` で読み込み、`prefix:name` で参照できます。外部アイコンを使うサービスは枠矩形を消し、アイコンを `64×64 px` のサービス領域いっぱいに拡大して表示します。未登録のパックや存在しないアイコン名は `ICON_FALLBACK` 警告を出し、グループは `cloud`、サービスは枠付きの `server` 既定アイコンへフォールバックします。アイコンパックはローカルファイルの範囲だけで、CDN 取得や `plugin-icons` の JavaScript 連携、アイコン・エイリアスの回転・反転は対象外です。SVG ボディの未対応要素・属性・色は `ICON_UNSUPPORTED` 警告を出して無視し、グラデーションは最初の色で近似します。アイコンデータは同梱せず、ライセンス・商標の確認は利用者の責任です。形式不正なアイコン参照、`accTitle` / `accDescr` / `click` / リンクは対象外です。`config.architecture` と `themeVariables` の上書きは未知設定として警告して無視します。未定義の親・重複 ID・自己辺・グループ ID への辺・`{group}` の不正使用・欠落した辺の向きはエラーになります。
-- Packet 図は `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` が P1 の明示エラーです。`config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の上書きは未知設定として警告して無視します。固定 32 ビット行グリッドのため、逆順ビット表示・ビット番号非表示・カスタム寸法は対象外です。重なり・逆順のビット範囲と収まらないラベルは描画規則に従います。
-- Kanban 図は `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` が P1 の明示エラーです。`config.kanban`（`ticketBaseUrl`）と `themeVariables` の上書きは未知設定として警告して無視し、チケットの外部リンクは対象外です。未知のメタデータキー・不正な priority・列やタスクのインデックス違反はエラーになります。
+- C4 図は `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数、自己関係が未対応です（明示的な構文エラーになります）。`config.c4` と許可リスト（[docs/SPEC.md](docs/SPEC.md) §9.1.1）外の `themeVariables` 変数は `CONFIG_UNKNOWN_KEY` 警告で無視し、`click` / リンクは対象外です。
+- Sankey 図は `config.sankey`（`showValues` / `width` / `height` / `linkColor` / `nodeAlignment` / `labelStyle` / `nodeWidth` / `nodePadding` / `nodeColors` など）と `themeVariables` の許可リスト外変数を `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。value は正の有限数のみ受理し、0 以下・非数・自己リンク・閉路は明示的な構文エラーになります。
+- XY Chart は各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルが未対応です（明示的な構文エラーになります）。`config.xyChart`（`width` / `height` / `showDataLabel` など）と `themeVariables` の許可リスト外変数は `CONFIG_UNKNOWN_KEY` 警告で無視し、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
+- Radar 図は曲線の滑らかな補間（`curveTension`）と `config.radar` / 許可リスト外の `themeVariables` 変数を `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。軸は 3 個以上、値は key-value の場合は全軸を明示する必要があります。
+- Treemap 図は `:::` / `classDef` / `style` によるスタイル指定が未対応です（明示的な構文エラーになります）。`config.treemap`（`showValues` / `padding` / `diagramPadding` / `valueFormat` など）と `themeVariables` の許可リスト外変数は `CONFIG_UNKNOWN_KEY` 警告で無視し、`accTitle` / `accDescr`、`click` / リンクは対象外です。空のセクション・子を持つ葉・正の有限数以外の値はエラーになります。
+- Block 図は `style` / `classDef` / `class`、ブロック矢印 `<[...]>(dir)`、台形などの未対応形状が P1 の明示エラーです。`config.block` と許可リスト外の `themeVariables` 変数は `CONFIG_UNKNOWN_KEY` 警告で無視し、`accTitle` / `accDescr`、`click` / リンクは対象外です。未定義 ID・自己関係・`space` 参照・列数を超える幅はエラーになります。
+- Architecture 図は `align row|column`、`style` / `classDef` / `class` が P1 の明示エラーです。組み込みアイコンは `cloud` / `database` / `disk` / `internet` / `server` の 5 種です。ローカルの Iconify JSON アイコンパックを `Builder.iconPack(String)` または CLI `--icon-pack <file>` で読み込み、`prefix:name` で参照できます。外部アイコンを使うサービスは枠矩形を消し、アイコンを `64×64 px` のサービス領域いっぱいに拡大して表示します。未登録のパックや存在しないアイコン名は `ICON_FALLBACK` 警告を出し、グループは `cloud`、サービスは枠付きの `server` 既定アイコンへフォールバックします。アイコンパックはローカルファイルの範囲だけで、CDN 取得や `plugin-icons` の JavaScript 連携、アイコン・エイリアスの回転・反転は対象外です。SVG ボディの未対応要素・属性・色は `ICON_UNSUPPORTED` 警告を出して無視し、グラデーションは最初の色で近似します。アイコンデータは同梱せず、ライセンス・商標の確認は利用者の責任です。形式不正なアイコン参照、`accTitle` / `accDescr` / `click` / リンクは対象外です。`config.architecture` と許可リスト外の `themeVariables` 変数は `CONFIG_UNKNOWN_KEY` 警告で無視します。未定義の親・重複 ID・自己辺・グループ ID への辺・`{group}` の不正使用・欠落した辺の向きはエラーになります。
+- Packet 図は `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` が P1 の明示エラーです。`config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の許可リスト外変数は `CONFIG_UNKNOWN_KEY` 警告で無視します。固定 32 ビット行グリッドのため、逆順ビット表示・ビット番号非表示・カスタム寸法は対象外です。重なり・逆順のビット範囲と収まらないラベルは描画規則に従います。
+- Kanban 図は `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` が P1 の明示エラーです。`config.kanban`（`ticketBaseUrl`）と `themeVariables` の許可リスト外変数は `CONFIG_UNKNOWN_KEY` 警告で無視し、チケットの外部リンクは対象外です。未知のメタデータキー・不正な priority・列やタスクのインデックス違反はエラーになります。
 - クラス図の `namespace`・クラスエイリアス・`note`・ロリポップ関係・`cssClass` / `style` / `classDef`・自己関係、状態図の別スコープ間の遷移・`<<choice>>` / `<<fork>>` / `<<join>>`・並行状態・`note over`・状態スタイル・行末コメント、ER 図のエンティティエイリアス・基数の単語別名・`to` / `optionally to`・Markdown 書式・`:::class`・自己関係は未対応です（明示的な構文エラーになります）。
 - Gantt の `until`、期間単位 `M` / `y`、前方参照、`tickInterval`、`weekend` 設定、`todayMarker`、`inclusiveEndDates`、`topAxis`、`displayMode`、スタイルクラス・リンクは未対応です（明示的な構文エラーになります）。
 - フォントは同梱しません。SVG の見た目は閲覧環境のフォントに依存し、レイアウトの座標は Java2D が利用できるフォントに依存します。

@@ -19,7 +19,9 @@ import io.github.naofum.mermaid4j.RenderWarning;
 import io.github.naofum.mermaid4j.Theme;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.preprocess.PreprocessedSource;
+import io.github.naofum.mermaid4j.internal.style.ThemePalette;
 import io.github.naofum.mermaid4j.internal.style.Themes;
+import io.github.naofum.mermaid4j.internal.style.ThemeVariables;
 
 import java.time.Duration;
 import java.util.List;
@@ -30,6 +32,7 @@ import java.util.Map;
  * 解決済みの描画設定。
  *
  * @param theme           テーマ
+ * @param palette         解決済みのテーマパレット（{@code themeVariables} 適用後）
  * @param fontFamily      CSS フォントファミリリスト
  * @param fontSize        基本フォントサイズ
  * @param backgroundColor 背景色（{@code #rrggbb} または {@code transparent}）
@@ -38,10 +41,19 @@ import java.util.Map;
  * @param curve           フローチャートの曲線
  * @param wrappingWidth   フローチャートのラベル折り返し幅（0 で無効）
  */
-public record RenderConfig(Theme theme, String fontFamily, double fontSize, String backgroundColor,
-                           String idPrefix, Duration timeout, Curve curve, double wrappingWidth) {
+public record RenderConfig(Theme theme, ThemePalette palette, String fontFamily, double fontSize,
+                           String backgroundColor, String idPrefix, Duration timeout, Curve curve,
+                           double wrappingWidth) {
 
     public static final double DEFAULT_WRAPPING_WIDTH = 200.0;
+
+    /**
+     * パレットをテーマの既定値で補う簡易コンストラクタ。
+     */
+    public RenderConfig(Theme theme, String fontFamily, double fontSize, String backgroundColor,
+                        String idPrefix, Duration timeout, Curve curve, double wrappingWidth) {
+        this(theme, Themes.of(theme), fontFamily, fontSize, backgroundColor, idPrefix, timeout, curve, wrappingWidth);
+    }
 
     /**
      * API 明示値 > ソース内設定 > 既定値 の順で設定を解決する。
@@ -49,8 +61,8 @@ public record RenderConfig(Theme theme, String fontFamily, double fontSize, Stri
     public static RenderConfig resolve(PreprocessedSource source, ApiOptions api, List<RenderWarning> warnings) {
         Map<String, Object> cfg = source.config();
         for (String key : cfg.keySet()) {
-            if (!key.equals("theme") && !key.equals("fontFamily") && !key.equals("fontSize")
-                    && !key.equals("flowchart") && !key.equals("layout")) {
+            if (!key.equals("theme") && !key.equals("themeVariables") && !key.equals("fontFamily")
+                    && !key.equals("fontSize") && !key.equals("flowchart") && !key.equals("layout")) {
                 warnings.add(new RenderWarning(WarningCodes.CONFIG_UNKNOWN_KEY, 0, 0,
                         "Unknown configuration key ignored: " + key));
             }
@@ -68,6 +80,10 @@ public record RenderConfig(Theme theme, String fontFamily, double fontSize, Stri
             }
         }
         Theme theme = api.theme() != null ? api.theme() : sourceTheme;
+        ThemePalette palette = Themes.of(theme);
+        if (cfg.containsKey("themeVariables")) {
+            palette = ThemeVariables.resolve(palette, cfg.get("themeVariables"), warnings);
+        }
 
         String fontFamily = "sans-serif";
         if (api.fontFamily() != null) {
@@ -152,10 +168,10 @@ public record RenderConfig(Theme theme, String fontFamily, double fontSize, Stri
 
         String backgroundColor = api.backgroundColor() != null
                 ? api.backgroundColor()
-                : Themes.of(theme).background().hex();
+                : palette.background().hex();
 
-        return new RenderConfig(theme, fontFamily, fontSize, backgroundColor, api.idPrefix(), api.timeout(),
-                curve, wrappingWidth);
+        return new RenderConfig(theme, palette, fontFamily, fontSize, backgroundColor, api.idPrefix(),
+                api.timeout(), curve, wrappingWidth);
     }
 
     /** API のフォントファミリとして妥当か。 */

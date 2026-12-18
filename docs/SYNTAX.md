@@ -65,7 +65,8 @@ flowchart TB
 | キー | 値 | 既定値 |
 |---|---|---|
 | `title`（Front Matter） | 文字列 | なし |
-| `theme` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` | `default` |
+| `theme` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base` | `default` |
+| `themeVariables` | 許可リスト（[SPEC.md](SPEC.md) §9.1.1）の色トークン | テーマ既定 |
 | `fontFamily` | フォントファミリのリスト | `sans-serif` |
 | `fontSize` | 6〜72 | `16` |
 | `flowchart.curve` | `basis` / `linear` / `step` / `stepBefore` / `stepAfter` | `basis` |
@@ -73,7 +74,7 @@ flowchart TB
 | `flowchart.htmlLabels` | `false` のみ | `false` |
 | `layout` | `dagre` のみ | `dagre` |
 
-API で明示したテーマ・フォント・フォントサイズは、ソース内設定より優先されます。`layout: elk` や `flowchart.htmlLabels: true` は無視して警告を出します。
+API で明示したテーマ・フォント・フォントサイズ・折り返し幅は、ソース内設定より優先されます。`themeVariables` はテーマのパレットに適用する色トークンの許可リストだけを受理し、許可外の変数や不正値・マップ以外は警告して無視します（[SPEC.md](SPEC.md) §9.1.1）。`layout: elk` や `flowchart.htmlLabels: true` は無視して警告を出します。
 
 ### 1.5 改行とテキスト
 
@@ -1221,7 +1222,7 @@ C4Context
 - エイリアスは要素と境界の共通名前空間で一意です。要素が 1 つもない図はエラーです。
 - ラベル・技術・説明・境界の種別と説明は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
 - 資源上限: 要素 500、境界 100、関係 1,000、境界の入れ子深さ 20。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は明示的な構文エラーです。`config.c4` と `themeVariables` の上書きは未知設定として警告して無視します。`click` / リンクは対象外です。
+- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は明示的な構文エラーです。`config.c4` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。`click` / リンクは対象外です。
 
 ### 15.2 レイアウトと描画
 
@@ -1263,7 +1264,7 @@ Electric Power, Homes, 10
 - 図タイトルは Front Matter の `title` のみです。本文の `title` 行などは CSV として解釈されエラーになります。
 - ノード名は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
 - 資源上限: ノード 1,000、リンク 5,000。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.sankey` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+- 未対応（P1/P2）: `config.sankey` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
 
 ### 16.2 レイアウトと描画
 
@@ -1304,7 +1305,7 @@ xychart
 - データ列（1 つ以上）: `bar [値, ...]` / `line [値, ...]`、任意で `bar "系列名" [値, ...]` / `line "系列名" [値, ...]`。系列名は空不可、値は有限数（負数・小数・指数表記・先頭 `+` 可）で、空の値リストはエラーです。値の個数は全プロットで同じにし、カテゴリ軸ではカテゴリ数と一致させます（数値 x 軸では任意）。系列名のないプロットは凡例に出しません。
 - `x-axis` / `y-axis` の重複、プロットなし、向き以外の追加ヘッダートークンはエラーです。
 - 資源上限: カテゴリ 1,000、系列 100、データ点数合計 10,000。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: 各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルは行・列付きの明示エラーです。`config.xyChart` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+- 未対応（P1/P2）: 各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルは行・列付きの明示エラーです。`config.xyChart` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
 
 ### 17.2 レイアウトと描画
 
@@ -1347,7 +1348,7 @@ radar
   - `min <数値>`（既定 `0`）、`max <数値>`（省略時は全データの最大値。最大値が最小値以下なら `min + 1`）。`min < max` を満たす有限数。
   - `graticule circle|polygon`（既定 `circle`）、`ticks <整数>`（既定 `5`、1〜50）
 - 資源上限: 軸 100、曲線 100、目盛り 50。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.radar` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+- 未対応（P1/P2）: `config.radar` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
 
 ### 18.2 レイアウトと描画
 
@@ -1383,7 +1384,7 @@ treemap
 - `:::` によるスタイル指定、`classDef` / `style` 行は P1 として行・列付きの明示エラーです。引用符で始まらない行、`:` の後に余分な文字がある行、値のないセクション、子を持たないセクション、子を持つ葉はエラーです。
 - 図タイトルは Front Matter の `title` のみです。本文の `title` 行はノードとして解釈されエラーになります。
 - 資源上限: ノード 1,000、深さ 20。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.treemap` と `themeVariables` の上書き、スタイル指定は未知設定の警告または明示エラーです。`accTitle` / `accDescr`、`click`、リンクは対象外です。
+- 未対応（P1/P2）: `config.treemap` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書き、スタイル指定は未知設定の警告または明示エラーです。`accTitle` / `accDescr`、`click`、リンクは対象外です。
 
 ### 19.2 レイアウトと描画
 
@@ -1417,7 +1418,7 @@ block
 - `style` / `classDef` / `class`、ブロック矢印 `<[...]>(dir)`、台形などの未対応形状は P1 として行・列付きの明示エラーです。
 - 図タイトルは Front Matter の `title` のみです。ブロックなし、閉じられない複合ブロック、余分な `end`、列数を超える幅はエラーです。
 - 資源上限: ブロック 1,000、リンク 2,000、入れ子深さ 20、列数 100。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.block` と `themeVariables` の上書きは未知設定として警告して無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
+- 未対応（P1/P2）: `config.block` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は対象外です。
 
 ### 20.2 レイアウトと描画
 
@@ -1460,7 +1461,7 @@ architecture-beta
 - 図タイトルは Front Matter の `title` のみです。本文の `title` 行は辺として解釈されエラーになります。
 - タイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
 - 資源上限: グループ 200、ノード（サービス＋ジャンクション）1,000、辺 2,000、グループの入れ子深さ 20。グループ・サービス・ジャンクションが 1 つもない図はエラーです。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視します。アイコンパックはローカル Iconify JSON の範囲だけに対応し、Mermaid のネットワーク取得や `plugin-icons` の JavaScript 連携は対象外です。`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
+- 未対応（P1/P2）: `config.architecture` と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。アイコンパックはローカル Iconify JSON の範囲だけに対応し、Mermaid のネットワーク取得や `plugin-icons` の JavaScript 連携は対象外です。`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外です。
 
 ### 21.2 レイアウトと描画
 
@@ -1506,7 +1507,7 @@ packet-beta
 - `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` 行は P1 として行・列付きの明示エラーです。
 - ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。警告はフィールドごとに 1 回だけ出します。
 - 資源上限: フィールド数 1,000、パケットのビット数 4,096（ビット位置 0〜4,095）。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の上書きは未知設定として警告して無視します。逆順ビット表示・ビット番号非表示・カスタム寸法は P1 以降です。
+- 未対応（P1/P2）: `config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。逆順ビット表示・ビット番号非表示・カスタム寸法は P1 以降です。
 
 ### 22.2 レイアウトと描画
 
@@ -1541,7 +1542,7 @@ kanban
 - 図タイトルは Front Matter の `title` のみです。
 - 列タイトル・タスク説明・メタデータの値は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従います。
 - 資源上限: 列 100、タスク 1,000。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.kanban`（`ticketBaseUrl`）と `themeVariables` の上書きは未知設定として警告して無視します。チケットの外部リンク、スタイル指定、`click` / リンクは対象外です。
+- 未対応（P1/P2）: `config.kanban`（`ticketBaseUrl`）と `themeVariables` の許可リスト（[SPEC.md](SPEC.md) §9.1.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視します。チケットの外部リンク、スタイル指定、`click` / リンクは対象外です。
 
 ### 23.2 レイアウトと描画
 

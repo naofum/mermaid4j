@@ -19,7 +19,6 @@ import io.github.naofum.mermaid4j.MermaidRenderException;
 import io.github.naofum.mermaid4j.RenderWarning;
 import io.github.naofum.mermaid4j.internal.icon.IconPack;
 import io.github.naofum.mermaid4j.internal.style.ThemePalette;
-import io.github.naofum.mermaid4j.internal.style.Themes;
 import io.github.naofum.mermaid4j.internal.text.FontSpec;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
 
@@ -60,7 +59,7 @@ public final class RenderContext {
     public RenderContext(RenderConfig config, TextMeasurer measurer, List<RenderWarning> warnings,
                           long deadlineNanos, Map<String, IconPack> iconPacks) {
         this.config = config;
-        this.palette = Themes.of(config.theme());
+        this.palette = config.palette();
         this.measurer = measurer;
         this.warnings = warnings;
         this.deadlineNanos = deadlineNanos;

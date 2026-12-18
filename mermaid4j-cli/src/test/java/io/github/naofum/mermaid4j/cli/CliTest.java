@@ -265,8 +265,20 @@ class CliTest {
         assertThat(invalid.stdout()).isEmpty();
         assertThat(invalid.stderr())
                 .contains("Invalid value for --theme: 'sepia'")
-                .contains("default, neutral, forest, dark, redux, or redux-dark");
+                .contains("default, neutral, forest, dark, redux, redux-dark, or base");
         assertThat(output).doesNotExist();
+    }
+
+    @Test
+    void passesBaseThemeOption(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, SIMPLE_FLOW);
+        Path output = dir.resolve("theme-base.svg");
+        Result result = run(input.toString(), "-o", output.toString(), "--theme", "BASE");
+        assertThat(result.exitCode()).isZero();
+        assertThat(result.stdout()).isEmpty();
+        assertThat(result.stderr()).isEmpty();
+        String expected = MermaidRenderer.builder().theme(Theme.BASE).build().render(SIMPLE_FLOW).svg();
+        assertThat(Files.readString(output, StandardCharsets.UTF_8)).isEqualTo(expected);
     }
 
     @Test

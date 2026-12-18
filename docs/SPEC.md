@@ -33,7 +33,7 @@
 | `MermaidRenderer` | final class | 描画の入口。不変かつスレッドセーフ |
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
-| `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK`、`REDUX`、`REDUX_DARK` |
+| `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK`、`REDUX`、`REDUX_DARK`、`BASE` |
 | `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`、`ARCHITECTURE`、`PACKET`、`KANBAN`。将来のバージョンで値が追加され得る |
 | `RenderWarning` | record | 警告（コード、行、列、メッセージ） |
 | `MermaidException` | RuntimeException | 描画失敗の基底例外 |
@@ -78,7 +78,7 @@ public final class MermaidRenderer {
 | `fontFamily(String)` | 未指定（解決後は `sans-serif`） | null・空・制御文字・256 文字超は不可 | CSS の `font-family` リスト。SVG にそのまま出力し、計測には最初に利用可能なフォントを使う |
 | `fontSize(double)` | 未指定（解決後は `16`） | 6 以上 72 以下、有限値 | 基本フォントサイズ（CSS px） |
 | `wrappingWidth(double)` | 未指定（解決後は `200`） | 0 または 40 以上 2000 以下の有限値 | フローチャートとマインドマップのラベル折り返し幅（CSS px）。0 で折り返し無効。API 明示値はソース内設定 `flowchart.wrappingWidth` より優先 |
-| `backgroundColor(String)` | 未指定（解決後はテーマの `background`） | `#rrggbb` または `transparent` | キャンバス背景。API からのみ指定可能。`DEFAULT` / `NEUTRAL` / `FOREST` / `REDUX` の `background` は白、`DARK` / `REDUX_DARK` は暗色 |
+| `backgroundColor(String)` | 未指定（解決後はテーマの `background`） | `#rrggbb` または `transparent` | キャンバス背景。API からのみ指定可能。`DEFAULT` / `NEUTRAL` / `FOREST` / `REDUX` の `background` は白、`BASE` は `#f4f4f4`、`DARK` / `REDUX_DARK` は暗色。`themeVariables.background` より優先 |
 | `idPrefix(String)` | `m4j` | `[A-Za-z_][A-Za-z0-9_-]{0,31}` | SVG 内の ID 接頭辞。API からのみ指定可能 |
 | `timeout(Duration)` | 30 秒 | null 不可、0 より大きい | `render` の協調的タイムアウト |
 | `iconPack(String)` | 未指定（パックなし） | null、不正な Iconify JSON、上限超過、既存パックと重複する `prefix` は不可 | ローカルの Iconify JSON アイコンパックを登録する。Architecture 図から `prefix:name` で参照できる。呼び出しごとに別の `prefix` のパックを登録できる |
@@ -118,7 +118,7 @@ public final class MermaidDiagram {
 - **コメント**: 行の先頭の空白を除いて `%%` で始まる行はコメント。ただし `%%{` で始まる行は、`}%%` で終わる行までのブロック（1 行でも複数行でもよい）を init ディレクティブとして扱う。`}%%` で閉じられない場合は `MermaidParseException`。行の途中の `%%` はコメントではない（ラベル内の `%` を壊さないため）。
 - **Front Matter**: 入力が `---` 行で始まる場合、次の `---` 行までを Front Matter として解析する。閉じる `---` がなければ `MermaidParseException`。対応するのは次の形だけ。
   - `title: 文字列`（引用符付きまたは裸のスカラー）
-  - `config:` 配下の入れ子マップ（深さ 2 まで）
+  - `config:` 配下の入れ子マップ（`flowchart` / `themeVariables` など、深さ 2 まで。`config.themeVariables.<変数>` はスカラー）
 - **init ディレクティブ**: `%%{init: { ... }}%%` のオブジェクトリテラルを専用の限定パーサーで読む。文字列（単一引用符・二重引用符）、数値、真偽値、入れ子オブジェクト、キーの引用符に対応する。変数、関数呼び出し、テンプレートリテラル、JavaScript 式は解釈しない。
 - 複数の init ディレクティブは出現順にマージする。Front Matter の `config` を先に、init を後に適用する。
 - 未知のキーは無視して `CONFIG_UNKNOWN_KEY` 警告を出す。
@@ -132,7 +132,8 @@ public final class MermaidDiagram {
 | キー | 値 | 既定値 | 備考 |
 |---|---|---|---|
 | `title`（Front Matter のトップレベル） | 文字列 | なし | 図の上部に表示。`pie` のタイトル行、`sequenceDiagram` の `title` 行、`gantt` の `title` 行が優先 |
-| `theme` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` | `default` | 大文字小文字を無視。それ以外は `THEME_FALLBACK` 警告で `default` |
+| `theme` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base` | `default` | 大文字小文字を無視。それ以外は `THEME_FALLBACK` 警告で `default` |
+| `themeVariables` | マップ（§9.1 の許可リスト） | テーマ既定 | テーマパレットの色トークンを上書き。許可外の変数名は `CONFIG_UNKNOWN_KEY`、不正な値・マップ以外は `CONFIG_VALUE_IGNORED` 警告で無視。`base` と併用する想定だが他のテーマにも適用 |
 | `fontFamily` | 文字列 | `sans-serif` | API で未指定のときだけ採用 |
 | `fontSize` | 数値（px） | `16` | 6〜72。範囲外は警告して既定値 |
 | `flowchart.curve` | `basis` / `linear` / `step` / `stepBefore` / `stepAfter` | `basis` | それ以外は `CONFIG_VALUE_IGNORED` 警告で `basis` |
@@ -140,7 +141,7 @@ public final class MermaidDiagram {
 | `flowchart.htmlLabels` | `false` のみ対応 | `false` | `true` は `CONFIG_VALUE_IGNORED` 警告。常に SVG の `<text>` で描く |
 | `layout` | `dagre` のみ対応 | `dagre` | `elk` などは `CONFIG_VALUE_IGNORED` 警告で自前レイアウト |
 
-優先順位は **API で明示した値 > ソース内設定 > 既定値** です。ソース内設定は Front Matter より init ディレクティブが後勝ちです。
+優先順位は **API で明示した値 > ソース内設定 > 既定値** です。ソース内設定は Front Matter より init ディレクティブが後勝ちです。`themeVariables` は解決後のテーマ（API > ソース > 既定）のパレットに適用され、Front Matter と init の `themeVariables` はマップとして深くマージされます。色の最終的な優先順位は「テーマの既定 → `themeVariables` → `classDef` / `style` / `linkStyle` の明示色」です。API の `backgroundColor` は `themeVariables.background` より優先します。
 
 ### 4.4 図種の判定
 
@@ -676,7 +677,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - エイリアスは要素と境界の共通名前空間で一意。重複はエラー。要素が 1 つもない図はエラー。
 - ラベル・技術・説明・境界の種別と説明は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: 要素 500、境界 100、関係 1,000、境界の入れ子深さ 20。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのスタイル・タグ・レイアウトマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は P1 として行・列付きの明示エラー。`config.c4`（`wrap` など）と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`click` / リンクは P2。
+- 未対応（P1/P2）: `UpdateElementStyle` / `UpdateRelStyle` / `UpdateLayoutConfig` / `AddElementTag` / `AddRelTag` / `Lay_*` などのスタイル・タグ・レイアウトマクロと `$tags` / `$link` / `$sprite` などの名前付き引数は P1 として行・列付きの明示エラー。`config.c4`（`wrap` など）と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視（P1/P2）。`click` / リンクは P2。
 
 #### 挙動の規定
 
@@ -706,7 +707,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図タイトルは Front Matter の `title` のみ。本文の `title` 行などは CSV として解釈されエラーになる。
 - ノード名は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: ノード 1,000、リンク 5,000。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.sankey`（`showValues` / `width` / `height` / `linkColor` / `nodeAlignment` / `labelStyle` / `nodeWidth` / `nodePadding` / `nodeColors` など）と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+- 未対応（P1/P2）: `config.sankey`（`showValues` / `width` / `height` / `linkColor` / `nodeAlignment` / `labelStyle` / `nodeWidth` / `nodePadding` / `nodeColors` など）と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
 
 #### 挙動の規定
 
@@ -740,7 +741,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `x-axis` / `y-axis` の重複、プロットが 1 つもない図、向き以外の追加ヘッダートークンはエラー。
 - 資源上限: カテゴリ数 1,000、系列数 100、全プロットのデータ点数合計 10,000。超過は `MermaidRenderException`。
 - ラベル・系列名・軸タイトル・タイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
-- 未対応（P1/P2）: 各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルは P1 として行・列付きの明示エラー。`config.xyChart` と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+- 未対応（P1/P2）: 各点のテキストラベル（`540 "PaLM"` など）と `bar` の点ラベルは P1 として行・列付きの明示エラー。`config.xyChart` と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
 
 #### 挙動の規定
 
@@ -777,7 +778,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - `ticks <整数>`（既定 `5`、1 以上 50 以下）
 - 資源上限: 軸 100、曲線 100、目盛り 50。超過は `MermaidRenderException`。未知の文、重複 ID、軸数不足、値の個数不一致、引用符や括弧の不一致は行・列付きエラー。
 - 軸ラベル・曲線ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
-- 未対応（P1/P2）: `config.radar` と `themeVariables` の上書きは未知設定として警告して無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+- 未対応（P1/P2）: `config.radar` と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視（P1/P2）。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
 
 #### 挙動の規定
 
@@ -806,7 +807,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図タイトルは Front Matter の `title` のみ。本文の `title` 行はノードとして解釈されエラーになる。
 - ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: ノード 1,000、深さ 20。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.treemap`（`showValues` / `padding` / `diagramPadding` / `valueFormat` / `labelFontSize` など）と `themeVariables` の上書き、スタイル指定は P1/P2。`config.treemap` と `themeVariables` は未知設定として警告して無視する。`accTitle` / `accDescr`、`click`、リンクは P2。
+- 未対応（P1/P2）: `config.treemap`（`showValues` / `padding` / `diagramPadding` / `valueFormat` / `labelFontSize` など）と `themeVariables` の許可リスト（§9.1）外変数の上書き、スタイル指定は P1/P2。`config.treemap` と許可リスト外の `themeVariables` は `CONFIG_UNKNOWN_KEY` 警告で無視する。`accTitle` / `accDescr`、`click`、リンクは P2。
 
 #### 挙動の規定
 
@@ -841,7 +842,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図タイトルは Front Matter の `title` のみ。ブロックが 1 つもない図、対応しない `end`、閉じられない複合ブロック、幅が列数を超える項目はエラー。
 - ブロックラベル・リンク先ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: ブロック数（複合ブロックを含む）1,000、リンク数 2,000、入れ子深さ 20、`columns` と項目幅 100。超過は `MermaidRenderException`。`columns` 省略時の列数は項目幅の合計とし、その場合の項目幅超過は起きない。
-- 未対応（P1/P2）: `config.block` と `themeVariables` の上書きは未知設定として警告して無視する。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
+- 未対応（P1/P2）: `config.block` と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視する。`accTitle` / `accDescr`、`click`、リンク、スタイル指定は P2。
 
 #### 挙動の規定
 
@@ -873,7 +874,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図タイトルは Front Matter の `title` のみ。本文の `title` 行は辺として解釈されエラーになる。
 - グループ・サービスのタイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: グループ 200、ノード（サービス＋ジャンクション）1,000、辺 2,000、グループの入れ子深さ 20。グループ・サービス・ジャンクションが 1 つもない図はエラー。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視する。アイコンパックはローカル Iconify JSON の範囲だけに対応し、Mermaid の CDN / ネットワーク取得や `plugin-icons` の JavaScript 連携は対象外。`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外。
+- 未対応（P1/P2）: `config.architecture` と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視する。アイコンパックはローカル Iconify JSON の範囲だけに対応し、Mermaid の CDN / ネットワーク取得や `plugin-icons` の JavaScript 連携は対象外。`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外。
 
 #### アイコンパック（ローカル Iconify JSON）
 
@@ -919,7 +920,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - `style` / `classDef` / `class` / `click` / `accTitle` / `accDescr` 行は P1 として行・列付きの明示エラー。
 - ラベルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。警告はフィールドごとに 1 回だけ出す。
 - 資源上限: フィールド数 1,000、パケットのビット数 4,096（ビット位置 0〜4,095）。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: 固定レイアウトのみを P0 とし、`config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の上書きは未知設定として警告して無視する。逆順ビット表示・ビット番号非表示・カスタム寸法は P1 以降。
+- 未対応（P1/P2）: 固定レイアウトのみを P0 とし、`config.packet`（`rowHeight` / `bitWidth` / `bitsPerRow` / `showBits` / `bitOrder` / `paddingX` / `paddingY`）と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視する。逆順ビット表示・ビット番号非表示・カスタム寸法は P1 以降。
 
 #### 挙動の規定
 
@@ -948,7 +949,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 図タイトルは Front Matter の `title` のみ。
 - 列タイトル・タスク説明・メタデータの値は共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: 列 100、タスク 1,000。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.kanban`（`ticketBaseUrl`）と `themeVariables` の上書きは未知設定として警告して無視する。チケットの外部リンク、スタイル指定、`click` / リンクは対象外。
+- 未対応（P1/P2）: `config.kanban`（`ticketBaseUrl`）と `themeVariables` の許可リスト（§9.1）外変数の上書きは `CONFIG_UNKNOWN_KEY` 警告で無視する。チケットの外部リンク、スタイル指定、`click` / リンクは対象外。
 
 #### 挙動の規定
 
@@ -1024,7 +1025,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 ### 9.1 テーマ
 
-組み込みテーマは `default`、`neutral`、`forest`、`dark`、`redux`、`redux-dark` の 6 つです。`redux` は色相を持たないライトのモノクロテーマ、`redux-dark` はそのダーク版で、背景・文字・線・ノード・円グラフ・Gantt・Journey のスコア点を含むすべてのテーマ色をグレースケール（`R=G=B`）にします。ユーザーが `classDef` / `style` / `linkStyle` で明示した色はテーマより優先し、そのまま保持します。各テーマは次の役割トークンに具体的な色を持ちます。
+組み込みテーマは `default`、`neutral`、`forest`、`dark`、`redux`、`redux-dark`、`base` の 7 つです。`redux` は色相を持たないライトのモノクロテーマ、`redux-dark` はそのダーク版で、背景・文字・線・ノード・円グラフ・Gantt・Journey のスコア点を含むすべてのテーマ色をグレースケール（`R=G=B`）にします。`base` は `themeVariables` によるカスタマイズの出発点になるライトテーマで、背景 `#f4f4f4`、ノード塗り `#fff4dd`、ノード枠 `#d4a017` を持ちます。ユーザーが `classDef` / `style` / `linkStyle` で明示した色はテーマおよび `themeVariables` より優先し、そのまま保持します。各テーマは次の役割トークンに具体的な色を持ちます。
 
 | 役割 | 用途 |
 |---|---|
@@ -1040,6 +1041,43 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `pieColors` | 円グラフのスライス色（12 色以上） |
 | `journeyScoreColors` | Journey のスコア 1〜5 の点の塗り色（5 色） |
 | `title` | タイトル文字 |
+
+#### 9.1.1 `themeVariables`（安全なサブセット）
+
+`themeVariables` は Front Matter の `config.themeVariables` または init ディレクティブの `themeVariables` オブジェクトで指定します。テーマ解決後のパレットに適用し、`base` を出発点にする想定ですが他のテーマにも適用できます。
+
+- 受理するのは次の表の色トークンだけで、フォント・サイズ・`darkMode`・派生色計算・任意 CSS は扱いません。
+- 値は `ColorParser` が解釈できる不透明色（`#rgb` / `#rrggbb` / `rgb()` / `hsl()` / 基本色名）だけを受理し、`#rrggbb` に正規化します。`transparent`、アルファ付きの色、数値・真偽値・マップは `CONFIG_VALUE_IGNORED` 警告で無視します。
+- 許可外の変数名は `CONFIG_UNKNOWN_KEY` 警告で無視します。`themeVariables` 全体がマップでない場合は `CONFIG_VALUE_IGNORED` 警告で無視します。
+- Front Matter と複数の init ディレクティブはマップとして深くマージし、後勝ちです。同じトークンに複数の変数（例: `primaryColor` と `mainBkg`）を指定した場合は設定順の後勝ちです。
+- 適用順は「テーマの既定 → `themeVariables` → `classDef`（クラス指定順） → `style`（インライン）」で、後勝ちです。API の `backgroundColor` は `themeVariables.background` より優先します。
+
+| `themeVariables` | 上書きするトークン |
+|---|---|
+| `background` | `background` |
+| `textColor` | `text` |
+| `titleColor` | `title` |
+| `lineColor` | `line` |
+| `edgeLabelBackground` | `edgeLabelBackground` |
+| `primaryColor`、`mainBkg` | `nodeFill` |
+| `primaryBorderColor`、`nodeBorder` | `nodeStroke` |
+| `primaryTextColor`、`nodeTextColor` | `nodeText` |
+| `secondaryColor`、`clusterBkg` | `clusterFill` |
+| `secondaryBorderColor`、`clusterBorder` | `clusterStroke` |
+| `secondaryTextColor` | `clusterText` |
+| `tertiaryColor`、`noteBkgColor` | `noteFill` |
+| `tertiaryBorderColor`、`noteBorderColor` | `noteStroke` |
+| `actorBkg` | `actorFill` |
+| `actorBorder` | `actorStroke` |
+| `activationBkgColor` | `activationFill` |
+| `labelBoxBkgColor` | `blockFill` |
+| `labelBoxBorderColor` | `blockStroke` |
+| `doneTaskBkgColor`、`doneTaskBorderColor` | `ganttDoneFill`、`ganttDoneStroke` |
+| `activeTaskBkgColor`、`activeTaskBorderColor` | `ganttActiveFill`、`ganttActiveStroke` |
+| `critBkgColor`、`critBorderColor` | `ganttCritFill`、`ganttCritStroke` |
+| `pie1`〜`pie12` | `pieColors` の 0〜11 番目（未指定の位置はテーマ既定を維持） |
+
+`journeyScoreColors`、`git*`、`cScale*`、`cScaleLabel*`、`quadrant*` など上記以外のテーマ変数は許可せず、`CONFIG_UNKNOWN_KEY` 警告で無視します。
 
 ### 9.2 ノード・エッジのスタイル指定
 
@@ -1096,12 +1134,12 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 | キー | 既定値 | 変換 |
 |---|---|---|
-| `theme`（`DiagramRequest.THEME`） | `default` | 6 テーマ名を大文字小文字を無視して `Theme` に変換。未対応名は `DEFAULT` にフォールバック |
+| `theme`（`DiagramRequest.THEME`） | `default` | 7 テーマ名を大文字小文字を無視して `Theme` に変換。未対応名は `DEFAULT` にフォールバック |
 | `fontFamily`（`DiagramRequest.FONT_FAMILY`） | `sans-serif` | そのまま `MermaidRenderer.Builder.fontFamily` に渡す。不正値は `sans-serif` にフォールバック |
 | `fontSize`（`DiagramRequest.FONT_SIZE`） | `16` | 数値として解釈し 6〜72 の範囲なら採用。それ以外は 16 にフォールバック |
 | `timeout`（`DiagramRequest.timeout()`） | リクエストの値 | 正の値なら `Builder.timeout` に渡す。0 以下または null は 30 秒にフォールバックする |
 
-- 背景色は API で上書きせず、テーマの `background` に従う（`default` / `neutral` / `forest` / `redux` は白、`dark` / `redux-dark` は暗色）。PNG 倍率は常に 2.0 とする。
+- 背景色は API で上書きせず、テーマの `background` に従う（`default` / `neutral` / `forest` / `redux` は白、`base` は `#f4f4f4`、`dark` / `redux-dark` は暗色。ソース内の `themeVariables.background` も反映）。PNG 倍率は常に 2.0 とする。
 - アダプターは `idPrefix` を指定せず、core の既定値 `m4j` を使う。
 - フォールバックが発生した場合は `System.Logger` で DEBUG レベルに記録する。md2doc4j の `DiagramRenderer` には警告を返す口がないため、変換全体の警告にはしない。
 
@@ -1329,7 +1367,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.18.0` | Packet 図 | `packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、タイトル、32 ビット行グリッド、ビット番号、行分割セグメントとラベル |
 | `0.19.0` | Kanban 図 | `kanban` / `kanban-beta`、列とタスクのインデント階層、メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード |
 | `0.20.0` | CLI・Architecture アイコンパック | `mermaid4j-cli`（単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率・`--icon-pack` オプション、終了コードと警告出力）、Architecture 図のローカル Iconify JSON アイコンパック（`Builder.iconPack`、`prefix:name` 参照、安全な SVG ボディ変換） |
-| `0.21.0`（開発中） | テーマ・設定 | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化、`wrappingWidth` API オプション |
+| `0.21.0`（開発中） | テーマ・設定 | モノクロテーマ `redux` / `redux-dark`（全図種、明示スタイル優先）、Journey スコア色のテーマトークン化、`wrappingWidth` API オプション、`base` テーマと `themeVariables` の安全な色サブセット |
 | 以降 | その他 | `flowchart-elk` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。
@@ -1360,7 +1398,7 @@ mermaid4j [options] <input>
 | オプション | 値 | 既定 | 意味 |
 |---|---|---|---|
 | `-o`, `--output <file>` | パス | なし（必須） | 出力ファイル。拡張子で形式を決める |
-| `--theme <name>` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用 |
+| `--theme <name>` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用 |
 | `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証 |
 | `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ |
 | `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色 |

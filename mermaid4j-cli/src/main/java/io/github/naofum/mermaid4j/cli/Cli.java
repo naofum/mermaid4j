@@ -44,7 +44,7 @@ final class Cli {
             Options:
               -o, --output <file>       Output file; .svg or .png selects the format (required)
                   --scale <factor>      PNG scale factor from 0.25 to 4.0 (default: 1.0, PNG only)
-                  --theme <name>        Theme: default, neutral, forest, dark, redux, or redux-dark
+                  --theme <name>        Theme: default, neutral, forest, dark, redux, redux-dark, or base
                   --font-family <list>  CSS font-family list
                   --font-size <px>      Base font size from 6 to 72
                   --background <color>  Background color: #rrggbb or transparent

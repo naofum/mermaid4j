@@ -2,7 +2,7 @@
 
 ## 0.20.0-SNAPSHOT（開発中・未公開）
 
-`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` を追加しました。
+`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` を追加し、Architecture 図の見た目を改善しました。
 
 ### 追加
 
@@ -14,14 +14,25 @@
   - 依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存は使わない。jar の `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定
   - リポジトリ直下の Windows 用ランチャー `mermaid4j.bat`（ビルド済みの `mermaid4j-cli` / `mermaid4j-core` jar を自動検出して実行）
 - テスト・ドキュメント
-  - CLI 10 テスト（`CliTest`）。既存の core 353 テスト、アダプター 6 テストは変更なし
+  - CLI 10 テスト（`CliTest`）
   - `docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新
+
+### 変更
+
+- `mermaid4j-core`
+  - Architecture 図のサービスを `64×64 px` の正方形の枠・中央 `32×32 px` アイコン・枠外下の名称（幅 140 px 折り返し）に変更
+  - Architecture 図の辺を 3 次ベジェから指定辺のポートを使った直線・直角折れ線（`M` / `L` のみ、外向き 24 px スタブ）に変更
+  - 配置は現状の BFS 列＋棚詰めを維持し、辺の向きに応じた配置と一般的な障害物回避は第 2 段階として先送り（DECISIONS D-063）
+- テスト・ドキュメント
+  - Architecture のテストを更新し、`ArchitectureLayoutTest` に正方形枠・枠外下ラベルと全 16 辺の組み合わせの直交ルーティング検証を追加（core 354 テスト、アダプター 6 テスト、CLI 10 テスト）
+  - Architecture のゴールデン `architecture-basic.svg` と `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
 
 ### 既知の制限
 
 - CLI は単一ファイル変換のみです。複数ファイルの一括変換、stdin / stdout パイプ、監視モード、`timeout` / `idPrefix` オプションは対象外です。
 - 出力形式は拡張子で決まり、`--format` はありません。`--scale` は PNG 専用で、SVG に指定すると利用法エラーになります。
 - CLI の jar は `mermaid4j-core` をクラスパスに含めて実行します（core を同梱した単一実行可能 jar は作りません）。
+- Architecture 図は第 1 段階の改善としており、辺の向きに応じた配置や他のノード・グループ・名称ラベルを避ける一般的な障害物回避は行いません。
 
 ## 0.19.0（2026-12-18）
 

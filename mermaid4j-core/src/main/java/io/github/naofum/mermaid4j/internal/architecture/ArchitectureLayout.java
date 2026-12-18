@@ -51,12 +51,10 @@ import java.util.Map;
 public final class ArchitectureLayout {
 
     private static final double SERVICE_LABEL_WRAP = 140.0;
+    private static final double SERVICE_LABEL_GAP = 6.0;
+    private static final double SERVICE_BOX = 64.0;
+    private static final double SERVICE_ICON = 32.0;
     private static final double GROUP_TITLE_WRAP = 180.0;
-    private static final double SERVICE_MIN_WIDTH = 132.0;
-    private static final double SERVICE_MIN_HEIGHT = 56.0;
-    private static final double SERVICE_ICON = 24.0;
-    private static final double SERVICE_PAD_X = 12.0;
-    private static final double ICON_TEXT_GAP = 8.0;
     private static final double JUNCTION_RADIUS = 7.0;
     private static final double GROUP_PAD = 14.0;
     private static final double GROUP_TOP = 10.0;
@@ -72,7 +70,6 @@ public final class ArchitectureLayout {
     private static final double LAYER_GAP = 80.0;
     private static final double COMPONENT_GAP = 64.0;
     private static final double SHELF_WIDTH = 960.0;
-    private static final double STUB = 24.0;
     private static final double EDGE_STROKE = 1.4;
     private static final double ARROW_LENGTH = 9.0;
     private static final double ARROW_HALF_WIDTH = 4.5;
@@ -89,6 +86,7 @@ public final class ArchitectureLayout {
         final List<ItemLayout> children = new ArrayList<>();
         ItemLayout parentGroup;
         Rect rect;
+        Rect boxRect;
         double naturalWidth;
         double naturalHeight;
         TextBlock titleBlock;
@@ -169,10 +167,7 @@ public final class ArchitectureLayout {
         double targetFraction;
         Pt sourcePort;
         Pt targetPort;
-        Pt c1;
-        Pt c2;
-        Pt pathStart;
-        Pt pathEnd;
+        List<Pt> route;
 
         EdgeLayout(ArchitectureEdge edge, ItemLayout sourceItem, boolean sourceJunction,
                    ItemLayout targetItem, boolean targetJunction, ArchitectureSide sourceSide,
@@ -343,9 +338,8 @@ public final class ArchitectureLayout {
             List<String> lines = LabelNormalizer.normalize(item.node.title(), item.node.line(),
                     item.node.column(), warnings, measurer, baseFont, SERVICE_LABEL_WRAP, true);
             item.titleBlock = TextBlock.measure(measurer, baseFont, lines);
-            item.naturalWidth = Math.max(SERVICE_MIN_WIDTH,
-                    SERVICE_PAD_X + SERVICE_ICON + ICON_TEXT_GAP + item.titleBlock.width() + SERVICE_PAD_X);
-            item.naturalHeight = Math.max(SERVICE_MIN_HEIGHT, item.titleBlock.height() + 24.0);
+            item.naturalWidth = Math.max(SERVICE_BOX, item.titleBlock.width());
+            item.naturalHeight = SERVICE_BOX + SERVICE_LABEL_GAP + item.titleBlock.height();
         }
 
         private ScopePlan planScope(List<ItemLayout> items, List<ArchitectureEdge> edges) {
@@ -483,7 +477,13 @@ public final class ArchitectureLayout {
                 ItemLayout item = placement.item();
                 item.rect = rect;
                 if (item.isGroup()) {
+                    item.boxRect = rect;
                     placeScope(item.scopePlan, rect.x() + item.contentOffsetX, rect.y() + item.contentOffsetY);
+                } else if (item.isJunction()) {
+                    item.boxRect = rect;
+                } else {
+                    double boxX = rect.x() + (rect.width() - SERVICE_BOX) / 2.0;
+                    item.boxRect = new Rect(boxX, rect.y(), SERVICE_BOX, SERVICE_BOX);
                 }
             }
         }
@@ -562,16 +562,18 @@ public final class ArchitectureLayout {
                 }
             }
             for (EdgeLayout edge : edges) {
-                edge.sourcePort = portPoint(edge.sourceItem.rect, edge.sourceSide, edge.sourceFraction,
+                edge.sourcePort = portPoint(edge.sourceItem.boxRect, edge.sourceSide, edge.sourceFraction,
                         edge.sourceJunction);
-                edge.targetPort = portPoint(edge.targetItem.rect, edge.targetSide, edge.targetFraction,
+                edge.targetPort = portPoint(edge.targetItem.boxRect, edge.targetSide, edge.targetFraction,
                         edge.targetJunction);
-                edge.c1 = stub(edge.sourcePort, edge.sourceSide, STUB);
-                edge.c2 = stub(edge.targetPort, edge.targetSide, STUB);
-                edge.pathStart = edge.edge.sourceArrow()
-                        ? stub(edge.sourcePort, edge.sourceSide, ARROW_LENGTH) : edge.sourcePort;
-                edge.pathEnd = edge.edge.targetArrow()
-                        ? stub(edge.targetPort, edge.targetSide, ARROW_LENGTH) : edge.targetPort;
+                Rect sourceObstacle = edge.edge.sourceGroup() ? null : edge.sourceItem.boxRect;
+                Rect targetObstacle = edge.edge.targetGroup() ? null : edge.targetItem.boxRect;
+                List<Pt> centerline = ArchitectureRouter.route(edge.sourcePort, edge.sourceSide,
+                        edge.targetPort, edge.targetSide, edge.sourceItem.boxRect, edge.targetItem.boxRect,
+                        sourceObstacle, targetObstacle);
+                edge.route = ArchitectureRouter.trim(centerline,
+                        edge.edge.sourceArrow() ? ARROW_LENGTH : 0.0,
+                        edge.edge.targetArrow() ? ARROW_LENGTH : 0.0);
             }
             return edges;
         }
@@ -596,28 +598,22 @@ public final class ArchitectureLayout {
             };
         }
 
-        private Pt stub(Pt point, ArchitectureSide side, double distance) {
-            return switch (side) {
-                case TOP -> new Pt(point.x(), point.y() - distance);
-                case BOTTOM -> new Pt(point.x(), point.y() + distance);
-                case LEFT -> new Pt(point.x() - distance, point.y());
-                case RIGHT -> new Pt(point.x() + distance, point.y());
-            };
-        }
-
         private SceneNode edgeScene(EdgeLayout edge) {
             List<SceneNode> nodes = new ArrayList<>();
-            Path path = Path.builder()
-                    .moveTo(edge.pathStart.x(), edge.pathStart.y())
-                    .cubicTo(edge.c1.x(), edge.c1.y(), edge.c2.x(), edge.c2.y(),
-                            edge.pathEnd.x(), edge.pathEnd.y())
-                    .build();
+            Path.Builder builder = Path.builder();
+            Pt first = edge.route.get(0);
+            builder.moveTo(first.x(), first.y());
+            for (int i = 1; i < edge.route.size(); i++) {
+                Pt point = edge.route.get(i);
+                builder.lineTo(point.x(), point.y());
+            }
+            Path path = builder.build();
             nodes.add(new PathNode(path, null, edgeStroke));
             if (edge.edge.sourceArrow()) {
-                nodes.add(arrowTriangle(edge.sourcePort, edge.pathStart));
+                nodes.add(arrowTriangle(edge.sourcePort, edge.route.get(0)));
             }
             if (edge.edge.targetArrow()) {
-                nodes.add(arrowTriangle(edge.targetPort, edge.pathEnd));
+                nodes.add(arrowTriangle(edge.targetPort, edge.route.get(edge.route.size() - 1)));
             }
             return Group.identified(nodes);
         }
@@ -677,15 +673,15 @@ public final class ArchitectureLayout {
                 return;
             }
             List<SceneNode> nodes = new ArrayList<>();
-            nodes.add(RectNode.rounded(rect.x(), rect.y(), rect.width(), rect.height(), SERVICE_RADIUS,
+            Rect box = item.boxRect;
+            nodes.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), SERVICE_RADIUS,
                     nodeFill, nodeStroke));
-            double iconY = rect.centerY() - SERVICE_ICON / 2.0;
-            Rect iconBox = new Rect(rect.x() + SERVICE_PAD_X, iconY, SERVICE_ICON, SERVICE_ICON);
+            Rect iconBox = new Rect(box.centerX() - SERVICE_ICON / 2.0, box.centerY() - SERVICE_ICON / 2.0,
+                    SERVICE_ICON, SERVICE_ICON);
             appendIcon(nodes, item.node.icon(), iconBox, palette.nodeStroke());
-            double textX = rect.x() + SERVICE_PAD_X + SERVICE_ICON + ICON_TEXT_GAP;
-            double textY = rect.centerY() - item.titleBlock.height() / 2.0;
-            nodes.add(TextNode.fromBlock(textX, textY, Anchor.START, item.titleBlock, baseFont,
-                    fontFamily, nodeText));
+            double labelTop = box.bottom() + SERVICE_LABEL_GAP;
+            nodes.add(TextNode.fromBlock(box.centerX(), labelTop, Anchor.MIDDLE, item.titleBlock,
+                    baseFont, fontFamily, nodeText));
             scene.add(Group.identified(nodes));
         }
 

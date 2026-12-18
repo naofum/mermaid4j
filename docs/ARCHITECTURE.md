@@ -67,7 +67,7 @@ io.github.naofum.mermaid4j
    ├─ radar                     RadarText、RadarAxis、RadarCurve、RadarGraticule、RadarModel、RadarParser、RadarLayout
    ├─ treemap                   TreemapNode、TreemapModel、TreemapParser、TreemapLayout
    ├─ block                     BlockShape、BlockItem、BlockLink、BlockModel、BlockParser、BlockShapes、BlockLayout
-   ├─ architecture              ArchitectureIcon、ArchitectureSide、ArchitectureGroup、ArchitectureNode、ArchitectureEdge、ArchitectureModel、ArchitectureParser、ArchitectureLayout
+   ├─ architecture              ArchitectureIcon、ArchitectureSide、ArchitectureGroup、ArchitectureNode、ArchitectureEdge、ArchitectureModel、ArchitectureParser、ArchitectureLayout、ArchitectureRouter
    ├─ packet                    PacketField、PacketModel、PacketParser、PacketLayout
    └─ kanban                    KanbanMetadata、KanbanTask、KanbanColumn、KanbanModel、KanbanParser、KanbanLayout
 ```
@@ -428,10 +428,10 @@ Mermaid ソース（String）
 ### 6.20 Architecture レイアウト
 
 1. **モデルと階層**: `ArchitectureParser` がグループ・サービス・ジャンクション・辺を宣言順の不変な `ArchitectureModel` に変換する。`ArchitectureLayout` は各グループとノードを `ItemLayout` にし、`parentId` / `parentGroupId` で親グループへ結び、各スコープの直属項目を宣言行・列順に並べる。同一スコープの直属サービス／ジャンクション間の辺（`{group}` なし）だけをスコープ内の無向隣接に使う。
-2. **自然サイズ**: サービスは幅 140 px の折り返しタイトルを `LabelNormalizer`（エンティティコード変換を含む）で計測し、`max(132, 12 + 24 + 8 + タイトル幅 + 12)` × `max(56, タイトル高 + 24)` とする。ジャンクションは 14×14 px。グループは子を再帰計測してスコープ配置寸法を得て、太字・幅 180 px 折り返しタイトルのヘッダー高 `max(18, タイトル高)`・ヘッダー幅 `18 + 6 + タイトル幅`、左右・下 14 px、上 10 px、内容との間隔 8 px から自然幅 `max(内容幅, ヘッダー幅) + 28`、自然高 `10 + ヘッダー高 + 8 + 内容高 + 14` を求める。
-3. **スコープ配置**: スコープ内の連結成分ごとに、最初に宣言された項目を起点とする BFS 層を左から右の列にし、層内を宣言順の縦積み（項目間 36 px、層間 80 px、列は垂直中央揃え）にして成分矩形を得る。成分は宣言順に行幅 960 px で棚詰めし、成分間・行間を 64 px とする。ルートを (0, 0) に置き、グループ内容を左右中央・`上 + 10 + ヘッダー高 + 8` に再帰配置する。
-4. **描画**: グループコンテナ（角丸 10 px、`clusterFill` / `clusterStroke` 1.2 px、外側から内側）→ 辺 → グループヘッダー（18×18 px アイコン + 6 px 間隔の太字 `clusterText`、外側から内側）→ サービスカード（角丸 8 px、`nodeFill` / `nodeStroke` 1.2 px、左 12 px に 24×24 px アイコン、右に `nodeText`）・ジャンクション（半径 7 px の `line` 色の円）の宣言順に描く。アイコンは `ArchitectureLayout.appendIcon` が `cloud` / `database` / `disk` / `internet` / `server` をアクセント色の線と不透明度 0.16 の塗りのベクター図形で描く。
-5. **辺**: `ArchitectureLayout.buildEdges` がサービスカード・グループ境界の指定辺にポートを置き、同一対象・同一辺の端点を相手中心座標昇順（同値は宣言順・始点優先）で並べて `(順位 + 1) / (件数 + 1)` に等分する。ジャンクションは指定辺の円周中央を固定ポートにする。両端から外向き 24 px の制御点を持つ 3 次ベジェを `line` 色・太さ 1.4 px で描き、`<` / `>` は長さ 9 px・半幅 4.5 px の塗りつぶし三角形を置いて経路の対応端を外向きに 9 px 短縮する。最後に `SceneOps.normalize` で原点へ移す。
+2. **自然サイズ**: サービスは `64×64 px` の正方形の枠（`SERVICE_BOX`）をフットプリント上端に置き、名称を幅 140 px の折り返し・枠の下 6 px の中央揃えで計測する。フットプリントは幅 `max(64, 名称幅)`・高さ `64 + 6 + 名称高` とし、枠はフットプリントの左右中央に置く。アイコンは枠中央の `32×32 px` に描く。ジャンクションは 14×14 px。グループは子を再帰計測してスコープ配置寸法を得て、太字・幅 180 px 折り返しタイトルのヘッダー高 `max(18, タイトル高)`・ヘッダー幅 `18 + 6 + タイトル幅`、左右・下 14 px、上 10 px、内容との間隔 8 px から自然幅 `max(内容幅, ヘッダー幅) + 28`、自然高 `10 + ヘッダー高 + 8 + 内容高 + 14` を求める。
+3. **スコープ配置**: スコープ内の連結成分ごとに、最初に宣言された項目を起点とする BFS 層を左から右の列にし、層内を宣言順の縦積み（項目間 36 px、層間 80 px、列は垂直中央揃え）にして成分矩形を得る。成分は宣言順に行幅 960 px で棚詰めし、成分間 64 px・行間 64 px とする。ルートを (0, 0) に置き、グループ内容を左右中央・`上 + 10 + ヘッダー高 + 8` に再帰配置する。配置と内包判定には名称を含むフットプリントを使い、辺のポートはサービスの `64×64 px` の枠（`boxRect`）の辺に置く。
+4. **描画**: グループコンテナ（角丸 10 px、`clusterFill` / `clusterStroke` 1.2 px、外側から内側）→ 辺 → グループヘッダー（18×18 px アイコン + 6 px 間隔の太字 `clusterText`、外側から内側）→ サービスカード（角丸 8 pxの `64×64 px` の枠、`nodeFill` / `nodeStroke` 1.2 px、中央に `32×32 px` アイコン、枠外下に中央揃えの `nodeText` 名称）・ジャンクション（半径 7 px の `line` 色の円）の宣言順に描く。アイコンは `ArchitectureLayout.appendIcon` が `cloud` / `database` / `disk` / `internet` / `server` をアクセント色の線と不透明度 0.16 の塗りのベクター図形で描く。
+5. **辺**: `ArchitectureRouter` が、サービス枠・グループ境界・ジャンクション円周の指定辺にポートを置き、始点・終点の外向き 24 px のスタブ点を結ぶ直線・L 字・Z 字・上下左右の外周チャネルの直角折れ線候補を作る。各候補は軸平行であること、最初の区間が始点辺の外向き・最後の区間が終点辺の内向きであること、180 度の折り返しがないこと、始点と終点のサービス／ジャンクション枠の内部を通らないこと（`{group}` 端点のグループ矩形は除外）を検証し、総延長 + 曲がり数 × 16 px が最小の候補を同点は固定順で選ぶ。矢印は長さ 9 px・半幅 4.5 px の塗りつぶし三角形で、経路を先頭・末尾の 9 px だけ短縮する。他のノード・グループ・名称ラベルを避ける障害物回避と、辺の向きに応じた配置はこの段階では行わない。最後に `SceneOps.normalize` で原点へ移す。
 
 ### 6.21 Packet レイアウト
 
@@ -523,7 +523,7 @@ Mermaid ソース（String）
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
 - スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 25 件）。更新時は差分を目視確認してからコミットする。
-- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 開発版では CLI のテスト 10 件を追加した（`CliTest`、一時ディレクトリで引数・SVG / PNG 変換・オプション・警告・エラー・終了コードを検証）。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 開発版では Architecture のテストを更新して 1 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証）、CLI のテスト 10 件を追加した（`CliTest`、一時ディレクトリで引数・SVG / PNG 変換・オプション・警告・エラー・終了コードを検証）。現在は core 354 件、アダプター 6 件、CLI 10 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成

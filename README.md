@@ -29,7 +29,7 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - Radar 図（`radar` / `radar-beta`、axis / curve、位置指定・key-value 値、showLegend / min / max / graticule circle・polygon / ticks、円形グリッド・軸線・凡例）
   - Treemap 図（`treemap` / `treemap-beta`、引用符付きラベルのインデント階層、セクションと葉の値、値比例のスクワリファイド配置、入れ子矩形、CJK ラベル）
   - Block 図（`block` / `block-beta`、`columns`、12 形状・幅指定・`space`、複合ブロックの入れ子とヘッダー、矢印・線・ラベル付きリンク、辺の等分ポートとリンクラベル）
-  - Architecture 図（`architecture` / `architecture-beta`、group / service / junction、組み込みアイコン 5 種、正方形の枠・枠外下の名称、`in` による入れ子、`T/B/L/R` 辺・矢印・`{group}` 指定の辺、辺の向きに応じた格子配置と障害物回避の直線／直角折れ線）
+  - Architecture 図（`architecture` / `architecture-beta`、group / service / junction、組み込みアイコン 5 種、正方形の枠・枠外すぐ下の名称、`in` による入れ子、`T/B/L/R` 辺・矢印・`{group}` 指定の辺、辺の向きに応じた格子配置と障害物回避の直線／直角折れ線）
   - Packet 図（`packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、`title`、32 ビット行グリッド、ビット番号、行分割セグメントと `pieColors` 配色、収容時のみ描くラベル）
   - Kanban 図（`kanban` / `kanban-beta`、2 階層インデントの列・タスク、任意 ID、`@{...}` メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む

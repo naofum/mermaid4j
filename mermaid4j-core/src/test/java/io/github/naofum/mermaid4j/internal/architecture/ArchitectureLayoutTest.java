@@ -647,7 +647,7 @@ class ArchitectureLayoutTest {
     }
 
     @Test
-    void routesAvoidIntermediateNodesOwnLabelsAndGroupHeaders() {
+    void routesAvoidIntermediateNodesAndGroupHeadersWhileLabelsRenderOverLines() {
         DiagramLayout horizontal = layout("""
                 architecture
                 service a(server)[A]
@@ -672,7 +672,6 @@ class ArchitectureLayoutTest {
         }
         EdgeVis skipped = horizontalVis.edges.get(2);
         assertDoesNotCrossInterior(skipped.body().path(), horizontalVis.cards.get("B").rect);
-        assertDoesNotCrossInterior(skipped.body().path(), horizontalVis.cards.get("B").labelRect);
         assertThat(skipped.body().path().segments().size()).isGreaterThan(2);
 
         DiagramLayout vertical = layout("""
@@ -686,13 +685,38 @@ class ArchitectureLayoutTest {
         Rect vc = verticalVis.cards.get("C").rect;
         assertThat(vc.x()).isCloseTo(va.x(), offset(1e-6));
         assertThat(vc.y()).isGreaterThan(va.bottom());
+        assertThat(verticalVis.cards.get("A").text.lines().get(0).baselineY() - va.bottom())
+                .isCloseTo(16.0, offset(1e-6));
         EdgeVis verticalEdge = verticalVis.edges.get(0);
         assertOrthogonalBody(verticalEdge);
         assertAvoidsCardsAndHeaders(verticalEdge, verticalVis);
-        assertDoesNotCrossInterior(verticalEdge.body().path(), verticalVis.cards.get("A").labelRect);
+        assertThat(crossesInterior(verticalEdge.body().path(), verticalVis.cards.get("A").labelRect)).isTrue();
         assertFirstDirection(verticalEdge, 0.0, 1.0);
         assertLastDirection(verticalEdge, 0.0, 1.0);
-        assertThat(verticalEdge.body().path().segments().size()).isGreaterThan(2);
+        assertThat(verticalEdge.body().path().segments()).hasSize(2);
+
+        int edgeIndex = -1;
+        int labelIndex = -1;
+        List<SceneNode> sceneNodes = vertical.nodes();
+        for (int i = 0; i < sceneNodes.size(); i++) {
+            if (!(sceneNodes.get(i) instanceof Group group)) {
+                continue;
+            }
+            boolean allPaths = !group.children().isEmpty();
+            for (SceneNode child : group.children()) {
+                if (!(child instanceof PathNode)) {
+                    allPaths = false;
+                }
+                if (child instanceof TextNode text && "A".equals(joinText(text))) {
+                    labelIndex = i;
+                }
+            }
+            if (allPaths && edgeIndex < 0) {
+                edgeIndex = i;
+            }
+        }
+        assertThat(edgeIndex).isGreaterThanOrEqualTo(0);
+        assertThat(labelIndex).isGreaterThan(edgeIndex);
 
         DiagramLayout headerLayout = layout("""
                 architecture
@@ -716,7 +740,6 @@ class ArchitectureLayoutTest {
     private static void assertAvoidsCardsAndHeaders(EdgeVis edge, GraphVis vis) {
         for (CardVis card : vis.cards.values()) {
             assertDoesNotCrossInterior(edge.body().path(), card.rect);
-            assertDoesNotCrossInterior(edge.body().path(), card.labelRect);
         }
         for (EllipseNode junction : vis.junctions) {
             assertDoesNotCrossInterior(edge.body().path(), ellipseRect(junction));
@@ -840,6 +863,10 @@ class ArchitectureLayoutTest {
     }
 
     private static void assertDoesNotCrossInterior(Path path, Rect box) {
+        assertThat(crossesInterior(path, box)).isFalse();
+    }
+
+    private static boolean crossesInterior(Path path, Rect box) {
         List<Path.Segment> segments = path.segments();
         Pt previous = firstPoint(path);
         for (int i = 1; i < segments.size(); i++) {
@@ -848,16 +875,21 @@ class ArchitectureLayoutTest {
             if (Math.abs(previous.y() - current.y()) < 1e-6) {
                 double minX = Math.min(previous.x(), current.x());
                 double maxX = Math.max(previous.x(), current.x());
-                assertThat(previous.y() > box.y() + 1e-6 && previous.y() < box.bottom() - 1e-6
-                        && maxX > box.x() + 1e-6 && minX < box.right() - 1e-6).isFalse();
+                if (previous.y() > box.y() + 1e-6 && previous.y() < box.bottom() - 1e-6
+                        && maxX > box.x() + 1e-6 && minX < box.right() - 1e-6) {
+                    return true;
+                }
             } else {
                 double minY = Math.min(previous.y(), current.y());
                 double maxY = Math.max(previous.y(), current.y());
-                assertThat(previous.x() > box.x() + 1e-6 && previous.x() < box.right() - 1e-6
-                        && maxY > box.y() + 1e-6 && minY < box.bottom() - 1e-6).isFalse();
+                if (previous.x() > box.x() + 1e-6 && previous.x() < box.right() - 1e-6
+                        && maxY > box.y() + 1e-6 && minY < box.bottom() - 1e-6) {
+                    return true;
+                }
             }
             previous = current;
         }
+        return false;
     }
 
     private static void assertPoint(Pt point, double x, double y) {

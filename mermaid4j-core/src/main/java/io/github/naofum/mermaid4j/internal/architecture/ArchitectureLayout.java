@@ -52,7 +52,7 @@ import java.util.PriorityQueue;
 public final class ArchitectureLayout {
 
     private static final double SERVICE_LABEL_WRAP = 140.0;
-    private static final double SERVICE_LABEL_GAP = 16.0;
+    private static final double SERVICE_LABEL_GAP = 4.0;
     private static final double SERVICE_BOX = 64.0;
     private static final double SERVICE_ICON = 32.0;
     private static final double GROUP_TITLE_WRAP = 180.0;
@@ -802,10 +802,7 @@ public final class ArchitectureLayout {
             }
             List<Rect> baseObstacles = new ArrayList<>();
             for (ItemLayout item : nodeItems.values()) {
-                if (item.isService()) {
-                    baseObstacles.add(item.boxRect);
-                    baseObstacles.add(item.labelRect);
-                } else if (item.isJunction()) {
+                if (item.isService() || item.isJunction()) {
                     baseObstacles.add(item.boxRect);
                 }
             }

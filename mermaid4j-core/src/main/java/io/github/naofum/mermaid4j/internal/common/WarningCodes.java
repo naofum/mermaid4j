@@ -30,6 +30,7 @@ public final class WarningCodes {
     public static final String REFERENCE_UNKNOWN = "REFERENCE_UNKNOWN";
     public static final String FONT_FALLBACK = "FONT_FALLBACK";
     public static final String ACTIVATION_IGNORED = "ACTIVATION_IGNORED";
+    public static final String ICON_UNSUPPORTED = "ICON_UNSUPPORTED";
 
     private WarningCodes() {
     }

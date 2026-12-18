@@ -16,10 +16,14 @@
 package io.github.naofum.mermaid4j;
 
 import io.github.naofum.mermaid4j.internal.config.RenderConfig;
+import io.github.naofum.mermaid4j.internal.icon.IconPack;
+import io.github.naofum.mermaid4j.internal.icon.IconifyJsonParser;
 
 import java.time.Duration;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -42,15 +46,17 @@ public final class MermaidRenderer {
     private final String apiBackgroundColor;
     private final String idPrefix;
     private final Duration timeout;
+    private final Map<String, IconPack> iconPacks;
 
     private MermaidRenderer(Theme apiTheme, String apiFontFamily, Double apiFontSize, String apiBackgroundColor,
-                            String idPrefix, Duration timeout) {
+                            String idPrefix, Duration timeout, Map<String, IconPack> iconPacks) {
         this.apiTheme = apiTheme;
         this.apiFontFamily = apiFontFamily;
         this.apiFontSize = apiFontSize;
         this.apiBackgroundColor = apiBackgroundColor;
         this.idPrefix = idPrefix;
         this.timeout = timeout;
+        this.iconPacks = Collections.unmodifiableMap(new LinkedHashMap<>(iconPacks));
     }
 
     /**
@@ -119,6 +125,10 @@ public final class MermaidRenderer {
         return timeout;
     }
 
+    Map<String, IconPack> iconPacks() {
+        return iconPacks;
+    }
+
     /**
      * {@link MermaidRenderer} のビルダー。スレッドセーフではない。
      */
@@ -129,6 +139,7 @@ public final class MermaidRenderer {
         private String backgroundColor;
         private String idPrefix = "m4j";
         private Duration timeout = Duration.ofSeconds(30);
+        private final Map<String, IconPack> iconPacks = new LinkedHashMap<>();
 
         private Builder() {
         }
@@ -225,12 +236,33 @@ public final class MermaidRenderer {
         }
 
         /**
+         * ローカルの Iconify JSON アイコンパックを登録する。
+         *
+         * <p>Architecture 図から {@code prefix:name} で参照できる。同じ {@code prefix} のパックは
+         * 複数登録できない。SVG ボディは最初に参照された描画時に解析され、結果はレンダラー内でキャッシュされる。
+         * core はファイルやネットワークへアクセスしない。</p>
+         *
+         * @param iconifyJson Iconify JSON 文字列（null 不可）
+         * @return このビルダー
+         * @throws IllegalArgumentException JSON が不正、上限超過、未対応の変換指定、または同じ prefix の重複
+         */
+        public Builder iconPack(String iconifyJson) {
+            IconPack pack = IconifyJsonParser.parse(iconifyJson);
+            if (iconPacks.containsKey(pack.prefix())) {
+                throw new IllegalArgumentException("Duplicate icon pack prefix: " + pack.prefix());
+            }
+            iconPacks.put(pack.prefix(), pack);
+            return this;
+        }
+
+        /**
          * レンダラーを生成する。
          *
          * @return レンダラー
          */
         public MermaidRenderer build() {
-            return new MermaidRenderer(theme, fontFamily, fontSize, backgroundColor, idPrefix, timeout);
+            return new MermaidRenderer(theme, fontFamily, fontSize, backgroundColor, idPrefix, timeout,
+                    new LinkedHashMap<>(iconPacks));
         }
     }
 }

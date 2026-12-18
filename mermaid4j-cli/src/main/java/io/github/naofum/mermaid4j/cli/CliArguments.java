@@ -17,6 +17,8 @@ package io.github.naofum.mermaid4j.cli;
 
 import io.github.naofum.mermaid4j.Theme;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -37,7 +39,11 @@ final class CliArguments {
     }
 
     record Options(String input, String output, Format format, Theme theme, String fontFamily,
-                   Double fontSize, String background, double scale) {
+                   Double fontSize, String background, double scale, List<String> iconPacks) {
+
+        Options {
+            iconPacks = List.copyOf(iconPacks);
+        }
     }
 
     record Parsed(Action action, Options options) {
@@ -66,6 +72,7 @@ final class CliArguments {
         String fontSizeValue = null;
         String background = null;
         String scaleValue = null;
+        List<String> iconPacks = new ArrayList<>();
         boolean optionsEnded = false;
 
         for (int i = 0; i < args.length; i++) {
@@ -139,6 +146,16 @@ final class CliArguments {
                             background = requireNext(args, i, name);
                             i++;
                         }
+                    }
+                    case "--icon-pack" -> {
+                        String value = inlineValue != null ? inlineValue : requireNext(args, i, name);
+                        if (inlineValue == null) {
+                            i++;
+                        }
+                        if (value.isEmpty()) {
+                            throw new UsageException("Option --icon-pack requires a non-empty file path");
+                        }
+                        iconPacks.add(value);
                     }
                     case "--scale" -> {
                         if (scaleValue != null) {
@@ -234,7 +251,7 @@ final class CliArguments {
         }
 
         return new Parsed(Action.RENDER,
-                new Options(input, output, format, theme, fontFamily, fontSize, background, scale));
+                new Options(input, output, format, theme, fontFamily, fontSize, background, scale, iconPacks));
     }
 
     private static String requireNext(String[] args, int index, String name) throws UsageException {

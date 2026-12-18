@@ -48,6 +48,7 @@ final class Cli {
                   --font-family <list>  CSS font-family list
                   --font-size <px>      Base font size from 6 to 72
                   --background <color>  Background color: #rrggbb or transparent
+                  --icon-pack <file>    Local Iconify JSON icon pack file (repeatable)
               -h, --help                Show this help and exit
                   --version             Show the version and exit
             """;
@@ -82,11 +83,15 @@ final class Cli {
         } catch (CliArguments.UsageException e) {
             error(err, e.getMessage());
             return EXIT_USAGE;
+        } catch (IconPackException e) {
+            error(err, e.getMessage());
+            return EXIT_ERROR;
         }
         return execute(options, renderer, err);
     }
 
-    private static MermaidRenderer buildRenderer(CliArguments.Options options) throws CliArguments.UsageException {
+    private static MermaidRenderer buildRenderer(CliArguments.Options options)
+            throws CliArguments.UsageException, IconPackException {
         MermaidRenderer.Builder builder = MermaidRenderer.builder();
         if (options.theme() != null) {
             builder.theme(options.theme());
@@ -108,7 +113,29 @@ final class Cli {
                 throw new CliArguments.UsageException("Invalid value for --background: " + e.getMessage());
             }
         }
+        for (String path : options.iconPacks()) {
+            String json;
+            try {
+                json = Files.readString(Path.of(path), StandardCharsets.UTF_8);
+            } catch (IOException | InvalidPathException e) {
+                throw new IconPackException("Failed to read icon pack file '" + path + "': " + detail(e));
+            }
+            try {
+                builder.iconPack(json);
+            } catch (IllegalArgumentException e) {
+                throw new IconPackException("Failed to load icon pack '" + path + "': " + e.getMessage());
+            }
+        }
         return builder.build();
+    }
+
+    private static final class IconPackException extends Exception {
+
+        private static final long serialVersionUID = 1L;
+
+        IconPackException(String message) {
+            super(message);
+        }
     }
 
     private static int execute(CliArguments.Options options, MermaidRenderer renderer, PrintStream err) {

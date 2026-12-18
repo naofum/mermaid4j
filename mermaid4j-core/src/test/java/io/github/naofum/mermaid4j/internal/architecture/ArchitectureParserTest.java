@@ -72,30 +72,30 @@ class ArchitectureParserTest {
 
         ArchitectureGroup api = model.groups().get(0);
         assertThat(api.id()).isEqualTo("api");
-        assertThat(api.icon()).isEqualTo(ArchitectureIcon.CLOUD);
+        assertThat(api.icon().builtin()).isEqualTo(ArchitectureIcon.CLOUD);
         assertThat(api.title()).isEqualTo("API");
         assertThat(api.parentId()).isNull();
         assertThat(api.line()).isEqualTo(2);
         assertThat(api.column()).isEqualTo(1);
         ArchitectureGroup data = model.groups().get(1);
         assertThat(data.id()).isEqualTo("data");
-        assertThat(data.icon()).isEqualTo(ArchitectureIcon.DATABASE);
+        assertThat(data.icon().builtin()).isEqualTo(ArchitectureIcon.DATABASE);
         assertThat(data.title()).isEqualTo("データ層");
         assertThat(data.parentId()).isEqualTo("api");
 
         ArchitectureNode web = model.nodes().get(0);
         assertThat(web.id()).isEqualTo("web");
         assertThat(web.kind()).isEqualTo(ArchitectureNode.Kind.SERVICE);
-        assertThat(web.icon()).isEqualTo(ArchitectureIcon.SERVER);
+        assertThat(web.icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
         assertThat(web.title()).isEqualTo("Web");
         assertThat(web.parentGroupId()).isEqualTo("api");
         ArchitectureNode db = model.nodes().get(2);
-        assertThat(db.icon()).isEqualTo(ArchitectureIcon.DATABASE);
+        assertThat(db.icon().builtin()).isEqualTo(ArchitectureIcon.DATABASE);
         assertThat(db.parentGroupId()).isEqualTo("data");
         ArchitectureNode cache = model.nodes().get(3);
-        assertThat(cache.icon()).isEqualTo(ArchitectureIcon.DISK);
+        assertThat(cache.icon().builtin()).isEqualTo(ArchitectureIcon.DISK);
         ArchitectureNode gateway = model.nodes().get(4);
-        assertThat(gateway.icon()).isEqualTo(ArchitectureIcon.INTERNET);
+        assertThat(gateway.icon().builtin()).isEqualTo(ArchitectureIcon.INTERNET);
         assertThat(gateway.parentGroupId()).isNull();
         ArchitectureNode j1 = model.nodes().get(5);
         assertThat(j1.kind()).isEqualTo(ArchitectureNode.Kind.JUNCTION);
@@ -135,10 +135,10 @@ class ArchitectureParserTest {
                 junction j in g
                 s:R -- L:j
                 """);
-        assertThat(defaults.groups().get(0).icon()).isEqualTo(ArchitectureIcon.CLOUD);
+        assertThat(defaults.groups().get(0).icon().builtin()).isEqualTo(ArchitectureIcon.CLOUD);
         assertThat(defaults.groups().get(0).title()).isEqualTo("g");
         ArchitectureNode s = defaults.nodes().get(0);
-        assertThat(s.icon()).isEqualTo(ArchitectureIcon.SERVER);
+        assertThat(s.icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
         assertThat(s.title()).isEqualTo("Title");
         assertThat(s.parentGroupId()).isEqualTo("g");
         assertThat(defaults.edges().get(0).targetId()).isEqualTo("j");
@@ -229,7 +229,7 @@ class ArchitectureParserTest {
         assertThat(parse("architecture\nservice a(server)\nservice b\njunction j\n"))
                 .satisfies(model -> {
                     assertThat(model.nodes().get(0).title()).isEqualTo("a");
-                    assertThat(model.nodes().get(0).icon()).isEqualTo(ArchitectureIcon.SERVER);
+                    assertThat(model.nodes().get(0).icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
                     assertThat(model.nodes().get(1).title()).isEqualTo("b");
                     assertThat(model.nodes().get(2).kind()).isEqualTo(ArchitectureNode.Kind.JUNCTION);
                 });

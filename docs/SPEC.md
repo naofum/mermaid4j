@@ -1,6 +1,6 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0-SNAPSHOT` 開発版）では CLI モジュール `mermaid4j-cli` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0-SNAPSHOT` 開発版）では CLI モジュール `mermaid4j-cli` を追加し、Architecture 図のローカル Iconify JSON アイコンパックに対応しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
@@ -58,6 +58,7 @@ public final class MermaidRenderer {
         public Builder backgroundColor(String color);
         public Builder idPrefix(String prefix);
         public Builder timeout(Duration timeout);
+        public Builder iconPack(String iconifyJson);
         public MermaidRenderer build();
     }
 }
@@ -78,8 +79,9 @@ public final class MermaidRenderer {
 | `backgroundColor(String)` | 未指定（解決後はテーマの `background`） | `#rrggbb` または `transparent` | キャンバス背景。API からのみ指定可能。`DEFAULT` / `NEUTRAL` / `FOREST` の `background` は白、`DARK` は暗色 |
 | `idPrefix(String)` | `m4j` | `[A-Za-z_][A-Za-z0-9_-]{0,31}` | SVG 内の ID 接頭辞。API からのみ指定可能 |
 | `timeout(Duration)` | 30 秒 | null 不可、0 より大きい | `render` の協調的タイムアウト |
+| `iconPack(String)` | 未指定（パックなし） | null、不正な Iconify JSON、上限超過、既存パックと重複する `prefix` は不可 | ローカルの Iconify JSON アイコンパックを登録する。Architecture 図から `prefix:name` で参照できる。呼び出しごとに別の `prefix` のパックを登録できる |
 
-不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。
+不正な値は `IllegalArgumentException` で拒否します。`theme`、`fontFamily`、`fontSize` を API で明示しなかった場合に限り、ソース内設定を採用します（§4.3）。`iconPack` は JSON とパックのメタデータを呼び出し時に検証し、SVG ボディは最初に図から参照された描画時に解析します。解析結果はレンダラー内でスレッドセーフにキャッシュされ、複数回の `render` で再利用されます。`iconPack` に渡す文字列は呼び出し側がローカルファイルから読み込むもので、core はファイル・ネットワークへアクセスしません（§5.21）。
 
 ### 3.3 `MermaidDiagram`
 
@@ -863,19 +865,28 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - グループ: `group ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `cloud`、タイトルは省略時 ID。タイトルは `[...]` 内に書き、空はエラー。親を指定する場合は宣言済みグループで、入れ子は深さ 20 まで。
 - サービス: `service ID[(アイコン)][[タイトル]] [in 親ID]`。アイコンは省略時 `server`、タイトルは省略時 ID。タイトルは `[...]` 内に書き、空はエラー。親を指定する場合は宣言済みグループ。
 - ジャンクション: `junction ID [in 親ID]`。アイコン・タイトルは持たない。親は宣言済みグループ。
-- アイコン: `cloud`、`database`、`disk`、`internet`、`server` の 5 種（大文字小文字を無視して正規化）。それ以外のアイコン名やアイコンパック指定（`logos:...` など）は行・列付きの明示エラー。
+- アイコン: 組み込みは `cloud`、`database`、`disk`、`internet`、`server` の 5 種（大文字小文字を無視して正規化）。外部アイコンは `prefix:name` と書き、`Builder.iconPack` または CLI `--icon-pack` で登録したローカル Iconify JSON パックの `prefix` とアイコン名（またはエイリアス名）を参照する。`:` を含む指定は外部参照として扱う。未登録の `prefix`、存在しないアイコン名、形式不正な参照（空の `prefix` / 名前、複数の `:`、許可外文字）、未知の組み込み名は行・列付きの明示エラー。アイコン省略時の既定は従来どおりグループ `cloud`、サービス `server`。
 - 辺: `始点 [<]--[>] 終点`。始点は `ID[{group}][:辺]`、終点は `辺:ID[{group}]` と書き、辺は `T` / `B` / `L` / `R` のいずれか（必須）。`<` は始点側、`>` は終点側の矢印を表し、`--`（矢印なし）、`<--`、`-->`、`<-->` の 4 形式だけを受理する。端点は宣言済みのサービスまたはジャンクションで、グループ ID・未定義 ID・自己辺はエラー。`{group}` は親グループを持つサービスにだけ付けられ、そのサービスが属する直接の親グループの境界を端点にする（ジャンクション・親なしサービス・`{group}` の重複指定はエラー）。
 - `align row|column`、`style`、`classDef`、`class` 行は P1 として行・列付きの明示エラー。未知の文、辺の向き・矢印の誤り、余分なトークン、`accTitle` / `accDescr` / `click` / リンクはエラー。
 - 図タイトルは Front Matter の `title` のみ。本文の `title` 行は辺として解釈されエラーになる。
 - グループ・サービスのタイトルは共通のテキスト正規化（`<br>`、HTML タグ除去と `HTML_IGNORED` 警告、CJK、XML 1.0 の安全化、エンティティコード変換、空白正規化）に従う。
 - 資源上限: グループ 200、ノード（サービス＋ジャンクション）1,000、辺 2,000、グループの入れ子深さ 20。グループ・サービス・ジャンクションが 1 つもない図はエラー。超過は `MermaidRenderException`。
-- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視する。カスタムアイコンパック、`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外。
+- 未対応（P1/P2）: `config.architecture` と `themeVariables` の上書きは未知設定として警告して無視する。アイコンパックはローカル Iconify JSON の範囲だけに対応し、Mermaid の CDN / ネットワーク取得や `plugin-icons` の JavaScript 連携は対象外。`align`、`accTitle` / `accDescr`、`click` / リンク、スタイル指定は対象外。
+
+#### アイコンパック（ローカル Iconify JSON）
+
+- **読み込み経路**: 利用者がローカルの Iconify JSON ファイルを読み、API では `MermaidRenderer.Builder.iconPack(String)` に文字列として渡す。CLI では `--icon-pack <file>`（複数回指定可）で UTF-8 ファイルを読み込む。core はファイル・ネットワークへアクセスせず、サードパーティのアイコンデータを同梱しない。AWS などのブランドアイコンを含むアイコン素材のライセンス・商標の確認は利用者の責任とする。
+- **JSON の範囲**: ルートは必須の `prefix`（`[A-Za-z0-9][A-Za-z0-9_-]{0,63}`、大文字小文字を区別）と必須の空でない `icons` オブジェクトを持ち、任意で `aliases` を持つ。アイコン名は `[A-Za-z0-9_.-]{1,128}`。各アイコンは必須の空でない文字列 `body` と、任意の数値 `width` / `height`（正の有限値）、`left` / `top`、任意の `viewBox`（4 つの有限数からなる空白・カンマ区切り文字列または 4 要素配列）を持つ。ジオメトリの既定値は `left=0`・`top=0`・`width=16`・`height=16` で、パック直下の `viewBox` は 4 値をまとめて置き換え、同じ階層の `left` / `top` / `width` / `height` は個別に上書きする。アイコン直下の `viewBox` と `left` / `top` / `width` / `height` も同じ順でパックの値を上書きする。`aliases` の各項目は必須の文字列 `parent` を持ち、アイコンまたは別のエイリアスを連鎖参照できる。名前の重複、未知の `parent`、循環エイリアス、数値以外・非有限・0 以下の寸法、空の `body`、不正な JSON は `IllegalArgumentException`（CLI では終了コード 1）。JSON の入れ子は深さ 64 まで、`body` は 65,536 文字まで。未知のメタデータキーは無視する。
+- **未対応のパック機能**: アイコン・エイリアス・パック直下の回転・反転指定（`rotate` / `hFlip` / `vFlip`）は向きを黙って誤らないよう、`iconPack` 呼び出し時に `IllegalArgumentException` で明示的に拒否する。
+- **SVG ボディの安全な変換**: `body` は XML フラグメントとして専用パーサーで読み、要素 `g` / `svg` / `path` / `rect`（`rx` / `ry` を含む）/ `circle` / `ellipse` / `line` / `polyline` / `polygon` だけをシーンの `PathNode` に変換する。`defs` / `linearGradient` / `radialGradient` / `stop` / `title` / `desc` / `metadata` は描画せず読み飛ばす。変換関数 `matrix` / `translate` / `scale` / `rotate` / `skewX` / `skewY` をサポートし、入れ子の変換を合成する。パスデータは `M/m/L/l/H/h/V/v/C/c/S/s/Q/q/T/t/A/a/Z/z` と暗黙の座標繰り返しをサポートし、円弧 `A/a` は 90 度以下の 3 次ベジェ列に変換する。XML の `DOCTYPE` / エンティティ宣言、要素の入れ子深さ 32 超、要素数 4,096 超、パス 1 本のセグメント数 16,384 超、不正な XML・数値・パスデータは、そのアイコンを参照する宣言の行・列付きの構文エラーにする。
+- **色とスタイル**: 初期値は塗り `currentColor`、線なし、線幅 1、不透明度 1、線端 `butt`、線結合 `miter`、破線なし。`fill` / `stroke` は `none`、`currentColor`、`ColorParser` が扱う CSS 色（16 進、`rgb()` / `rgba()` / `hsl()` / `hsla()`、基本色名、`transparent`）を受理し、明示色とアルファは保持する。`currentColor` はサービスのアイコンでは `nodeStroke`、グループヘッダーのアイコンでは `clusterStroke` に解決する。`fill-opacity` / `stroke-opacity` / `opacity`、`stroke-width`、`stroke-linecap` / `stroke-linejoin`、`stroke-dasharray` をサポートし、塗り・線・`display` / `visibility` は親要素から継承する。`stroke-width` と破線は変換行列のスケール（行列式の絶対値の平方根）で拡縮する。`fill-rule` は `nonzero` だけを受理し、それ以外は警告して無視する。`style` 属性、`clip-path` / `mask` / `filter` 属性、外部参照、`<use>` / `<image>` / `<style>` / `<mask>` / `<clipPath>` などの未対応要素や未知の変換は描画せず、`ICON_UNSUPPORTED` 警告（宣言の行・列付き、1 アイコンの解析内で同じメッセージは 1 回）を出して無視する。未対応の色や `url(...)` は `currentColor` にフォールバックして警告する。`linearGradient` / `radialGradient` を `url(#id)` で塗り・線に使った場合は最初の `<stop>` の `stop-color`（省略時は黒）で近似し、警告する。外部の URL・画像・スクリプトは読み込まない。
+- **配置と描画**: 解析済みアイコンは `left` / `top` / `width` / `height` のビューボックスをサービスでは `32×32 px`、グループヘッダーでは `18×18 px` の枠にアスペクト比を保って中央揃えで縮小・拡大し、`PathNode` として描く。生の SVG 断片、`<style>`、`style` 属性、`<defs>`、`<foreignObject>`、スクリプト、リンク、外部参照は出力に含めない。描画結果は入力とテーマに対して決定的で、同じアイコン定義の解析結果はレンダラー内でキャッシュする。
 
 #### 挙動の規定
 
 - **階層と計測**: グループは子グループと直属のサービス・ジャンクションを宣言順に持つ。サービスは `64×64 px` の正方形の枠（`SERVICE_BOX`）を上端に置き、名称は枠の外側の下に間隔 `4 px` で中央揃え・幅 `140 px` 折り返しで置く。アイコンは枠の中央に `32×32 px` で描く。サービスの配置用フットプリントは幅 `max(64, 名称幅)`・高さ `64 + 4 + 名称高` とし、枠をフットプリントの左右中央・上端に置く。名称は通常 `fontSize`・`nodeText` 色で、折り返し後の行を中央揃えにする。ジャンクションは直径 14 px の円（半径 7 px）とする。グループはヘッダー高 `max(18, タイトル高)`（タイトルは太字・幅 180 px 折り返し）、ヘッダー幅 `18 + 6 + タイトル幅`、左右・下余白 14 px、上余白 10 px、ヘッダーと内容の間隔 16 px とし、自然幅を `max(内容幅, ヘッダー幅) + 28 px`、自然高を `10 + ヘッダー高 + 16 + 内容高 + 14` とする。内容幅・高は直属項目のスコープ配置の外接寸法で、空のグループでは 0 とする。
 - **スコープ配置**: 各スコープの直属項目（子グループ・サービス・ジャンクション）を宣言順に並べ、同一スコープの直属サービス／ジャンクション間の辺（`{group}` なし）から連結成分を作る。辺の始点・終点の辺指定から水平・垂直の向きを求める。水平ヒントは始点が `R` なら `+1`、`L` なら `-1`、始点が縦辺なら終点の `L` を `+1`、`R` を `-1` とし、始点が横辺なら始点の値を優先する。垂直ヒントも同様に始点の `B` を `+1`、`T` を `-1`、始点が横辺なら終点の `T` を `+1`、`B` を `-1` とし、始点が縦辺なら始点の値を優先する。ヒントが 0 の軸では辺の両端を同じ列（水平ヒントなし）または同じ行（垂直ヒントなし）にまとめる。ヒントが非 0 の辺は列・行のグループ間に向き付き順序制約を加え、各軸で宣言順の先頭から最小インデックス優先のトポロジカル順と最長経路で列番号・行番号を決め、循環は最小インデックスの未処理項目を選んで決定的に解消する。同じ列・行番号のセルに複数項目がある場合は宣言順に縦積みし、項目間 36 px、列間 80 px、行間 36 px、行は上端揃え・列は水平中央揃えとする。成分は宣言順に棚詰めし、行幅 960 px を超える位置で改行、成分間・行間 64 px とする。ルートスコープを (0, 0) に置き、グループの内容は `x = グループ左 + (グループ幅 - 内容幅) / 2`、`y = グループ上 + 10 + ヘッダー高 + 16` に置いて再帰的に配置する。配置には各項目のフットプリント（サービスの枠と枠外下の名称を含む）を使う。
-- **形状と色**: グループコンテナは角丸 10 px の `clusterFill` 塗り・`clusterStroke` 枠線（太さ 1.2 px）、ヘッダーは左上 14 px・上 10 px に 18×18 px のアイコンと太字 `clusterText` のタイトル（間隔 6 px）を描く。サービスは角丸 8 px の `64×64 px` の正方形の枠で、`nodeFill` 塗り・`nodeStroke` 枠線（太さ 1.2 px）、中央に `32×32 px` のアイコン、枠の外側の下に中央揃えの `nodeText` 色の名称を描く。ジャンクションは半径 7 px の円を `line` 色で塗る。アイコンは `cloud` / `database` / `disk` / `internet` / `server` をアクセント色（サービスは `nodeStroke`、グループは `clusterStroke`）の線と不透明度 0.16 の塗りで 24×24 px の領域に収まるベクター図形として描く（サービス内では 32×32 px に拡大する）。外部画像・絵文字フォントは使わない。
+- **形状と色**: グループコンテナは角丸 10 px の `clusterFill` 塗り・`clusterStroke` 枠線（太さ 1.2 px）、ヘッダーは左上 14 px・上 10 px に 18×18 px のアイコンと太字 `clusterText` のタイトル（間隔 6 px）を描く。サービスは角丸 8 px の `64×64 px` の正方形の枠で、`nodeFill` 塗り・`nodeStroke` 枠線（太さ 1.2 px）、中央に `32×32 px` のアイコン、枠の外側の下に中央揃えの `nodeText` 色の名称を描く。ジャンクションは半径 7 px の円を `line` 色で塗る。組み込みアイコンは `cloud` / `database` / `disk` / `internet` / `server` をアクセント色（サービスは `nodeStroke`、グループは `clusterStroke`）の線と不透明度 0.16 の塗りで 24×24 px の領域に収まるベクター図形として描く（サービス内では 32×32 px に拡大する）。外部アイコンパックのアイコンは前節の変換規則でサービスでは中央の 32×32 px、グループヘッダーでは 18×18 px に描く。外部画像・絵文字フォントは使わない。
 - **辺とポート**: サービスカードとグループ境界は矩形の指定辺に端点を置き、サービスは枠（フットプリントではなく `64×64 px` の枠）の境界上に置く。同じ対象（サービス、ジャンクション、グループ境界）の同じ辺に複数の端点がある場合、サービスとグループでは相手端点の中心座標（左右辺は y、上下辺は x）昇順・同値は宣言順と始点優先で並べ、辺上を `(順位 + 1) / (件数 + 1)` の位置で等分する。ジャンクションは指定辺の円周中央（上端・下端・左端・右端）を固定ポートとする。ルーティングの障害物は全サービスの枠、ジャンクション枠、グループヘッダー矩形、および始点・終点のポートを内部に含まないグループ矩形とし、始点・終点自身のサービス／ジャンクション枠だけは膨張させず境界接触を許し、それ以外は 4 px クリアランスで膨張させる。サービスの名称は障害物に含めず、辺の後に描画して線の上に重ねる。各ポートは指定辺の外向きに 24 px の直進スタブを試し、その範囲内に障害物があれば最も近い障害物の手前で直角に曲がり、障害物の左右または上下の近い側を通って障害物の外側 24 px のアンカーへ抜ける。始点と終点のアンカーを結ぶ直線・L 字・Z 字・中間線・端点外接矩形および全障害物の外周チャネルの折れ線候補を作り、障害物と交差する区間は最初に交差した障害物の上下または左右の境界へ迂回させる探索を、深さ 6・結果 64 件・探索 512 回を上限に決定的な順序で行う。経路は軸平行、始点が外向き、終点が内向き、180 度の折り返しなし、障害物内部を通らないことを検証し、総延長・曲がり数（1 曲がりあたり 16 px 加算）が最小のものを固定順の同点処理で選ぶ。候補が得られない場合は単純な L 字へフォールバックする。辺は `line` 色・太さ 1.4 px の `M` と `L` のみの折れ線で描く。始点の `<` は始点ポートを先端とする長さ 9 px・半幅 4.5 px の塗りつぶし三角形とし経路の始点を始点辺の外向きに 9 px 短縮、終点の `>` は終点ポートを先端とする同寸の三角形とし経路の終点を終点辺の外向きに 9 px 短縮する。矢印のない側は短縮しない。
 - **描画順と不変条件**:
   - 描画順はグループコンテナ（外側から内側）→ 辺 → グループヘッダー（外側から内側）→ サービスカード・ジャンクション（宣言順）とする。サービスの名称はカード内で最後に描くため、辺より後に描画されて線の上に重なる。
@@ -886,6 +897,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
   - 各辺はサービス枠・ジャンクション枠・グループヘッダー矩形・端点を含まないグループ矩形の内部を通らない（フォールバックを除く）。サービスの名称は障害物に含めないため、辺や矢印が名称の下を通る場合がある。
   - サービスカード・ジャンクション・グループ・ヘッダー・辺の経路点・矢印を含むすべての要素がキャンバス内に収まる。
   - 障害物回避は候補ベースの決定的探索であり、大域的な最短経路や直角コーナーの丸めは保証しない。
+  - 外部アイコンもシーンに変換された `PathNode` だけを描き、許可された SVG 要素・プレゼンテーション属性以外のマークアップや外部参照を出力しない。
 
 ### 5.22 Packet 図（`packet` / `packet-beta`、v0.18）
 
@@ -1190,6 +1202,12 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | Architecture のノード数（サービス＋ジャンクション） | 1,000 |
 | Architecture の辺数 | 2,000 |
 | Architecture のグループ入れ子深さ | 20 |
+| アイコンパック JSON 長 | 33,554,432 文字 |
+| アイコン SVG ボディ長 | 65,536 文字 |
+| アイコン 1 つの要素数 | 4,096 |
+| アイコン 1 パスのセグメント数 | 16,384 |
+| アイコン SVG の入れ子深さ | 32 |
+| アイコンパック JSON の入れ子深さ | 64 |
 | Packet のフィールド数 | 1,000 |
 | Packet のビット数 | 4,096 |
 | Kanban の列数 | 100 |
@@ -1240,6 +1258,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `THEME_FALLBACK` | 未対応のテーマ名を既定テーマに置き換えた |
 | `STYLE_UNSUPPORTED` | 未対応または不正なスタイルプロパティ・値を無視した |
 | `HTML_IGNORED` | `<br>` 以外の HTML タグを除去した |
+| `ICON_UNSUPPORTED` | アイコンパックの SVG ボディで未対応の要素・属性・色・変換・グラデーション近似を警告して無視または近似した |
 | `DIRECTIVE_IGNORED` | `click` や空のサブグラフなど、描画しない指定を無視した |
 | `REFERENCE_UNKNOWN` | 存在しないノード・クラス・エッジ番号へのスタイル指定を無視した |
 | `FONT_FALLBACK` | Java2D で指定フォントを利用できず代替フォントを使った |
@@ -1256,7 +1275,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
 - **統合テスト**: `md2doc4j` で 22 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
-- **CLI テスト**: 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・フォント・背景オプション、警告の標準エラー出力、I/O 失敗、構文エラー・未対応図種、終了コード 0 / 1 / 2、ヘルプ・バージョン表示を一時ディレクトリで確認する。
+- **CLI テスト**: 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・フォント・背景・アイコンパックファイルオプション、警告の標準エラー出力、I/O 失敗、構文エラー・未対応図種、終了コード 0 / 1 / 2、ヘルプ・バージョン表示を一時ディレクトリで確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1303,7 +1322,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.17.0` | Architecture 図 | `architecture` / `architecture-beta`、group / service / junction、組み込みアイコン 5 種、`in` による入れ子、`T/B/L/R` 辺・矢印・`{group}` 指定の辺 |
 | `0.18.0` | Packet 図 | `packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、タイトル、32 ビット行グリッド、ビット番号、行分割セグメントとラベル |
 | `0.19.0` | Kanban 図 | `kanban` / `kanban-beta`、列とタスクのインデント階層、メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード |
-| `0.20.0` | CLI | `mermaid4j-cli`、単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率オプション、終了コードと警告出力 |
+| `0.20.0` | CLI・Architecture アイコンパック | `mermaid4j-cli`（単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率・`--icon-pack` オプション、終了コードと警告出力）、Architecture 図のローカル Iconify JSON アイコンパック（`Builder.iconPack`、`prefix:name` 参照、安全な SVG ボディ変換） |
 | 以降 | その他 | `flowchart-elk` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。
@@ -1329,7 +1348,7 @@ mermaid4j [options] <input>
 - 出力先は既存ファイルなら上書きし、親ディレクトリは作成しない。
 - オプションは入力ファイルの前後どちらに書いてもよい。値を取る長いオプションは `--name value` または `--name=value` で指定できる。`-o` は `-o value` のみ。`--` 以降は位置引数として扱う。
 - 標準入力・標準出力（`-`）は対象外で、指定すると利用法エラーにする。
-- 同じオプションの重複指定、未知のオプション、値の欠落、余分な位置引数は利用法エラーにする。
+- 同じオプションの重複指定、未知のオプション、値の欠落、余分な位置引数は利用法エラーにする。ただし `--icon-pack` は複数回指定でき、指定順にパックを読み込む。
 
 | オプション | 値 | 既定 | 意味 |
 |---|---|---|---|
@@ -1338,6 +1357,7 @@ mermaid4j [options] <input>
 | `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証 |
 | `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ |
 | `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色 |
+| `--icon-pack <file>` | UTF-8 の Iconify JSON ファイルパス（複数回指定可） | なし | ローカルアイコンパックをビルダーの `iconPack` に登録する。値が空なら利用法エラー |
 | `--scale <factor>` | 0.25〜4.0 の数値 | `1.0` | PNG の倍率。SVG に指定すると利用法エラー |
 | `-h`, `--help` | — | — | 使い方を標準出力へ出して終了コード 0 |
 | `--version` | — | — | `mermaid4j-cli <version>` を標準出力へ出して終了コード 0 |
@@ -1348,7 +1368,7 @@ mermaid4j [options] <input>
 
 ### 15.3 変換・出力・終了コード
 
-1. 引数を解析・検証し、`MermaidRenderer` を組み立てる。フォントファミリ・背景色の検証は core のビルダーと同じ規則で、不正なら利用法エラーにする。
+1. 引数を解析・検証し、`MermaidRenderer` を組み立てる。フォントファミリ・背景色の検証は core のビルダーと同じ規則で、不正なら利用法エラーにする。指定された `--icon-pack` は順に UTF-8 で読み込み、ビルダーの `iconPack` に渡す。読み込み失敗は `error: Failed to read icon pack file '<path>': <detail>`、JSON・パック内容の不正や `prefix` 重複は `error: Failed to load icon pack '<path>': <detail>` を出して終了コード 1 にする（出力ファイルは作らない）。
 2. `<input>` を UTF-8 で読み込む。読み込み失敗は終了コード 1。
 3. `MermaidRenderer.render` を呼び、SVG は `MermaidDiagram.svg()` を UTF-8 バイト列で、PNG は `MermaidDiagram.png(scale)` のバイト列を得る。構文エラー・未対応図種・描画失敗は終了コード 1。出力ファイルは描画が成功した場合だけ書き出す（既存ファイルも失敗時は変更しない）。
 4. 出力ファイルへ書き出す。書き出し失敗は終了コード 1。
@@ -1358,11 +1378,12 @@ mermaid4j [options] <input>
 | 終了コード | 意味 |
 |---|---|
 | 0 | 成功（警告を含む。`--help` / `--version` も成功） |
-| 1 | 入力・出力ファイルの I/O 失敗、構文エラー、未対応図種、描画・PNG 生成失敗 |
-| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、拡張子不正、`--scale` と SVG の併用など） |
+| 1 | 入力・出力ファイルやアイコンパックファイルの I/O 失敗、アイコンパックの内容不正・`prefix` 重複、構文エラー、未対応図種、描画・PNG 生成失敗 |
+| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、空の `--icon-pack`、拡張子不正、`--scale` と SVG の併用など） |
 
 ### 15.4 制限
 
 - 単一ファイル変換のみ。複数ファイルの一括変換、再帰探索、監視モード、stdin / stdout パイプは対象外。
 - 出力形式は拡張子で決まり、`--format` はない。フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。
+- アイコン素材は同梱しません。`--icon-pack` で読み込むファイルのライセンス・商標（AWS などのブランドアイコンを含む）は利用者の責任で確認してください。
 - CLI の jar は `mermaid4j-core` をクラスパスに含めて実行する（core を同梱した単一実行可能 jar は作らない）。

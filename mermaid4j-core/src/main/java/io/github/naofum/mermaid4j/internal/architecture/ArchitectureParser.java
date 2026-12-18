@@ -16,9 +16,16 @@
 package io.github.naofum.mermaid4j.internal.architecture;
 
 import io.github.naofum.mermaid4j.MermaidRenderException;
+import io.github.naofum.mermaid4j.RenderWarning;
 import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.Limits;
+import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.RenderContext;
+import io.github.naofum.mermaid4j.internal.icon.IconDefinition;
+import io.github.naofum.mermaid4j.internal.icon.IconGraphic;
+import io.github.naofum.mermaid4j.internal.icon.IconPack;
+import io.github.naofum.mermaid4j.internal.icon.IconParseException;
+import io.github.naofum.mermaid4j.internal.icon.IconifyJsonParser;
 import io.github.naofum.mermaid4j.internal.preprocess.PreprocessedSource;
 import io.github.naofum.mermaid4j.internal.preprocess.SourceLine;
 
@@ -128,12 +135,12 @@ public final class ArchitectureParser {
         }
 
         private void parseGroup(String trimmed, int line, int column) {
-            Cursor c = new Cursor(trimmed, "group", line, column);
+            Cursor c = new Cursor(trimmed, "group", line, column, ctx);
             declareEntity(c, line, column, true);
         }
 
         private void parseService(String trimmed, int line, int column) {
-            Cursor c = new Cursor(trimmed, "service", line, column);
+            Cursor c = new Cursor(trimmed, "service", line, column, ctx);
             declareEntity(c, line, column, false);
         }
 
@@ -142,7 +149,7 @@ public final class ArchitectureParser {
             String id = c.readId(what);
             checkDuplicate(id, line, column);
             c.skipSpaces();
-            ArchitectureIcon icon = null;
+            ArchitectureIconSpec icon = null;
             if (!c.eof() && c.peek() == '(') {
                 icon = c.readIcon();
                 c.skipSpaces();
@@ -174,7 +181,7 @@ public final class ArchitectureParser {
             }
             if (group) {
                 if (icon == null) {
-                    icon = ArchitectureIcon.CLOUD;
+                    icon = ArchitectureIconSpec.ofBuiltin(ArchitectureIcon.CLOUD);
                 }
                 if (groups.size() >= Limits.MAX_ARCHITECTURE_GROUPS) {
                     throw new MermaidRenderException("Architecture diagram exceeds maximum group count of "
@@ -185,7 +192,7 @@ public final class ArchitectureParser {
                 groupList.add(g);
             } else {
                 if (icon == null) {
-                    icon = ArchitectureIcon.SERVER;
+                    icon = ArchitectureIconSpec.ofBuiltin(ArchitectureIcon.SERVER);
                 }
                 if (nodes.size() >= Limits.MAX_ARCHITECTURE_NODES) {
                     throw new MermaidRenderException("Architecture diagram exceeds maximum node count of "
@@ -199,7 +206,7 @@ public final class ArchitectureParser {
         }
 
         private void parseJunction(String trimmed, int line, int column) {
-            Cursor c = new Cursor(trimmed, "junction", line, column);
+            Cursor c = new Cursor(trimmed, "junction", line, column, ctx);
             String id = c.readId("junction");
             checkDuplicate(id, line, column);
             c.skipSpaces();
@@ -231,7 +238,7 @@ public final class ArchitectureParser {
         }
 
         private void parseEdge(String trimmed, int line, int column) {
-            Cursor c = new Cursor(trimmed, 0, line, column);
+            Cursor c = new Cursor(trimmed, 0, line, column, ctx);
             String sourceId = c.readId("edge source");
             boolean sourceGroup = false;
             if (!c.eof() && c.peek() == '{') {
@@ -336,20 +343,23 @@ public final class ArchitectureParser {
         private final String text;
         private final int line;
         private final int column;
+        private final RenderContext ctx;
         private int pos;
 
-        Cursor(String text, int initialPos, int line, int column) {
+        Cursor(String text, int initialPos, int line, int column, RenderContext ctx) {
             this.text = text;
             this.pos = initialPos;
             this.line = line;
             this.column = column;
+            this.ctx = ctx;
         }
 
-        Cursor(String text, String keyword, int line, int column) {
+        Cursor(String text, String keyword, int line, int column, RenderContext ctx) {
             this.text = text;
             this.pos = keyword.length();
             this.line = line;
             this.column = column;
+            this.ctx = ctx;
             if (pos >= text.length() || !Character.isWhitespace(text.charAt(pos))) {
                 throw fail("Expected whitespace after " + keyword);
             }
@@ -398,7 +408,7 @@ public final class ArchitectureParser {
             return id;
         }
 
-        ArchitectureIcon readIcon() {
+        ArchitectureIconSpec readIcon() {
             pos++;
             int close = text.indexOf(')', pos);
             if (close < 0) {
@@ -409,11 +419,41 @@ public final class ArchitectureParser {
             if (raw.isEmpty() || firstWhitespace(raw) >= 0) {
                 throw fail("Invalid architecture icon: " + raw);
             }
-            ArchitectureIcon icon = ArchitectureIcon.fromName(raw);
-            if (icon == null) {
-                throw fail("Unsupported architecture icon: " + raw);
+            int colon = raw.indexOf(':');
+            if (colon < 0) {
+                ArchitectureIcon icon = ArchitectureIcon.fromName(raw);
+                if (icon == null) {
+                    throw fail("Unsupported architecture icon: " + raw);
+                }
+                return ArchitectureIconSpec.ofBuiltin(icon);
             }
-            return icon;
+            if (raw.indexOf(':', colon + 1) >= 0) {
+                throw fail("Invalid architecture icon reference: " + raw);
+            }
+            String prefix = raw.substring(0, colon);
+            String name = raw.substring(colon + 1);
+            if (!IconifyJsonParser.isValidPrefix(prefix) || !IconifyJsonParser.isValidIconName(name)) {
+                throw fail("Invalid architecture icon reference: " + raw);
+            }
+            IconPack pack = ctx.iconPacks().get(prefix);
+            if (pack == null) {
+                throw fail("Unknown architecture icon pack: " + prefix);
+            }
+            IconDefinition definition = pack.icon(name);
+            if (definition == null) {
+                throw fail("Unknown architecture icon '" + name + "' in icon pack '" + prefix + "'");
+            }
+            IconGraphic graphic;
+            try {
+                graphic = definition.graphic();
+            } catch (IconParseException e) {
+                throw fail("Invalid architecture icon '" + raw + "': " + e.getMessage());
+            }
+            for (String warning : graphic.warnings()) {
+                ctx.warnings().add(new RenderWarning(WarningCodes.ICON_UNSUPPORTED, line, column,
+                        "Icon '" + raw + "': " + warning));
+            }
+            return ArchitectureIconSpec.ofExternal(raw, definition);
         }
 
         String readTitle() {

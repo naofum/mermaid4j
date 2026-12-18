@@ -28,13 +28,13 @@ public final class ArchitectureNode {
 
     private final String id;
     private final Kind kind;
-    private final ArchitectureIcon icon;
+    private final ArchitectureIconSpec icon;
     private final String title;
     private final String parentGroupId;
     private final int line;
     private final int column;
 
-    ArchitectureNode(String id, Kind kind, ArchitectureIcon icon, String title, String parentGroupId,
+    ArchitectureNode(String id, Kind kind, ArchitectureIconSpec icon, String title, String parentGroupId,
                      int line, int column) {
         this.id = id;
         this.kind = kind;
@@ -58,7 +58,7 @@ public final class ArchitectureNode {
     }
 
     /** ジャンクションは null。 */
-    public ArchitectureIcon icon() {
+    public ArchitectureIconSpec icon() {
         return icon;
     }
 

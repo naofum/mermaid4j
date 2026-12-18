@@ -945,13 +945,21 @@ public final class ArchitectureLayout {
             scene.add(Group.identified(nodes));
         }
 
-        private void appendIcon(List<SceneNode> nodes, ArchitectureIcon icon, Rect box, Rgba accent) {
+        private void appendIcon(List<SceneNode> nodes, ArchitectureIconSpec icon, Rect box, Rgba accent) {
+            if (icon == null) {
+                return;
+            }
+            if (!icon.isBuiltin()) {
+                nodes.addAll(icon.external().graphic().render(box, accent));
+                return;
+            }
+            ArchitectureIcon builtin = icon.builtin();
             double x = box.x();
             double y = box.y();
             double s = box.width() / 24.0;
             Stroke stroke = Stroke.of(accent, ICON_STROKE);
             Fill fill = Fill.of(accent, ICON_FILL_OPACITY);
-            switch (icon) {
+            switch (builtin) {
                 case CLOUD -> {
                     Path.Builder b = Path.builder();
                     b.moveTo(x + 6 * s, y + 18 * s);

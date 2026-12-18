@@ -133,7 +133,7 @@ final class MermaidPipeline {
                         "No requested font family is available; using SansSerif for measurement and PNG: "
                                 + awt.requestedFamilyList()));
             }
-            RenderContext ctx = new RenderContext(config, measurer, warnings, deadline);
+            RenderContext ctx = new RenderContext(config, measurer, warnings, deadline, renderer.iconPacks());
             DiagramType type = DiagramDetector.detect(pre);
             DiagramLayout layout;
             String title;

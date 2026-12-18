@@ -73,6 +73,12 @@ public final class Limits {
     public static final int MAX_PACKET_BITS = 4_096;
     public static final int MAX_KANBAN_COLUMNS = 100;
     public static final int MAX_KANBAN_TASKS = 1_000;
+    public static final int MAX_ICON_PACK_JSON = 33_554_432;
+    public static final int MAX_ICON_BODY_CHARS = 65_536;
+    public static final int MAX_ICON_ELEMENTS = 4_096;
+    public static final int MAX_ICON_DEPTH = 32;
+    public static final int MAX_ICON_PATH_SEGMENTS = 16_384;
+    public static final int MAX_ICON_PACK_JSON_DEPTH = 64;
     public static final double MAX_LOGICAL_DIMENSION = 32_768.0;
     public static final int MAX_PNG_DIMENSION = 16_384;
     public static final long MAX_PNG_PIXELS = 64_000_000L;

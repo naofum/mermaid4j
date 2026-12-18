@@ -21,13 +21,13 @@ package io.github.naofum.mermaid4j.internal.architecture;
 public final class ArchitectureGroup {
 
     private final String id;
-    private final ArchitectureIcon icon;
+    private final ArchitectureIconSpec icon;
     private final String title;
     private final String parentId;
     private final int line;
     private final int column;
 
-    ArchitectureGroup(String id, ArchitectureIcon icon, String title, String parentId, int line, int column) {
+    ArchitectureGroup(String id, ArchitectureIconSpec icon, String title, String parentId, int line, int column) {
         this.id = id;
         this.icon = icon;
         this.title = title;
@@ -40,7 +40,7 @@ public final class ArchitectureGroup {
         return id;
     }
 
-    public ArchitectureIcon icon() {
+    public ArchitectureIconSpec icon() {
         return icon;
     }
 

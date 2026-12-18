@@ -243,6 +243,102 @@ class CliTest {
     }
 
     @Test
+    void iconPackOptionLoadsLocalPacksForArchitectureDiagrams(@TempDir Path dir) throws Exception {
+        String alphaJson = """
+                {"prefix":"alpha","width":24,"height":24,"icons":{"box":{"body":"<rect x='2' y='2' width='20' height='20' fill='currentColor'/>"}}}
+                """;
+        String betaJson = """
+                {"prefix":"beta","width":24,"height":24,"icons":{"dot":{"body":"<circle cx='12' cy='12' r='8' fill='#abcdef'/>"}}}
+                """;
+        Path alphaFile = dir.resolve("alpha.json");
+        Path betaFile = dir.resolve("beta.json");
+        Files.writeString(alphaFile, alphaJson, StandardCharsets.UTF_8);
+        Files.writeString(betaFile, betaJson, StandardCharsets.UTF_8);
+        String source = """
+                architecture
+                group g(alpha:box)[G]
+                service a(beta:dot)[A] in g
+                """;
+        Path input = writeInput(dir, source);
+        Path output = dir.resolve("icons.svg");
+
+        Result result = run(input.toString(), "-o", output.toString(),
+                "--icon-pack", alphaFile.toString(), "--icon-pack=" + betaFile);
+
+        assertThat(result.exitCode()).isZero();
+        assertThat(result.stdout()).isEmpty();
+        assertThat(result.stderr()).isEmpty();
+        String expected = MermaidRenderer.builder()
+                .iconPack(alphaJson)
+                .iconPack(betaJson)
+                .build()
+                .render(source)
+                .svg();
+        String svg = Files.readString(output, StandardCharsets.UTF_8);
+        assertThat(svg).isEqualTo(expected).contains("#abcdef");
+
+        Path pngOutput = dir.resolve("icons.png");
+        Result pngResult = run(input.toString(), "-o", pngOutput.toString(), "--icon-pack", betaFile.toString(),
+                "--icon-pack", alphaFile.toString());
+        assertThat(pngResult.exitCode()).isZero();
+        assertThat(pngResult.stderr()).isEmpty();
+        MermaidDiagram diagram = MermaidRenderer.builder()
+                .iconPack(betaJson)
+                .iconPack(alphaJson)
+                .build()
+                .render(source);
+        BufferedImage image = ImageIO.read(new ByteArrayInputStream(Files.readAllBytes(pngOutput)));
+        assertThat(image.getWidth()).isEqualTo(diagram.width());
+        assertThat(image.getHeight()).isEqualTo(diagram.height());
+    }
+
+    @Test
+    void iconPackErrorsExitWithOneOrTwoWithoutCreatingOutput(@TempDir Path dir) throws Exception {
+        String source = "architecture\nservice a(alpha:box)[A]\n";
+        Path input = writeInput(dir, source);
+        Path output = dir.resolve("icons.svg");
+
+        Path missing = dir.resolve("missing-pack.json");
+        Result missingResult = run(input.toString(), "-o", output.toString(), "--icon-pack", missing.toString());
+        assertThat(missingResult.exitCode()).isEqualTo(1);
+        assertThat(missingResult.stdout()).isEmpty();
+        assertThat(missingResult.stderr()).contains("error: Failed to read icon pack file");
+        assertThat(output).doesNotExist();
+
+        Path malformed = dir.resolve("malformed.json");
+        Files.writeString(malformed, "{", StandardCharsets.UTF_8);
+        Files.writeString(output, "keep", StandardCharsets.UTF_8);
+        Result malformedResult = run(input.toString(), "-o", output.toString(), "--icon-pack", malformed.toString());
+        assertThat(malformedResult.exitCode()).isEqualTo(1);
+        assertThat(malformedResult.stdout()).isEmpty();
+        assertThat(malformedResult.stderr()).contains("error: Failed to load icon pack", "position");
+        assertThat(Files.readString(output, StandardCharsets.UTF_8)).isEqualTo("keep");
+
+        String duplicateJson = """
+                {"prefix":"alpha","icons":{"box":{"body":"<path d='M0 0h1v1z'/>"}}}
+                """;
+        Path duplicate = dir.resolve("duplicate.json");
+        Files.writeString(duplicate, duplicateJson, StandardCharsets.UTF_8);
+        Path open = dir.resolve("open.json");
+        Files.writeString(open, duplicateJson, StandardCharsets.UTF_8);
+        Files.delete(output);
+        Result duplicateResult = run(input.toString(), "-o", output.toString(),
+                "--icon-pack", open.toString(), "--icon-pack", duplicate.toString());
+        assertThat(duplicateResult.exitCode()).isEqualTo(1);
+        assertThat(duplicateResult.stdout()).isEmpty();
+        assertThat(duplicateResult.stderr()).contains("error: Failed to load icon pack", "Duplicate icon pack prefix: alpha");
+        assertThat(output).doesNotExist();
+
+        Result missingValue = run(input.toString(), "-o", output.toString(), "--icon-pack");
+        assertThat(missingValue.exitCode()).isEqualTo(2);
+        assertThat(missingValue.stderr()).contains("Missing value for option: --icon-pack");
+        Result emptyValue = run(input.toString(), "-o", output.toString(), "--icon-pack=");
+        assertThat(emptyValue.exitCode()).isEqualTo(2);
+        assertThat(emptyValue.stderr()).contains("Option --icon-pack requires a non-empty file path");
+        assertThat(output).doesNotExist();
+    }
+
+    @Test
     void helpAndVersionPrintToStdoutAndExitZero() {
         for (String option : new String[] {"-h", "--help"}) {
             Result result = run(option);
@@ -251,7 +347,7 @@ class CliTest {
             assertThat(result.stdout())
                     .contains("Usage: mermaid4j [options] <input>")
                     .contains("--output", "--scale", "--theme", "--font-family", "--font-size", "--background",
-                            "--help", "--version");
+                            "--icon-pack", "--help", "--version");
         }
 
         Result version = run("--version");

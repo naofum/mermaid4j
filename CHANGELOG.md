@@ -2,20 +2,28 @@
 
 ## 0.20.0-SNAPSHOT（開発中・未公開）
 
-`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` を追加し、Architecture 図の見た目を改善しました。
+`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応を追加し、Architecture 図の見た目を改善しました。
 
 ### 追加
 
+- `mermaid4j-core`
+  - Architecture 図の外部アイコンとして、ローカルの Iconify JSON アイコンパックを `prefix:name` 形式で参照できるようにした。`MermaidRenderer.Builder.iconPack(String)` にパックの JSON 文字列を渡し、複数の `prefix` を登録できる（同じ `prefix` の重複・不正な JSON・未対応の回転 / 反転は `IllegalArgumentException`）
+  - `IconifyJsonParser`・`IconPack`・`IconDefinition` で `prefix` / `icons` / `aliases`（連鎖解決）/ `width` / `height` / `left` / `top` / `viewBox` を解析し、`IconDefinition` の解析結果をレンダラー内でスレッドセーフにキャッシュする
+  - `IconSvgParser`・`IconPathData`・`IconGraphic` でアイコンの SVG ボディを安全なサブセット（`g` / `svg` / `path` / `rect` / `circle` / `ellipse` / `line` / `polyline` / `polygon`、変換、色・不透明度・線スタイル、パスコマンドと円弧の 3 次ベジェ変換）に限定してシーンの `PathNode` へ変換する。生の SVG 断片や `<defs>`・`<style>`・`style` 属性・外部参照は出力しない
+  - アイコンの `currentColor` はサービスのアイコンでは `nodeStroke`、グループヘッダーでは `clusterStroke` に解決し、明示色とアルファを保持する。サービスの `32×32 px`、グループヘッダーの `18×18 px` の枠にアスペクト比を保って中央揃えで描画する
+  - 未対応の SVG 要素・属性・色・変換とグラデーション近似は `ICON_UNSUPPORTED` 警告（宣言の行・列付き）を出して無視・近似し、不正な SVG ボディは宣言の行・列付きの `MermaidParseException` にする
+  - サードパーティのアイコンデータは同梱しない。AWS などのアイコン素材のライセンス・商標確認は利用者の責任とする
 - `mermaid4j-cli`
   - `mermaid4j <input.mmd> -o <output.svg|output.png>` の単一ファイル変換コマンド
   - 入力は UTF-8 の Mermaid ファイル、出力形式は拡張子（`.svg` / `.png`、大文字小文字を区別しない）で選択
-  - オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--scale`（PNG のみ、0.25〜4.0、既定 1.0）、`-h` / `--help`、`--version`
-  - 未指定の項目はソース内設定に従う。警告は標準エラー出力へ出し、終了コードは成功 0・描画 / I/O 失敗 1・利用法エラー 2
+  - オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack <file>`（UTF-8 の Iconify JSON、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 1.0）、`-h` / `--help`、`--version`
+  - 未指定の項目はソース内設定に従う。警告は標準エラー出力へ出し、終了コードは成功 0・描画 / I/O 失敗 1・利用法エラー 2（アイコンパックファイルの読み込み・解釈失敗と `prefix` 重複は 1、空の値や値欠落は 2）
   - 依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存は使わない。jar の `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定
   - リポジトリ直下の Windows 用ランチャー `mermaid4j.bat`（ビルド済みの `mermaid4j-cli` / `mermaid4j-core` jar を自動検出して実行）
 - テスト・ドキュメント
-  - CLI 10 テスト（`CliTest`）
-  - `docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新
+  - アイコンパックのテスト 20 件（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 4 件、`ArchitectureIconPackRenderingTest` 4 件）
+  - CLI 12 テスト（`CliTest`）
+  - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新
 
 ### 変更
 
@@ -26,7 +34,7 @@
   - Architecture 図のグループヘッダーと内容の間隔を 16 px に広げ、全サービスの枠・ジャンクション・グループヘッダー・端点を含まないグループ境界を 4 px クリアランスで避ける再帰的な直角ルーティング（深さ 6・結果 64 件・探索 512 回上限、候補なし時は L 字フォールバック）を実装（DECISIONS D-064）
   - Architecture 図のサービス名称を枠の下 4 px に近づけ、ルーティングの障害物から外して辺より後に描画し線の上に重ねる（DECISIONS D-065）
 - テスト・ドキュメント
-  - Architecture のテストを更新し、`ArchitectureLayoutTest` に正方形枠・枠外下ラベル、全 16 辺の組み合わせの直交ルーティング、辺の向きに応じた格子配置、障害物回避、名称が障害物でなく辺の上に描画されることの検証を追加（core 356 テスト、アダプター 6 テスト、CLI 10 テスト）
+  - Architecture のテストを更新し、`ArchitectureLayoutTest` に正方形枠・枠外下ラベル、全 16 辺の組み合わせの直交ルーティング、辺の向きに応じた格子配置、障害物回避、名称が障害物でなく辺の上に描画されることの検証を追加（core 376 テスト、アダプター 6 テスト、CLI 12 テスト）
   - Architecture のテスト・ゴールデン `architecture-basic.svg` と `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/TODO.md`、`README.md` を更新
 
 ### 既知の制限
@@ -35,6 +43,7 @@
 - 出力形式は拡張子で決まり、`--format` はありません。`--scale` は PNG 専用で、SVG に指定すると利用法エラーになります。
 - CLI の jar は `mermaid4j-core` をクラスパスに含めて実行します（core を同梱した単一実行可能 jar は作りません）。
 - Architecture 図は候補ベースの決定的な障害物回避を行うため、大域的な最短経路や直角コーナーの丸めは保証しません。候補探索の上限に達した場合は単純な L 字へフォールバックし、障害物を横切ることがあります。サービスの名称は障害物扱いしないため、B 辺の辺や矢印が名称の下を通る場合があります。
+- Architecture のアイコンパックはローカルの Iconify JSON のサブセットだけに対応します。CDN やネットワーク取得、`plugin-icons` の JavaScript 連携、アイコン・エイリアスの回転 / 反転（`rotate` / `hFlip` / `vFlip`）は対象外です。SVG ボディの未対応要素・属性・色は警告して無視し、グラデーションは最初のストップ色で近似するため、元の SVG と見た目が一致しない場合があります。サードパーティのアイコンデータは同梱しないため、利用するパックのライセンス・商標確認は利用者が行ってください。
 
 ## 0.19.0（2026-12-18）
 

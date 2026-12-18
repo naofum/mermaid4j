@@ -408,6 +408,7 @@ class ArchitectureLayoutTest {
 
         for (EdgeVis edge : vis.edges) {
             assertOrthogonalBody(edge);
+            assertAvoidsCardsAndHeaders(edge, vis);
             SceneBounds.Bounds bounds = SceneBounds.ofAll(edge.children);
             assertThat(bounds.minX()).isGreaterThanOrEqualTo(-1e-6);
             assertThat(bounds.minY()).isGreaterThanOrEqualTo(-1e-6);
@@ -580,6 +581,149 @@ class ArchitectureLayoutTest {
             }
         }
         assertThat(foundBentRoute).isTrue();
+    }
+
+    @Test
+    void sideHintsControlPlacementAndAlignRowsAndColumns() {
+        String template = """
+                architecture
+                service a(server)[A]
+                service b(server)[B]
+                %s
+                """;
+        String[][] cases = {
+                {"a:R -- L:b", "right"},
+                {"a:L -- R:b", "left"},
+                {"a:B -- T:b", "below"},
+                {"a:T -- B:b", "above"}
+        };
+        for (String[] testCase : cases) {
+            GraphVis vis = inspect(layout(template.formatted(testCase[0])));
+            Rect a = vis.cards.get("A").rect;
+            Rect b = vis.cards.get("B").rect;
+            switch (testCase[1]) {
+                case "right" -> {
+                    assertThat(b.x()).as(testCase[0]).isGreaterThan(a.right());
+                    assertThat(b.y()).as(testCase[0]).isCloseTo(a.y(), offset(1e-6));
+                }
+                case "left" -> {
+                    assertThat(b.right()).as(testCase[0]).isLessThan(a.x());
+                    assertThat(b.y()).as(testCase[0]).isCloseTo(a.y(), offset(1e-6));
+                }
+                case "below" -> {
+                    assertThat(b.y()).as(testCase[0]).isGreaterThan(a.bottom());
+                    assertThat(b.x()).as(testCase[0]).isCloseTo(a.x(), offset(1e-6));
+                }
+                case "above" -> {
+                    assertThat(b.bottom()).as(testCase[0]).isLessThan(a.y());
+                    assertThat(b.x()).as(testCase[0]).isCloseTo(a.x(), offset(1e-6));
+                }
+                default -> throw new AssertionError(testCase[1]);
+            }
+        }
+
+        DiagramLayout mixed = layout("""
+                architecture
+                service a(server)[A]
+                service b(server)[B]
+                service c(server)[C]
+                service d(server)[D]
+                a:R -- L:b
+                a:B -- T:c
+                b:B -- T:d
+                """);
+        GraphVis vis = inspect(mixed);
+        Rect a = vis.cards.get("A").rect;
+        Rect b = vis.cards.get("B").rect;
+        Rect c = vis.cards.get("C").rect;
+        Rect d = vis.cards.get("D").rect;
+        assertThat(b.x()).isGreaterThan(a.right());
+        assertThat(b.y()).isCloseTo(a.y(), offset(1e-6));
+        assertThat(c.x()).isCloseTo(a.x(), offset(1e-6));
+        assertThat(c.y()).isGreaterThan(a.bottom());
+        assertThat(d.x()).isCloseTo(b.x(), offset(1e-6));
+        assertThat(d.y()).isCloseTo(c.y(), offset(1e-6));
+        assertThat(d.y()).isGreaterThan(b.bottom());
+    }
+
+    @Test
+    void routesAvoidIntermediateNodesOwnLabelsAndGroupHeaders() {
+        DiagramLayout horizontal = layout("""
+                architecture
+                service a(server)[A]
+                service b(server)[B]
+                service c(server)[C]
+                a:R -- L:b
+                b:R -- L:c
+                a:R -- L:c
+                """);
+        GraphVis horizontalVis = inspect(horizontal);
+        assertThat(horizontalVis.edges).hasSize(3);
+        Rect ha = horizontalVis.cards.get("A").rect;
+        Rect hb = horizontalVis.cards.get("B").rect;
+        Rect hc = horizontalVis.cards.get("C").rect;
+        assertThat(hb.y()).isCloseTo(ha.y(), offset(1e-6));
+        assertThat(hc.y()).isCloseTo(ha.y(), offset(1e-6));
+        assertThat(hb.x()).isGreaterThan(ha.right());
+        assertThat(hc.x()).isGreaterThan(hb.right());
+        for (EdgeVis edge : horizontalVis.edges) {
+            assertOrthogonalBody(edge);
+            assertAvoidsCardsAndHeaders(edge, horizontalVis);
+        }
+        EdgeVis skipped = horizontalVis.edges.get(2);
+        assertDoesNotCrossInterior(skipped.body().path(), horizontalVis.cards.get("B").rect);
+        assertDoesNotCrossInterior(skipped.body().path(), horizontalVis.cards.get("B").labelRect);
+        assertThat(skipped.body().path().segments().size()).isGreaterThan(2);
+
+        DiagramLayout vertical = layout("""
+                architecture
+                service a(server)[A]
+                service c(server)[C]
+                a:B --> T:c
+                """);
+        GraphVis verticalVis = inspect(vertical);
+        Rect va = verticalVis.cards.get("A").rect;
+        Rect vc = verticalVis.cards.get("C").rect;
+        assertThat(vc.x()).isCloseTo(va.x(), offset(1e-6));
+        assertThat(vc.y()).isGreaterThan(va.bottom());
+        EdgeVis verticalEdge = verticalVis.edges.get(0);
+        assertOrthogonalBody(verticalEdge);
+        assertAvoidsCardsAndHeaders(verticalEdge, verticalVis);
+        assertDoesNotCrossInterior(verticalEdge.body().path(), verticalVis.cards.get("A").labelRect);
+        assertFirstDirection(verticalEdge, 0.0, 1.0);
+        assertLastDirection(verticalEdge, 0.0, 1.0);
+        assertThat(verticalEdge.body().path().segments().size()).isGreaterThan(2);
+
+        DiagramLayout headerLayout = layout("""
+                architecture
+                group g(cloud)[Header]
+                service top(server)[Top] in g
+                service bottom(server)[Bottom] in g
+                bottom:T --> T:top
+                """);
+        GraphVis headerVis = inspect(headerLayout);
+        Rect top = headerVis.cards.get("Top").rect;
+        Rect bottom = headerVis.cards.get("Bottom").rect;
+        assertThat(top.x()).isCloseTo(bottom.x(), offset(1e-6));
+        assertThat(top.y()).isLessThan(bottom.y());
+        EdgeVis headerEdge = headerVis.edges.get(0);
+        assertOrthogonalBody(headerEdge);
+        assertAvoidsCardsAndHeaders(headerEdge, headerVis);
+        assertFirstDirection(headerEdge, 0.0, -1.0);
+        assertLastDirection(headerEdge, 0.0, 1.0);
+    }
+
+    private static void assertAvoidsCardsAndHeaders(EdgeVis edge, GraphVis vis) {
+        for (CardVis card : vis.cards.values()) {
+            assertDoesNotCrossInterior(edge.body().path(), card.rect);
+            assertDoesNotCrossInterior(edge.body().path(), card.labelRect);
+        }
+        for (EllipseNode junction : vis.junctions) {
+            assertDoesNotCrossInterior(edge.body().path(), ellipseRect(junction));
+        }
+        for (HeaderVis header : vis.headers.values()) {
+            assertDoesNotCrossInterior(edge.body().path(), textBounds(header.text));
+        }
     }
 
     private static String sideChar(ArchitectureSide side) {

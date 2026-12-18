@@ -19,6 +19,7 @@ import io.github.naofum.mermaid4j.internal.geom.Pt;
 import io.github.naofum.mermaid4j.internal.geom.Rect;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -26,62 +27,88 @@ import java.util.List;
  */
 final class ArchitectureRouter {
 
-    static final double STUB = 24.0;
+    private static final double STUB = 24.0;
+    private static final double CLEARANCE = 4.0;
     private static final double EPS = 1e-7;
     private static final double BEND_PENALTY = 16.0;
+    private static final int MAX_DETOUR_DEPTH = 6;
+    private static final int MAX_RESULTS = 64;
+    private static final int MAX_RESOLVE_CALLS = 512;
 
     private ArchitectureRouter() {
+    }
+
+    /**
+     * ルーティング対象の端点情報。
+     *
+     * @param port   枠またはグループ境界上のポート
+     * @param side   辺の向き
+     * @param bounds 外周チャネル計算に使う外接矩形（サービスの名称を含む）
+     * @param frame  端点自身の枠（グループ境界端点では null）
+     */
+    record Endpoint(Pt port, ArchitectureSide side, Rect bounds, Rect frame) {
     }
 
     private record Candidate(List<Pt> points, double cost) {
     }
 
+    private record Hit(int segmentIndex, Rect rect) {
+    }
+
     /**
      * 始点・終点のポートと辺の向きから、軸平行な折れ線の頂点列を返す。
-     *
-     * @param source          始点ポート
-     * @param sourceSide      始点の辺
-     * @param target          終点ポート
-     * @param targetSide      終点の辺
-     * @param sourceBounds    始点側の外接矩形（外周チャネルの計算に使う）
-     * @param targetBounds    終点側の外接矩形（外周チャネルの計算に使う）
-     * @param sourceObstacle  始点側の障害物枠（グループ境界端点では null）
-     * @param targetObstacle  終点側の障害物枠（グループ境界端点では null）
-     * @return 始点ポートから終点ポートまでの軸平行な頂点列
      */
-    static List<Pt> route(Pt source, ArchitectureSide sourceSide, Pt target, ArchitectureSide targetSide,
-                          Rect sourceBounds, Rect targetBounds, Rect sourceObstacle, Rect targetObstacle) {
-        double[] sourceNormal = normal(sourceSide);
-        double[] targetNormal = normal(targetSide);
-        Pt sourceStub = source.plus(sourceNormal[0] * STUB, sourceNormal[1] * STUB);
-        Pt targetStub = target.plus(targetNormal[0] * STUB, targetNormal[1] * STUB);
-        List<List<Pt>> connectors = connectors(sourceStub, targetStub, sourceBounds, targetBounds);
+    static List<Pt> route(Endpoint source, Endpoint target, List<Rect> obstacleRects) {
+        List<Rect> obstacles = new ArrayList<>(obstacleRects.size());
+        for (Rect rect : obstacleRects) {
+            boolean ownFrame = (source.frame() != null && rect.equals(source.frame()))
+                    || (target.frame() != null && rect.equals(target.frame()));
+            obstacles.add(ownFrame ? rect : rect.expand(CLEARANCE));
+        }
+        List<Pt> sourceEscape = escape(source, obstacles);
+        List<Pt> targetEscape = escape(target, obstacles);
+        Pt sourceAnchor = sourceEscape.get(sourceEscape.size() - 1);
+        Pt targetAnchor = targetEscape.get(targetEscape.size() - 1);
+        Rect globalBounds = globalBounds(obstacles, source.bounds(), target.bounds(), sourceAnchor, targetAnchor);
+        List<List<Pt>> connectors = connectors(sourceAnchor, targetAnchor,
+                source.bounds(), target.bounds(), globalBounds);
 
-        for (boolean checkObstacles : new boolean[] {true, false}) {
-            Candidate best = null;
-            for (List<Pt> connector : connectors) {
-                List<Pt> raw = new ArrayList<>(connector.size() + 2);
-                raw.add(source);
-                raw.addAll(connector);
-                raw.add(target);
-                Candidate candidate = evaluate(raw, sourceNormal, targetNormal, sourceObstacle, targetObstacle,
-                        checkObstacles);
-                if (candidate != null && (best == null || candidate.cost() < best.cost() - EPS)) {
-                    best = candidate;
-                }
-            }
-            if (best != null) {
-                return best.points();
+        List<List<Pt>> resolved = new ArrayList<>();
+        int[] budget = {MAX_RESOLVE_CALLS};
+        for (List<Pt> connector : connectors) {
+            resolve(connector, obstacles, 0, resolved, budget);
+            if (resolved.size() >= MAX_RESULTS) {
+                break;
             }
         }
+        List<Pt> targetPrefix = new ArrayList<>(targetEscape);
+        Collections.reverse(targetPrefix);
+        double[] sourceNormal = normal(source.side());
+        double[] targetNormal = normal(target.side());
+        List<Pt> best = null;
+        double bestCost = Double.POSITIVE_INFINITY;
+        for (List<Pt> connector : resolved) {
+            List<Pt> full = combine(sourceEscape, connector, targetPrefix);
+            if (full.size() < 2 || !isOrthogonal(full)
+                    || !hasEndpointDirections(full, sourceNormal, targetNormal)
+                    || hasReversal(full)
+                    || crossesAny(full, obstacles)) {
+                continue;
+            }
+            double cost = length(full) + Math.max(0, full.size() - 2) * BEND_PENALTY;
+            if (best == null || cost < bestCost - EPS) {
+                best = full;
+                bestCost = cost;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
 
-        List<Pt> fallback = new ArrayList<>(5);
-        fallback.add(source);
-        fallback.add(sourceStub);
-        fallback.add(new Pt(targetStub.x(), sourceStub.y()));
-        fallback.add(targetStub);
-        fallback.add(target);
-        return simplify(fallback);
+        List<Pt> fallbackConnector = List.of(sourceAnchor,
+                new Pt(targetAnchor.x(), sourceAnchor.y()), targetAnchor);
+        List<Pt> fallback = combine(sourceEscape, fallbackConnector, targetPrefix);
+        return fallback.size() >= 2 ? fallback : List.of(source.port(), target.port());
     }
 
     /**
@@ -116,61 +143,202 @@ final class ArchitectureRouter {
         return simplify(result);
     }
 
-    private static List<List<Pt>> connectors(Pt sourceStub, Pt targetStub,
-                                             Rect sourceBounds, Rect targetBounds) {
-        List<List<Pt>> connectors = new ArrayList<>();
-        double dx = targetStub.x() - sourceStub.x();
-        double dy = targetStub.y() - sourceStub.y();
-        if (Math.abs(dx) <= EPS || Math.abs(dy) <= EPS) {
-            connectors.add(List.of(sourceStub, targetStub));
+    private static List<Pt> escape(Endpoint endpoint, List<Rect> obstacles) {
+        double[] normal = normal(endpoint.side());
+        Pt port = endpoint.port();
+        Pt stub = port.plus(normal[0] * STUB, normal[1] * STUB);
+        Rect blocker = nearestBlocker(port, normal, obstacles);
+        if (blocker == null) {
+            return List.of(port, stub);
         }
-        connectors.add(List.of(sourceStub, new Pt(targetStub.x(), sourceStub.y()), targetStub));
-        connectors.add(List.of(sourceStub, new Pt(sourceStub.x(), targetStub.y()), targetStub));
+        return switch (endpoint.side()) {
+            case TOP -> {
+                double turnY = blocker.bottom();
+                double sideX = port.x() - blocker.x() <= blocker.right() - port.x()
+                        ? blocker.x() : blocker.right();
+                yield List.of(port, new Pt(port.x(), turnY), new Pt(sideX, turnY),
+                        new Pt(sideX, blocker.y() - STUB));
+            }
+            case BOTTOM -> {
+                double turnY = blocker.y();
+                double sideX = port.x() - blocker.x() <= blocker.right() - port.x()
+                        ? blocker.x() : blocker.right();
+                yield List.of(port, new Pt(port.x(), turnY), new Pt(sideX, turnY),
+                        new Pt(sideX, blocker.bottom() + STUB));
+            }
+            case LEFT -> {
+                double turnX = blocker.right();
+                double sideY = port.y() - blocker.y() <= blocker.bottom() - port.y()
+                        ? blocker.y() : blocker.bottom();
+                yield List.of(port, new Pt(turnX, port.y()), new Pt(turnX, sideY),
+                        new Pt(blocker.x() - STUB, sideY));
+            }
+            case RIGHT -> {
+                double turnX = blocker.x();
+                double sideY = port.y() - blocker.y() <= blocker.bottom() - port.y()
+                        ? blocker.y() : blocker.bottom();
+                yield List.of(port, new Pt(turnX, port.y()), new Pt(turnX, sideY),
+                        new Pt(blocker.right() + STUB, sideY));
+            }
+        };
+    }
 
-        double midX = (sourceStub.x() + targetStub.x()) / 2.0;
-        connectors.add(List.of(sourceStub, new Pt(midX, sourceStub.y()),
-                new Pt(midX, targetStub.y()), targetStub));
-        double midY = (sourceStub.y() + targetStub.y()) / 2.0;
-        connectors.add(List.of(sourceStub, new Pt(sourceStub.x(), midY),
-                new Pt(targetStub.x(), midY), targetStub));
+    private static Rect nearestBlocker(Pt port, double[] normal, List<Rect> obstacles) {
+        Rect best = null;
+        double bestDistance = STUB;
+        for (Rect rect : obstacles) {
+            double distance;
+            if (normal[1] < 0.0) {
+                if (!between(port.x(), rect.x(), rect.right())
+                        || rect.bottom() > port.y() + EPS || rect.y() >= port.y() - EPS) {
+                    continue;
+                }
+                distance = port.y() - rect.bottom();
+            } else if (normal[1] > 0.0) {
+                if (!between(port.x(), rect.x(), rect.right())
+                        || rect.y() < port.y() - EPS || rect.bottom() <= port.y() + EPS) {
+                    continue;
+                }
+                distance = rect.y() - port.y();
+            } else if (normal[0] < 0.0) {
+                if (!between(port.y(), rect.y(), rect.bottom())
+                        || rect.right() > port.x() + EPS || rect.x() >= port.x() - EPS) {
+                    continue;
+                }
+                distance = port.x() - rect.right();
+            } else {
+                if (!between(port.y(), rect.y(), rect.bottom())
+                        || rect.x() < port.x() - EPS || rect.right() <= port.x() + EPS) {
+                    continue;
+                }
+                distance = rect.x() - port.x();
+            }
+            if (distance >= 0.0 && distance < bestDistance - EPS) {
+                bestDistance = distance;
+                best = rect;
+            }
+        }
+        return best;
+    }
 
-        double top = Math.min(sourceBounds.y(), targetBounds.y()) - STUB;
-        connectors.add(List.of(sourceStub, new Pt(sourceStub.x(), top),
-                new Pt(targetStub.x(), top), targetStub));
-        double bottom = Math.max(sourceBounds.bottom(), targetBounds.bottom()) + STUB;
-        connectors.add(List.of(sourceStub, new Pt(sourceStub.x(), bottom),
-                new Pt(targetStub.x(), bottom), targetStub));
-        double left = Math.min(sourceBounds.x(), targetBounds.x()) - STUB;
-        connectors.add(List.of(sourceStub, new Pt(left, sourceStub.y()),
-                new Pt(left, targetStub.y()), targetStub));
-        double right = Math.max(sourceBounds.right(), targetBounds.right()) + STUB;
-        connectors.add(List.of(sourceStub, new Pt(right, sourceStub.y()),
-                new Pt(right, targetStub.y()), targetStub));
+    private static boolean between(double value, double min, double max) {
+        return value > min + EPS && value < max - EPS;
+    }
+
+    private static List<List<Pt>> connectors(Pt source, Pt target,
+                                             Rect sourceBounds, Rect targetBounds, Rect globalBounds) {
+        List<List<Pt>> connectors = new ArrayList<>();
+        if (Math.abs(source.x() - target.x()) <= EPS || Math.abs(source.y() - target.y()) <= EPS) {
+            connectors.add(List.of(source, target));
+        }
+        connectors.add(List.of(source, new Pt(target.x(), source.y()), target));
+        connectors.add(List.of(source, new Pt(source.x(), target.y()), target));
+
+        double midX = (source.x() + target.x()) / 2.0;
+        connectors.add(List.of(source, new Pt(midX, source.y()), new Pt(midX, target.y()), target));
+        double midY = (source.y() + target.y()) / 2.0;
+        connectors.add(List.of(source, new Pt(source.x(), midY), new Pt(target.x(), midY), target));
+
+        double minX = Math.min(Math.min(sourceBounds.x(), targetBounds.x()), Math.min(source.x(), target.x()));
+        double maxX = Math.max(Math.max(sourceBounds.right(), targetBounds.right()), Math.max(source.x(), target.x()));
+        double minY = Math.min(Math.min(sourceBounds.y(), targetBounds.y()), Math.min(source.y(), target.y()));
+        double maxY = Math.max(Math.max(sourceBounds.bottom(), targetBounds.bottom()), Math.max(source.y(), target.y()));
+        addOuter(connectors, source, target, minX - STUB, maxX + STUB, minY - STUB, maxY + STUB);
+        addOuter(connectors, source, target,
+                globalBounds.x() - STUB, globalBounds.right() + STUB,
+                globalBounds.y() - STUB, globalBounds.bottom() + STUB);
         return connectors;
     }
 
-    private static Candidate evaluate(List<Pt> raw, double[] sourceNormal, double[] targetNormal,
-                                      Rect sourceObstacle, Rect targetObstacle, boolean checkObstacles) {
-        List<Pt> points = simplify(raw);
-        if (points.size() < 2 || !isOrthogonal(points)
-                || !hasEndpointDirections(points, sourceNormal, targetNormal)
-                || hasReversal(points)) {
-            return null;
-        }
-        if (checkObstacles && (crossesBox(points, sourceObstacle) || crossesBox(points, targetObstacle))) {
-            return null;
-        }
-        double cost = length(points) + Math.max(0, points.size() - 2) * BEND_PENALTY;
-        return new Candidate(points, cost);
+    private static void addOuter(List<List<Pt>> connectors, Pt source, Pt target,
+                                 double left, double right, double top, double bottom) {
+        connectors.add(List.of(source, new Pt(source.x(), top), new Pt(target.x(), top), target));
+        connectors.add(List.of(source, new Pt(source.x(), bottom), new Pt(target.x(), bottom), target));
+        connectors.add(List.of(source, new Pt(left, source.y()), new Pt(left, target.y()), target));
+        connectors.add(List.of(source, new Pt(right, source.y()), new Pt(right, target.y()), target));
     }
 
-    private static double[] normal(ArchitectureSide side) {
-        return switch (side) {
-            case TOP -> new double[] {0.0, -1.0};
-            case BOTTOM -> new double[] {0.0, 1.0};
-            case LEFT -> new double[] {-1.0, 0.0};
-            case RIGHT -> new double[] {1.0, 0.0};
-        };
+    private static Rect globalBounds(List<Rect> obstacles, Rect sourceBounds, Rect targetBounds,
+                                     Pt sourceAnchor, Pt targetAnchor) {
+        double minX = Math.min(Math.min(sourceBounds.x(), targetBounds.x()),
+                Math.min(sourceAnchor.x(), targetAnchor.x()));
+        double minY = Math.min(Math.min(sourceBounds.y(), targetBounds.y()),
+                Math.min(sourceAnchor.y(), targetAnchor.y()));
+        double maxX = Math.max(Math.max(sourceBounds.right(), targetBounds.right()),
+                Math.max(sourceAnchor.x(), targetAnchor.x()));
+        double maxY = Math.max(Math.max(sourceBounds.bottom(), targetBounds.bottom()),
+                Math.max(sourceAnchor.y(), targetAnchor.y()));
+        for (Rect rect : obstacles) {
+            minX = Math.min(minX, rect.x());
+            minY = Math.min(minY, rect.y());
+            maxX = Math.max(maxX, rect.right());
+            maxY = Math.max(maxY, rect.bottom());
+        }
+        return new Rect(minX, minY, maxX - minX, maxY - minY);
+    }
+
+    private static void resolve(List<Pt> path, List<Rect> obstacles, int depth,
+                                List<List<Pt>> results, int[] budget) {
+        if (budget[0] <= 0 || results.size() >= MAX_RESULTS) {
+            return;
+        }
+        budget[0]--;
+        List<Pt> simplified = simplify(path);
+        if (simplified.size() < 2) {
+            return;
+        }
+        Hit hit = firstHit(simplified, obstacles);
+        if (hit == null) {
+            results.add(simplified);
+            return;
+        }
+        if (depth >= MAX_DETOUR_DEPTH) {
+            return;
+        }
+        Pt a = simplified.get(hit.segmentIndex());
+        Pt b = simplified.get(hit.segmentIndex() + 1);
+        Rect rect = hit.rect();
+        if (insideOpen(a, rect) || insideOpen(b, rect)) {
+            return;
+        }
+        if (Math.abs(a.y() - b.y()) <= EPS) {
+            for (double y : new double[] {rect.y(), rect.bottom()}) {
+                List<Pt> detour = replaceSegment(simplified, hit.segmentIndex(),
+                        new Pt(a.x(), y), new Pt(b.x(), y));
+                resolve(detour, obstacles, depth + 1, results, budget);
+            }
+        } else {
+            for (double x : new double[] {rect.x(), rect.right()}) {
+                List<Pt> detour = replaceSegment(simplified, hit.segmentIndex(),
+                        new Pt(x, a.y()), new Pt(x, b.y()));
+                resolve(detour, obstacles, depth + 1, results, budget);
+            }
+        }
+    }
+
+    private static List<Pt> replaceSegment(List<Pt> points, int segmentIndex, Pt first, Pt second) {
+        List<Pt> result = new ArrayList<>(points.size() + 2);
+        for (int i = 0; i <= segmentIndex; i++) {
+            result.add(points.get(i));
+        }
+        result.add(first);
+        result.add(second);
+        for (int i = segmentIndex + 1; i < points.size(); i++) {
+            result.add(points.get(i));
+        }
+        return result;
+    }
+
+    private static List<Pt> combine(List<Pt> sourceEscape, List<Pt> connector, List<Pt> targetPrefix) {
+        List<Pt> points = new ArrayList<>(sourceEscape.size() + connector.size() + targetPrefix.size());
+        points.addAll(sourceEscape);
+        for (int i = 1; i < connector.size(); i++) {
+            points.add(connector.get(i));
+        }
+        for (int i = 1; i < targetPrefix.size(); i++) {
+            points.add(targetPrefix.get(i));
+        }
+        return simplify(points);
     }
 
     private static List<Pt> simplify(List<Pt> raw) {
@@ -243,10 +411,55 @@ final class ArchitectureRouter {
         return false;
     }
 
-    private static boolean crossesBox(List<Pt> points, Rect box) {
-        if (box == null) {
-            return false;
+    private static Hit firstHit(List<Pt> points, List<Rect> obstacles) {
+        Rect bounds = bounds(points);
+        for (int segment = 1; segment < points.size(); segment++) {
+            Pt a = points.get(segment - 1);
+            Pt b = points.get(segment);
+            for (Rect rect : obstacles) {
+                if (!bounds.intersects(rect)) {
+                    continue;
+                }
+                if (segmentCrossesBox(a, b, rect)) {
+                    return new Hit(segment - 1, rect);
+                }
+            }
         }
+        return null;
+    }
+
+    private static boolean crossesAny(List<Pt> points, List<Rect> obstacles) {
+        Rect bounds = bounds(points);
+        for (int segment = 1; segment < points.size(); segment++) {
+            Pt a = points.get(segment - 1);
+            Pt b = points.get(segment);
+            for (Rect rect : obstacles) {
+                if (!bounds.intersects(rect)) {
+                    continue;
+                }
+                if (segmentCrossesBox(a, b, rect)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static Rect bounds(List<Pt> points) {
+        double minX = points.get(0).x();
+        double minY = points.get(0).y();
+        double maxX = minX;
+        double maxY = minY;
+        for (Pt point : points) {
+            minX = Math.min(minX, point.x());
+            minY = Math.min(minY, point.y());
+            maxX = Math.max(maxX, point.x());
+            maxY = Math.max(maxY, point.y());
+        }
+        return new Rect(minX, minY, maxX - minX, maxY - minY);
+    }
+
+    private static boolean segmentCrossesBox(Pt a, Pt b, Rect box) {
         double left = box.x() + EPS;
         double right = box.right() - EPS;
         double top = box.y() + EPS;
@@ -254,24 +467,28 @@ final class ArchitectureRouter {
         if (left >= right || top >= bottom) {
             return false;
         }
-        for (int i = 1; i < points.size(); i++) {
-            Pt a = points.get(i - 1);
-            Pt b = points.get(i);
-            if (Math.abs(a.y() - b.y()) <= EPS) {
-                double minX = Math.min(a.x(), b.x());
-                double maxX = Math.max(a.x(), b.x());
-                if (a.y() > top && a.y() < bottom && maxX > left && minX < right) {
-                    return true;
-                }
-            } else {
-                double minY = Math.min(a.y(), b.y());
-                double maxY = Math.max(a.y(), b.y());
-                if (a.x() > left && a.x() < right && maxY > top && minY < bottom) {
-                    return true;
-                }
-            }
+        if (Math.abs(a.y() - b.y()) <= EPS) {
+            double minX = Math.min(a.x(), b.x());
+            double maxX = Math.max(a.x(), b.x());
+            return a.y() > top && a.y() < bottom && maxX > left && minX < right;
         }
-        return false;
+        double minY = Math.min(a.y(), b.y());
+        double maxY = Math.max(a.y(), b.y());
+        return a.x() > left && a.x() < right && maxY > top && minY < bottom;
+    }
+
+    private static boolean insideOpen(Pt point, Rect rect) {
+        return point.x() > rect.x() + EPS && point.x() < rect.right() - EPS
+                && point.y() > rect.y() + EPS && point.y() < rect.bottom() - EPS;
+    }
+
+    private static double[] normal(ArchitectureSide side) {
+        return switch (side) {
+            case TOP -> new double[] {0.0, -1.0};
+            case BOTTOM -> new double[] {0.0, 1.0};
+            case LEFT -> new double[] {-1.0, 0.0};
+            case RIGHT -> new double[] {1.0, 0.0};
+        };
     }
 
     private static double length(List<Pt> points) {

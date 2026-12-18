@@ -44,6 +44,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 
 /**
  * Architecture 図のレイアウトとシーン構築。
@@ -51,7 +52,7 @@ import java.util.Map;
 public final class ArchitectureLayout {
 
     private static final double SERVICE_LABEL_WRAP = 140.0;
-    private static final double SERVICE_LABEL_GAP = 6.0;
+    private static final double SERVICE_LABEL_GAP = 16.0;
     private static final double SERVICE_BOX = 64.0;
     private static final double SERVICE_ICON = 32.0;
     private static final double GROUP_TITLE_WRAP = 180.0;
@@ -60,7 +61,7 @@ public final class ArchitectureLayout {
     private static final double GROUP_TOP = 10.0;
     private static final double GROUP_HEADER_ICON = 18.0;
     private static final double GROUP_HEADER_GAP = 6.0;
-    private static final double GROUP_CONTENT_GAP = 8.0;
+    private static final double GROUP_CONTENT_GAP = 16.0;
     private static final double GROUP_RADIUS = 10.0;
     private static final double SERVICE_RADIUS = 8.0;
     private static final double BOX_STROKE = 1.2;
@@ -87,6 +88,8 @@ public final class ArchitectureLayout {
         ItemLayout parentGroup;
         Rect rect;
         Rect boxRect;
+        Rect labelRect;
+        Rect headerRect;
         double naturalWidth;
         double naturalHeight;
         TextBlock titleBlock;
@@ -119,9 +122,49 @@ public final class ArchitectureLayout {
         boolean isJunction() {
             return node != null && !node.isService();
         }
+
+        boolean isService() {
+            return node != null && node.isService();
+        }
     }
 
     private record Placement(ItemLayout item, double x, double y, double width, double height) {
+    }
+
+    private record ScopeEdge(int sourceIndex, int targetIndex, int horizontalHint, int verticalHint) {
+    }
+
+    private static final class DisjointSet {
+        private final int[] parent;
+
+        DisjointSet(int size) {
+            parent = new int[size];
+            for (int i = 0; i < size; i++) {
+                parent[i] = i;
+            }
+        }
+
+        int find(int index) {
+            int current = index;
+            while (parent[current] != current) {
+                parent[current] = parent[parent[current]];
+                current = parent[current];
+            }
+            return current;
+        }
+
+        void union(int a, int b) {
+            int rootA = find(a);
+            int rootB = find(b);
+            if (rootA == rootB) {
+                return;
+            }
+            if (rootA < rootB) {
+                parent[rootB] = rootA;
+            } else {
+                parent[rootA] = rootB;
+            }
+        }
     }
 
     private static final class ScopePlan {
@@ -357,6 +400,7 @@ public final class ArchitectureLayout {
                 adjacency.add(new ArrayList<>());
             }
             List<ArchitectureEdge> scopeEdges = edges == null ? List.of() : edges;
+            List<ScopeEdge> indexedEdges = new ArrayList<>();
             for (ArchitectureEdge edge : scopeEdges) {
                 Integer si = index.get(nodeItems.get(edge.sourceId()));
                 Integer ti = index.get(nodeItems.get(edge.targetId()));
@@ -365,35 +409,33 @@ public final class ArchitectureLayout {
                 }
                 adjacency.get(si).add(ti);
                 adjacency.get(ti).add(si);
+                indexedEdges.add(new ScopeEdge(si, ti,
+                        horizontalHint(edge.sourceSide(), edge.targetSide()),
+                        verticalHint(edge.sourceSide(), edge.targetSide())));
             }
-            int[] assigned = new int[n];
-            for (int i = 0; i < n; i++) {
-                assigned[i] = -1;
-            }
+            boolean[] visited = new boolean[n];
             List<ComponentPlan> components = new ArrayList<>();
             for (int start = 0; start < n; start++) {
-                if (assigned[start] >= 0) {
+                if (visited[start]) {
                     continue;
                 }
                 List<Integer> queue = new ArrayList<>();
                 queue.add(start);
-                assigned[start] = 0;
+                visited[start] = true;
                 int head = 0;
-                int maxLayer = 0;
                 List<Integer> componentIndices = new ArrayList<>();
                 while (head < queue.size()) {
                     int current = queue.get(head++);
                     componentIndices.add(current);
-                    int layer = assigned[current];
-                    maxLayer = Math.max(maxLayer, layer);
                     for (int neighbor : adjacency.get(current)) {
-                        if (assigned[neighbor] < 0) {
-                            assigned[neighbor] = layer + 1;
+                        if (!visited[neighbor]) {
+                            visited[neighbor] = true;
                             queue.add(neighbor);
                         }
                     }
                 }
-                components.add(layoutComponent(items, componentIndices, assigned, maxLayer));
+                componentIndices.sort(Integer::compareTo);
+                components.add(layoutComponent(items, componentIndices, indexedEdges));
             }
             List<Placement> placements = new ArrayList<>();
             double shelfX = 0.0;
@@ -420,53 +462,245 @@ public final class ArchitectureLayout {
         }
 
         private ComponentPlan layoutComponent(List<ItemLayout> items, List<Integer> componentIndices,
-                                               int[] assigned, int maxLayer) {
-            List<List<Integer>> layers = new ArrayList<>(maxLayer + 1);
-            for (int l = 0; l <= maxLayer; l++) {
-                layers.add(new ArrayList<>());
+                                               List<ScopeEdge> allEdges) {
+            int n = componentIndices.size();
+            int[] localOf = new int[items.size()];
+            for (int i = 0; i < localOf.length; i++) {
+                localOf[i] = -1;
             }
-            for (int idx : componentIndices) {
-                if (assigned[idx] >= 0) {
-                    layers.get(assigned[idx]).add(idx);
+            for (int local = 0; local < n; local++) {
+                localOf[componentIndices.get(local)] = local;
+            }
+            List<ScopeEdge> edges = new ArrayList<>();
+            for (ScopeEdge edge : allEdges) {
+                int si = localOf[edge.sourceIndex()];
+                int ti = localOf[edge.targetIndex()];
+                if (si >= 0 && ti >= 0) {
+                    edges.add(new ScopeEdge(si, ti, edge.horizontalHint(), edge.verticalHint()));
                 }
             }
-            for (List<Integer> layer : layers) {
-                layer.sort(Integer::compareTo);
+            DisjointSet columns = new DisjointSet(n);
+            DisjointSet rows = new DisjointSet(n);
+            for (ScopeEdge edge : edges) {
+                if (edge.horizontalHint() == 0) {
+                    columns.union(edge.sourceIndex(), edge.targetIndex());
+                }
+                if (edge.verticalHint() == 0) {
+                    rows.union(edge.sourceIndex(), edge.targetIndex());
+                }
             }
-            int layerCount = layers.size();
-            double[] layerWidths = new double[layerCount];
-            double[] layerHeights = new double[layerCount];
-            double maxHeight = 0.0;
-            for (int l = 0; l < layerCount; l++) {
-                double w = 0.0;
-                double h = 0.0;
-                List<Integer> layer = layers.get(l);
-                for (int k = 0; k < layer.size(); k++) {
-                    ItemLayout item = items.get(layer.get(k));
-                    w = Math.max(w, item.naturalWidth);
+            int[] rankX = axisRanks(n, edges, columns, true);
+            int[] rankY = axisRanks(n, edges, rows, false);
+            rankX = compressRanks(rankX);
+            rankY = compressRanks(rankY);
+            int maxX = 0;
+            int maxY = 0;
+            for (int i = 0; i < n; i++) {
+                maxX = Math.max(maxX, rankX[i]);
+                maxY = Math.max(maxY, rankY[i]);
+            }
+            Map<Long, List<Integer>> cellItems = new LinkedHashMap<>();
+            for (int local = 0; local < n; local++) {
+                long key = cellKey(rankX[local], rankY[local]);
+                cellItems.computeIfAbsent(key, ignored -> new ArrayList<>()).add(local);
+            }
+            double[] columnWidths = new double[maxX + 1];
+            double[] rowHeights = new double[maxY + 1];
+            List<CellPlan> cells = new ArrayList<>();
+            for (Map.Entry<Long, List<Integer>> entry : cellItems.entrySet()) {
+                int cellXRank = (int) (entry.getKey() >>> 32);
+                int cellYRank = (int) (long) entry.getKey();
+                List<Integer> locals = entry.getValue();
+                double cellWidth = 0.0;
+                double cellHeight = 0.0;
+                for (int k = 0; k < locals.size(); k++) {
+                    ItemLayout item = items.get(componentIndices.get(locals.get(k)));
+                    cellWidth = Math.max(cellWidth, item.naturalWidth);
                     if (k > 0) {
-                        h += ITEM_GAP;
+                        cellHeight += ITEM_GAP;
                     }
-                    h += item.naturalHeight;
+                    cellHeight += item.naturalHeight;
                 }
-                layerWidths[l] = w;
-                layerHeights[l] = h;
-                maxHeight = Math.max(maxHeight, h);
+                columnWidths[cellXRank] = Math.max(columnWidths[cellXRank], cellWidth);
+                rowHeights[cellYRank] = Math.max(rowHeights[cellYRank], cellHeight);
+                cells.add(new CellPlan(cellXRank, cellYRank, locals, cellWidth, cellHeight));
+            }
+            double[] columnX = new double[maxX + 1];
+            double x = 0.0;
+            for (int c = 0; c <= maxX; c++) {
+                columnX[c] = x;
+                x += columnWidths[c];
+                if (c < maxX) {
+                    x += LAYER_GAP;
+                }
+            }
+            double[] rowY = new double[maxY + 1];
+            double y = 0.0;
+            for (int r = 0; r <= maxY; r++) {
+                rowY[r] = y;
+                y += rowHeights[r];
+                if (r < maxY) {
+                    y += ITEM_GAP;
+                }
             }
             List<Placement> placements = new ArrayList<>();
-            double x = 0.0;
-            for (int l = 0; l < layerCount; l++) {
-                double y = (maxHeight - layerHeights[l]) / 2.0;
-                for (int idx : layers.get(l)) {
-                    ItemLayout item = items.get(idx);
-                    double itemX = x + (layerWidths[l] - item.naturalWidth) / 2.0;
-                    placements.add(new Placement(item, itemX, y, item.naturalWidth, item.naturalHeight));
-                    y += item.naturalHeight + ITEM_GAP;
+            for (CellPlan cell : cells) {
+                double cellX = columnX[cell.xRank()] + (columnWidths[cell.xRank()] - cell.width()) / 2.0;
+                double itemY = rowY[cell.yRank()];
+                for (int local : cell.locals()) {
+                    ItemLayout item = items.get(componentIndices.get(local));
+                    double itemX = cellX + (cell.width() - item.naturalWidth) / 2.0;
+                    placements.add(new Placement(item, itemX, itemY, item.naturalWidth, item.naturalHeight));
+                    itemY += item.naturalHeight + ITEM_GAP;
                 }
-                x += layerWidths[l] + LAYER_GAP;
             }
-            double width = x - LAYER_GAP;
-            return new ComponentPlan(width, maxHeight, placements);
+            return new ComponentPlan(x, y, placements);
+        }
+
+        private static long cellKey(int x, int y) {
+            return ((long) x << 32) | (Integer.toUnsignedLong(y));
+        }
+
+        private static int horizontalHint(ArchitectureSide sourceSide, ArchitectureSide targetSide) {
+            int source = switch (sourceSide) {
+                case RIGHT -> 1;
+                case LEFT -> -1;
+                default -> 0;
+            };
+            int target = switch (targetSide) {
+                case LEFT -> 1;
+                case RIGHT -> -1;
+                default -> 0;
+            };
+            return source != 0 ? source : target;
+        }
+
+        private static int verticalHint(ArchitectureSide sourceSide, ArchitectureSide targetSide) {
+            int source = switch (sourceSide) {
+                case BOTTOM -> 1;
+                case TOP -> -1;
+                default -> 0;
+            };
+            int target = switch (targetSide) {
+                case TOP -> 1;
+                case BOTTOM -> -1;
+                default -> 0;
+            };
+            return source != 0 ? source : target;
+        }
+
+        private static int[] axisRanks(int n, List<ScopeEdge> edges, DisjointSet sets, boolean horizontal) {
+            int[] rootToGroup = new int[n];
+            for (int i = 0; i < n; i++) {
+                rootToGroup[i] = -1;
+            }
+            int[] groupOfItem = new int[n];
+            int groupCount = 0;
+            for (int i = 0; i < n; i++) {
+                int root = sets.find(i);
+                if (rootToGroup[root] < 0) {
+                    rootToGroup[root] = groupCount++;
+                }
+                groupOfItem[i] = rootToGroup[root];
+            }
+            List<List<Integer>> adjacency = new ArrayList<>(groupCount);
+            for (int i = 0; i < groupCount; i++) {
+                adjacency.add(new ArrayList<>());
+            }
+            int[] indegree = new int[groupCount];
+            for (ScopeEdge edge : edges) {
+                int hint = horizontal ? edge.horizontalHint() : edge.verticalHint();
+                if (hint == 0) {
+                    continue;
+                }
+                int from;
+                int to;
+                if (hint > 0) {
+                    from = groupOfItem[edge.sourceIndex()];
+                    to = groupOfItem[edge.targetIndex()];
+                } else {
+                    from = groupOfItem[edge.targetIndex()];
+                    to = groupOfItem[edge.sourceIndex()];
+                }
+                if (from == to) {
+                    continue;
+                }
+                adjacency.get(from).add(to);
+                indegree[to]++;
+            }
+            int[] groupRanks = longestPathRanks(groupCount, adjacency, indegree);
+            int[] itemRanks = new int[n];
+            for (int i = 0; i < n; i++) {
+                itemRanks[i] = groupRanks[groupOfItem[i]];
+            }
+            return itemRanks;
+        }
+
+        private static int[] longestPathRanks(int nodeCount, List<List<Integer>> adjacency, int[] indegree) {
+            int[] degree = new int[nodeCount];
+            int[] rank = new int[nodeCount];
+            boolean[] done = new boolean[nodeCount];
+            PriorityQueue<Integer> ready = new PriorityQueue<>();
+            for (int i = 0; i < nodeCount; i++) {
+                degree[i] = indegree[i];
+                if (degree[i] == 0) {
+                    ready.add(i);
+                }
+            }
+            int processed = 0;
+            while (processed < nodeCount) {
+                if (ready.isEmpty()) {
+                    for (int i = 0; i < nodeCount; i++) {
+                        if (!done[i]) {
+                            degree[i] = 0;
+                            ready.add(i);
+                            break;
+                        }
+                    }
+                }
+                Integer current = ready.poll();
+                if (current == null || done[current]) {
+                    continue;
+                }
+                done[current] = true;
+                processed++;
+                for (int next : adjacency.get(current)) {
+                    if (!done[next]) {
+                        rank[next] = Math.max(rank[next], rank[current] + 1);
+                        degree[next]--;
+                        if (degree[next] == 0) {
+                            ready.add(next);
+                        }
+                    }
+                }
+            }
+            return rank;
+        }
+
+        private static int[] compressRanks(int[] ranks) {
+            int max = 0;
+            for (int rank : ranks) {
+                max = Math.max(max, rank);
+            }
+            boolean[] present = new boolean[max + 1];
+            for (int rank : ranks) {
+                present[rank] = true;
+            }
+            int[] mapping = new int[max + 1];
+            int next = 0;
+            for (int rank = 0; rank <= max; rank++) {
+                if (present[rank]) {
+                    mapping[rank] = next++;
+                }
+            }
+            int[] compressed = new int[ranks.length];
+            for (int i = 0; i < ranks.length; i++) {
+                compressed[i] = mapping[ranks[i]];
+            }
+            return compressed;
+        }
+
+        private record CellPlan(int xRank, int yRank, List<Integer> locals, double width, double height) {
         }
 
         private void placeScope(ScopePlan plan, double originX, double originY) {
@@ -478,12 +712,17 @@ public final class ArchitectureLayout {
                 item.rect = rect;
                 if (item.isGroup()) {
                     item.boxRect = rect;
+                    item.headerRect = new Rect(rect.x() + GROUP_PAD, rect.y() + GROUP_TOP,
+                            GROUP_HEADER_ICON + GROUP_HEADER_GAP + item.titleBlock.width(), item.headerHeight);
                     placeScope(item.scopePlan, rect.x() + item.contentOffsetX, rect.y() + item.contentOffsetY);
                 } else if (item.isJunction()) {
                     item.boxRect = rect;
                 } else {
                     double boxX = rect.x() + (rect.width() - SERVICE_BOX) / 2.0;
                     item.boxRect = new Rect(boxX, rect.y(), SERVICE_BOX, SERVICE_BOX);
+                    item.labelRect = new Rect(item.boxRect.centerX() - item.titleBlock.width() / 2.0,
+                            item.boxRect.bottom() + SERVICE_LABEL_GAP,
+                            item.titleBlock.width(), item.titleBlock.height());
                 }
             }
         }
@@ -535,8 +774,8 @@ public final class ArchitectureLayout {
                 refs.sort((a, b) -> {
                     ItemLayout otherA = a.source ? a.edge.targetItem : a.edge.sourceItem;
                     ItemLayout otherB = b.source ? b.edge.targetItem : b.edge.sourceItem;
-                    double coordA = verticalSide ? otherA.rect.centerY() : otherA.rect.centerX();
-                    double coordB = verticalSide ? otherB.rect.centerY() : otherB.rect.centerX();
+                    double coordA = verticalSide ? otherA.boxRect.centerY() : otherA.boxRect.centerX();
+                    double coordB = verticalSide ? otherB.boxRect.centerY() : otherB.boxRect.centerX();
                     int cmp = Double.compare(coordA, coordB);
                     if (cmp != 0) {
                         return cmp;
@@ -561,16 +800,40 @@ public final class ArchitectureLayout {
                     }
                 }
             }
+            List<Rect> baseObstacles = new ArrayList<>();
+            for (ItemLayout item : nodeItems.values()) {
+                if (item.isService()) {
+                    baseObstacles.add(item.boxRect);
+                    baseObstacles.add(item.labelRect);
+                } else if (item.isJunction()) {
+                    baseObstacles.add(item.boxRect);
+                }
+            }
+            List<Rect> groupRects = new ArrayList<>();
+            for (ItemLayout item : groupItems.values()) {
+                baseObstacles.add(item.headerRect);
+                groupRects.add(item.rect);
+            }
             for (EdgeLayout edge : edges) {
                 edge.sourcePort = portPoint(edge.sourceItem.boxRect, edge.sourceSide, edge.sourceFraction,
                         edge.sourceJunction);
                 edge.targetPort = portPoint(edge.targetItem.boxRect, edge.targetSide, edge.targetFraction,
                         edge.targetJunction);
-                Rect sourceObstacle = edge.edge.sourceGroup() ? null : edge.sourceItem.boxRect;
-                Rect targetObstacle = edge.edge.targetGroup() ? null : edge.targetItem.boxRect;
-                List<Pt> centerline = ArchitectureRouter.route(edge.sourcePort, edge.sourceSide,
-                        edge.targetPort, edge.targetSide, edge.sourceItem.boxRect, edge.targetItem.boxRect,
-                        sourceObstacle, targetObstacle);
+                List<Rect> obstacles = new ArrayList<>(baseObstacles.size() + groupRects.size());
+                obstacles.addAll(baseObstacles);
+                for (Rect groupRect : groupRects) {
+                    if (!groupRect.contains(edge.sourcePort.x(), edge.sourcePort.y())
+                            && !groupRect.contains(edge.targetPort.x(), edge.targetPort.y())) {
+                        obstacles.add(groupRect);
+                    }
+                }
+                Rect sourceFrame = edge.edge.sourceGroup() ? null : edge.sourceItem.boxRect;
+                Rect targetFrame = edge.edge.targetGroup() ? null : edge.targetItem.boxRect;
+                ArchitectureRouter.Endpoint sourceEndpoint = new ArchitectureRouter.Endpoint(
+                        edge.sourcePort, edge.sourceSide, edge.sourceItem.rect, sourceFrame);
+                ArchitectureRouter.Endpoint targetEndpoint = new ArchitectureRouter.Endpoint(
+                        edge.targetPort, edge.targetSide, edge.targetItem.rect, targetFrame);
+                List<Pt> centerline = ArchitectureRouter.route(sourceEndpoint, targetEndpoint, obstacles);
                 edge.route = ArchitectureRouter.trim(centerline,
                         edge.edge.sourceArrow() ? ARROW_LENGTH : 0.0,
                         edge.edge.targetArrow() ? ARROW_LENGTH : 0.0);

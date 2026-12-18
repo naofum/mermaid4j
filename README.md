@@ -97,12 +97,12 @@ List<RenderWarning> warnings = diagram.warnings();
 
 ```powershell
 .\mvnw.cmd -q -pl mermaid4j-cli -am -DskipTests package
-$cp = "mermaid4j-cli\target\mermaid4j-cli-0.20.0-SNAPSHOT.jar;mermaid4j-core\target\mermaid4j-core-0.20.0-SNAPSHOT.jar"
-java -cp $cp io.github.naofum.mermaid4j.cli.Main diagram.mmd -o diagram.svg
-java -cp $cp io.github.naofum.mermaid4j.cli.Main diagram.mmd -o diagram.png --scale 2 --theme dark
+.\mermaid4j.bat diagram.mmd -o diagram.svg
+.\mermaid4j.bat diagram.mmd -o diagram.png --scale 2 --theme dark
 ```
 
-- Linux / macOS ではクラスパスの区切りに `:` を使います。
+- `mermaid4j.bat` はリポジトリ直下のランチャーで、`mermaid4j-cli\target` と `mermaid4j-core\target` のビルド済み jar を自動検出して CLI を実行します（先にビルドしてください）。`JAVA_HOME` が設定されていればその `java.exe` を使います。
+- Linux / macOS では同じ jar を `java -cp` で実行します（クラスパスの区切りは `:`）。
 - 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
 - オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
 - 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。

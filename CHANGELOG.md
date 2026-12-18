@@ -12,6 +12,7 @@
   - オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--scale`（PNG のみ、0.25〜4.0、既定 1.0）、`-h` / `--help`、`--version`
   - 未指定の項目はソース内設定に従う。警告は標準エラー出力へ出し、終了コードは成功 0・描画 / I/O 失敗 1・利用法エラー 2
   - 依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存は使わない。jar の `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定
+  - リポジトリ直下の Windows 用ランチャー `mermaid4j.bat`（ビルド済みの `mermaid4j-cli` / `mermaid4j-core` jar を自動検出して実行）
 - テスト・ドキュメント
   - CLI 10 テスト（`CliTest`）。既存の core 353 テスト、アダプター 6 テストは変更なし
   - `docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新

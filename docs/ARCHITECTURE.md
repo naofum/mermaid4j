@@ -555,3 +555,4 @@ Mermaid ソース（String）
 - 実行時は、指定されたオプションだけを `MermaidRenderer.Builder` に渡してレンダラーを組み立てる（未指定項目はソース内設定に従う）。入力を UTF-8 で読み、`render` と（PNG なら）`png(scale)` を成功させてから出力ファイルを 1 回で書く。描画失敗時に既存の出力ファイルを壊さない。
 - 終了コードは成功 0、I/O または描画失敗 1、利用法エラー 2。成功時は標準出力に何も出さず、警告を出現順に標準エラーへ出す。利用法エラーは `error: <message>` を標準エラーへ出す。`--help` / `--version` は標準出力へ出して 0 で終了する。
 - 引数解析に picocli などの外部依存は使わない（D-062）。CLI のテストは `CliTest` で、実際の `MermaidRenderer` と一時ディレクトリを使い、SVG / PNG の内容と寸法、オプションの反映、警告・エラー出力、終了コードを検証する。
+- リポジトリ直下の `mermaid4j.bat` は、スクリプトの場所から `mermaid4j-cli\target` と `mermaid4j-core\target` の main jar（`-sources` / `-javadoc` を除く最新のもの）を探し、`JAVA_HOME` があればその `java.exe`、なければ `PATH` の `java` で `-Djava.awt.headless=true` を付けて `Main` を起動する。jar がない場合はビルドコマンドを表示して終了コード 1 を返す。Linux / macOS では同じ jar を `java -cp` で直接実行する。

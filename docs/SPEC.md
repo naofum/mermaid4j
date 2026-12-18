@@ -1312,6 +1312,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - 公開クラス: `io.github.naofum.mermaid4j.cli.Main`（`public static void main(String[] args)`）。jar の `Main-Class` に設定する。
 - 依存: `mermaid4j-core` のみ。picocli などのサードパーティ依存や外部プロセスは使わない。
 - 引数解析・実行クラス（`Cli`、`CliArguments`）はパッケージプライベートとする。
+- リポジトリ直下の Windows 用ランチャー `mermaid4j.bat` は、`mermaid4j-cli\target` と `mermaid4j-core\target` から最新の main jar（`-sources` / `-javadoc` を除く）を探し、`JAVA_HOME` の `java.exe`（未設定なら `PATH` の `java`）で `Main` を実行する。jar が見つからない場合はビルドコマンドを標準エラー出力へ出して終了コード 1 で終了する。
 
 ### 15.2 コマンド形式
 

@@ -1,8 +1,11 @@
 # 変更履歴
 
-## 0.20.0-SNAPSHOT（開発中・未公開）
+## 0.20.0（2026-12-18）
 
-`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応を追加し、Architecture 図の見た目を改善しました。
+CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック対応を追加し、Architecture 図の見た目を改善しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: GitHub Release / タグ `0.20.0`（Maven Central への公開は行っていません。Maven Central の最新公開版は `0.2.0` です）
 
 ### 追加
 
@@ -22,7 +25,7 @@
   - 依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存は使わない。jar の `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定
   - リポジトリ直下の Windows 用ランチャー `mermaid4j.bat`（ビルド済みの `mermaid4j-cli` / `mermaid4j-core` jar を自動検出して実行）
 - テスト・ドキュメント
-  - アイコンパックのテスト 20 件（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 4 件、`ArchitectureIconPackRenderingTest` 4 件）
+  - アイコンパックのテスト 21 件（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）
   - CLI 12 テスト（`CliTest`）
   - `docs/SPEC.md`、`docs/SYNTAX.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新
 

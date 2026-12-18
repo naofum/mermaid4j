@@ -1,6 +1,6 @@
 # 性能とサイズ
 
-計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0 の RequirementDiagram、v0.12.0 の C4 図、v0.13.0 の Sankey 図）、2026-12-18（v0.14.0 の XY Chart、v0.15.0 の Radar 図・Treemap 図、v0.16.0 の Block 図、v0.17.0 の Architecture 図、v0.18.0 の Packet 図、v0.19.0 の Kanban 図、v0.20.0-SNAPSHOT の CLI）
+計測日: 2026-12-16（v0.1.0）、2026-12-17（v0.2.0 の追加図種、v0.3.0 の Gantt、v0.4.0 の Sequence P1、v0.5.0 の Flowchart P1、v0.6.0 の Mindmap、v0.7.0 の Journey、v0.8.0 の GitGraph、v0.9.0 の Timeline、v0.10.0 の QuadrantChart、v0.11.0 の RequirementDiagram、v0.12.0 の C4 図、v0.13.0 の Sankey 図）、2026-12-18（v0.14.0 の XY Chart、v0.15.0 の Radar 図・Treemap 図、v0.16.0 の Block 図、v0.17.0 の Architecture 図、v0.18.0 の Packet 図、v0.19.0 の Kanban 図、v0.20.0 の CLI・Architecture アイコンパック・枠なし拡大表示・フォールバック）
 
 ## 計測環境
 
@@ -228,17 +228,18 @@ Gantt は横長（1556×533 論理 px、2 倍 PNG で 3112×1066 px）のため 
 | `mermaid4j-md2doc4j-0.18.0.jar` | 10,299 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
 | `mermaid4j-core-0.19.0.jar` | 899,505 バイト（約 878 KiB） | Kanban 図の追加による増加。実行時依存は引き続きゼロ |
 | `mermaid4j-md2doc4j-0.19.0.jar` | 10,298 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
-| `mermaid4j-core-0.20.0-SNAPSHOT.jar` | 973,831 バイト（約 951 KiB） | Architecture のローカル Iconify JSON アイコンパックと枠なし拡大表示・フォールバック対応による増加。実行時依存は引き続きゼロ |
-| `mermaid4j-cli-0.20.0-SNAPSHOT.jar` | 21,130 バイト（約 21 KiB） | CLI 本体（`--icon-pack` を含む）。依存は core のみで、picocli などのサードパーティ依存なし。`META-INF/LICENSE` / `NOTICE` を含む |
+| `mermaid4j-core-0.20.0.jar` | 973,803 バイト（約 951 KiB） | Architecture のローカル Iconify JSON アイコンパックと枠なし拡大表示・フォールバック対応による増加。実行時依存は引き続きゼロ |
+| `mermaid4j-md2doc4j-0.20.0.jar` | 10,296 バイト（約 10 KiB） | アダプター本体のサイズはほぼ不変 |
+| `mermaid4j-cli-0.20.0.jar` | 21,102 バイト（約 21 KiB） | CLI 本体（`--icon-pack` を含む）。依存は core のみで、picocli などのサードパーティ依存なし。`META-INF/LICENSE` / `NOTICE` を含む |
 | 参考: `md2doc4j-mermaid-graaljs-0.3.1.jar` | 1,362,596 バイト | 別途 GraalJS / Truffle / ICU / Batik などの依存が必要 |
 
 ## テスト実行時間
 
 `mvn verify`（Windows、Corretto 21、ヘッドレス）での目安:
 
-- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0）、262 テスト（v0.12.0）、274 テスト（v0.13.0）、287 テスト（v0.14.0）、309 テスト（v0.15.0）、320 テスト（v0.16.0）、331 テスト（v0.17.0）、342 テスト（v0.18.0）、353 テスト（v0.19.0）、377 テスト（v0.20.0-SNAPSHOT）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
+- `mermaid4j-core`: 94 テスト（v0.1.0）、120 テスト（v0.2.0）、134 テスト（v0.3.0）、141 テスト（v0.4.0）、158 テスト（v0.5.0）、172 テスト（v0.6.0）、185 テスト（v0.7.0）、202 テスト（v0.8.0）、219 テスト（v0.9.0）、235 テスト（v0.10.0）、249 テスト（v0.11.0）、262 テスト（v0.12.0）、274 テスト（v0.13.0）、287 テスト（v0.14.0）、309 テスト（v0.15.0）、320 テスト（v0.16.0）、331 テスト（v0.17.0）、342 テスト（v0.18.0）、353 テスト（v0.19.0）、377 テスト（v0.20.0）、約 10〜20 秒（初回フォント列挙と PNG 生成を含む）
 - `mermaid4j-md2doc4j`: 6 テスト、約 5〜11 秒（docx 生成を含む）
-- `mermaid4j-cli`: 12 テスト（v0.20.0-SNAPSHOT）、約 3〜4 秒（SVG / PNG 変換と一時ファイル入出力を含む）
+- `mermaid4j-cli`: 12 テスト（v0.20.0）、約 3〜4 秒（SVG / PNG 変換と一時ファイル入出力を含む）
 
 ## 再計測の目安
 

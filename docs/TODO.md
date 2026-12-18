@@ -446,13 +446,14 @@
 | [x] | M22-01 | CLI の仕様を追記する | M21-05 | `mermaid4j-cli` の引数、入出力、オプション、終了コード、警告出力、picocli を使わない方針、テスト方針を SPEC / ARCHITECTURE / DECISIONS に定義する |
 | [x] | M22-02 | CLI モジュールとコマンドを実装する | M22-01 | 親 POM に `mermaid4j-cli` を追加し、core のみに依存させ、`Main`・引数解析・SVG / PNG 変換・オプション検証・警告・エラー出力・終了コード・jar の `Main-Class` を実装する |
 | [x] | M22-03 | CLI のテスト・ドキュメントを更新する | M22-02 | 正常系・オプション・エラー・警告・終了コード・PNG 倍率のテストを追加し、README / CHANGELOG / SPEC / ARCHITECTURE / PLAN / PERFORMANCE / TODO を更新して `verify` が通る |
-| [ ] | M22-04 | v0.20.0 を確定してリリースする | M22-03 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M22-04 | v0.20.0 を確定してリリースする | M22-03 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
 
 ### 進捗メモ（2026-12-18、CLI）
 
 - **仕様**: `docs/SPEC.md` §15・§11.2・§13.1 に `mermaid4j-cli` のコマンド形式、オプション、終了コード、警告・エラー出力、制限を追記し、`docs/ARCHITECTURE.md` §1・§11・§14 にモジュール構成と処理フローを追記し、`docs/DECISIONS.md` に D-062 を記録した。
 - **実装**: 親 POM に `mermaid4j-cli` を追加。`Main`（公開エントリーポイント）、`CliArguments`（picocli を使わない自前の引数解析・検証）、`Cli`（描画・ファイル入出力・警告・エラー・終了コード）、`maven-jar-plugin` の `Main-Class` / `Automatic-Module-Name` を実装した。コマンドは `mermaid4j <input.mmd> -o <output.svg|output.png>` で、`--theme` / `--font-family` / `--font-size` / `--background` / `--scale` / `--help` / `--version` に対応する。リポジトリ直下に Windows 用ランチャー `mermaid4j.bat` を追加し、`mermaid4j-cli\target` / `mermaid4j-core\target` のビルド済み jar を自動検出して `Main` を起動する（jar がない場合はビルドコマンドを表示して終了コード 1）。
 - **テスト・確認**: `CliTest`（10 件）を追加し、SVG / PNG 変換、PNG 倍率、オプションの反映、警告の標準エラー出力、構文エラー・未対応図種、I/O 失敗、利用法エラー、ヘルプ・バージョン表示、終了コード 0 / 1 / 2 を一時ディレクトリで検証した。`verify` 成功（core 353 テスト、アダプター 6 テスト、CLI 10 テスト）。`docs/PERFORMANCE.md` に CLI の jar サイズとテスト数を追記した。
+- **M22-04 完了**: バージョンを `0.20.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.20.0` は CLI モジュール `mermaid4j-cli` と Architecture 図のローカル Iconify JSON アイコンパック・枠なし拡大表示・フォールバックを含み、Maven Central への公開をスキップし（DECISIONS D-068）、タグ `0.20.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.21.0-SNAPSHOT`。
 
 ## バックログ（v0.4 以降）
 

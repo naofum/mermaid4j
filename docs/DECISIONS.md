@@ -428,6 +428,12 @@
 - **影響**: `ArchitectureParser` のアイコン解決、`ArchitectureLayout.renderNode`、`WarningCodes`、`ArchitectureIconPackTest` / `ArchitectureIconPackRenderingTest`、`docs/SPEC.md` §5.21・§12.2、`docs/SYNTAX.md` §21、`docs/ARCHITECTURE.md` §6.20、`docs/TODO.md`、`README.md`、`CHANGELOG.md` を更新する。既存の組み込みアイコンとゴールデン `architecture-basic.svg` は変えない。
 - **代替**: 未登録パック・不在アイコンを従来どおり構文エラーにする案。ユーザーが指定したフォールバック要件に反し、アイコンパックの一部不足で図全体が描けなくなるため却下。枠の線だけを消して背景矩形を残す案。透明背景のロゴでは背景色が残り、素材の見た目を活かせないため却下。
 
+## D-068 0.20.0 は Maven Central 公開をスキップする（決定）
+
+- **決定**: `0.20.0` はバージョン確定、タグ `0.20.0`、GitHub Release のみ行い、Maven Central（Sonatype Central Portal）へのアップロード・公開は行わない。POM のバージョンは `0.20.0` とし、リリース後は次の開発版 `0.21.0-SNAPSHOT` に進む。
+- **理由**: ユーザーの明示的な指示による。`0.3.0`〜`0.19.0` と同様に GitHub のタグとリリースノートからソース・ビルド物を利用できるようにし、Maven Central の最新公開版は `0.2.0` のままとする。
+- **影響**: README・SPEC・RELEASE に「Maven Central の最新公開版は `0.2.0`、`0.3.0`〜`0.20.0` は GitHub Release 配布」と明記する。Central 公開用の `release` プロファイルやワークフローは将来のリリース向けに残す。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

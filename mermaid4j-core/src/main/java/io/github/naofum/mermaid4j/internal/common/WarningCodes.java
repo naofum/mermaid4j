@@ -31,6 +31,7 @@ public final class WarningCodes {
     public static final String FONT_FALLBACK = "FONT_FALLBACK";
     public static final String ACTIVATION_IGNORED = "ACTIVATION_IGNORED";
     public static final String ICON_UNSUPPORTED = "ICON_UNSUPPORTED";
+    public static final String ICON_FALLBACK = "ICON_FALLBACK";
 
     private WarningCodes() {
     }

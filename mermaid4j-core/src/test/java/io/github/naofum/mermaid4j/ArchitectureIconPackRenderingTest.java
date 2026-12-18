@@ -77,8 +77,8 @@ class ArchitectureIconPackRenderingTest {
         assertThat(svg)
                 .contains(palette.nodeStroke().hex(), palette.clusterStroke().hex(), "#ff0000", "#00ff00")
                 .contains("Group", ">A<", ">B<", ">C<")
-                .doesNotContain("style=", "<style", "<use", "<defs", "linearGradient", "url(", "href=",
-                        "foreignObject", "<image", "javascript:", "data:");
+                .doesNotContain("rx=\"8\"", "style=", "<style", "<use", "<defs", "linearGradient", "url(",
+                        "href=", "foreignObject", "<image", "javascript:", "data:");
         assertThat(TestSupport.allText(TestSupport.parse(svg))).contains("Group", "A", "B", "C");
 
         MermaidRenderer darkRenderer = MermaidRenderer.builder()
@@ -92,6 +92,7 @@ class ArchitectureIconPackRenderingTest {
         ThemePalette darkPalette = Themes.of(Theme.DARK);
         assertThat(dark.svg())
                 .contains(darkPalette.nodeStroke().hex(), darkPalette.clusterStroke().hex(), "#ff0000", "#00ff00")
+                .doesNotContain("rx=\"8\"")
                 .isNotEqualTo(svg);
         TestSupport.assertPng(dark.png(1.0), dark.width(), dark.height());
 
@@ -162,7 +163,7 @@ class ArchitectureIconPackRenderingTest {
     }
 
     @Test
-    void reportsUnknownIconsBrokenBodiesAndInvalidReferencesWithLocations() throws Exception {
+    void fallsBackToFramedDefaultIconsForUnknownPacksAndIcons() throws Exception {
         String pack = """
                 {
                   "prefix": "demo",
@@ -176,16 +177,56 @@ class ArchitectureIconPackRenderingTest {
                 .fontFamily("sans-serif")
                 .iconPack(pack)
                 .build();
-        assertParseError(renderer, "architecture\nservice a(nope:box)[A]\n", 2, 1,
-                "Unknown architecture icon pack: nope");
-        assertParseError(renderer, "architecture\nservice a(demo:missing)[A]\n", 2, 1,
-                "Unknown architecture icon 'missing' in icon pack 'demo'");
+        MermaidRenderer defaults = MermaidRenderer.builder().fontFamily("sans-serif").build();
+
+        MermaidDiagram unknownPack = renderer.render("architecture\nservice a(nope:box)[A]\n");
+        assertThat(unknownPack.warnings()).hasSize(1);
+        assertThat(unknownPack.warnings().get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(unknownPack.warnings().get(0).line()).isEqualTo(2);
+        assertThat(unknownPack.warnings().get(0).column()).isEqualTo(1);
+        assertThat(unknownPack.warnings().get(0).message())
+                .isEqualTo("Unknown architecture icon pack: nope; using default server icon");
+        TestSupport.assertCompatibleSvg(unknownPack);
+        assertThat(unknownPack.svg()).contains("rx=\"8\"");
+        assertThat(unknownPack.svg())
+                .isEqualTo(defaults.render("architecture\nservice a(server)[A]\n").svg());
+
+        MermaidDiagram unknownIcon = renderer.render("architecture\nservice b(demo:missing)[B]\n");
+        assertThat(unknownIcon.warnings()).hasSize(1);
+        assertThat(unknownIcon.warnings().get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(unknownIcon.warnings().get(0).line()).isEqualTo(2);
+        assertThat(unknownIcon.warnings().get(0).column()).isEqualTo(1);
+        assertThat(unknownIcon.warnings().get(0).message())
+                .isEqualTo("Unknown architecture icon 'missing' in icon pack 'demo'; using default server icon");
+        TestSupport.assertCompatibleSvg(unknownIcon);
+        assertThat(unknownIcon.svg()).contains("rx=\"8\"");
+        assertThat(unknownIcon.svg())
+                .isEqualTo(defaults.render("architecture\nservice b(server)[B]\n").svg());
+
+        MermaidDiagram unknownGroup = renderer.render("architecture\ngroup g(other:box)[G]\n");
+        assertThat(unknownGroup.warnings()).hasSize(1);
+        assertThat(unknownGroup.warnings().get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(unknownGroup.warnings().get(0).line()).isEqualTo(2);
+        assertThat(unknownGroup.warnings().get(0).message())
+                .isEqualTo("Unknown architecture icon pack: other; using default cloud icon");
+        TestSupport.assertCompatibleSvg(unknownGroup);
+        assertThat(unknownGroup.svg())
+                .isEqualTo(defaults.render("architecture\ngroup g(cloud)[G]\n").svg());
+
+        MermaidDiagram noPack = MermaidRenderer.create().render("architecture\nservice a(demo:box)[A]\n");
+        assertThat(noPack.warnings()).hasSize(1);
+        assertThat(noPack.warnings().get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(noPack.warnings().get(0).line()).isEqualTo(2);
+        assertThat(noPack.warnings().get(0).message())
+                .isEqualTo("Unknown architecture icon pack: demo; using default server icon");
+        TestSupport.assertCompatibleSvg(noPack);
+        assertThat(noPack.svg()).contains("rx=\"8\"");
+        TestSupport.assertPng(noPack.png(1.0), noPack.width(), noPack.height());
+
         assertParseError(renderer, "architecture\n  service a(demo:)[A]\n", 2, 3,
                 "Invalid architecture icon reference: demo:");
         assertParseError(renderer, "architecture\ngroup g\nservice a(demo:broken)[A]\n", 3, 1,
                 "Invalid architecture icon 'demo:broken'");
-        assertParseError(MermaidRenderer.create(), "architecture\nservice a(demo:box)[A]\n", 2, 1,
-                "Unknown architecture icon pack: demo");
 
         // An unused malformed icon body does not prevent rendering diagrams that do not reference it.
         MermaidDiagram flow = renderer.render("flowchart LR\n  A --> B\n");
@@ -194,6 +235,7 @@ class ArchitectureIconPackRenderingTest {
         MermaidDiagram architecture = renderer.render("architecture\nservice a(demo:box)[A]\n");
         assertThat(architecture.warnings()).isEmpty();
         TestSupport.assertCompatibleSvg(architecture);
+        assertThat(architecture.svg()).doesNotContain("rx=\"8\"");
     }
 
     private static void assertParseError(MermaidRenderer renderer, String source, int line, int column,
@@ -249,9 +291,13 @@ class ArchitectureIconPackRenderingTest {
         assertThat(combined.warnings()).isEmpty();
         TestSupport.assertCompatibleSvg(combined);
         assertThat(combined.svg()).contains("#abcdef");
-        assertThatThrownBy(() -> first.render(mixed))
-                .isInstanceOf(MermaidParseException.class)
-                .hasMessageContaining("Unknown architecture icon pack: beta");
+        MermaidDiagram firstMixed = first.render(mixed);
+        assertThat(firstMixed.warnings()).hasSize(1);
+        assertThat(firstMixed.warnings().get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(firstMixed.warnings().get(0).message())
+                .isEqualTo("Unknown architecture icon pack: beta; using default server icon");
+        assertThat(firstMixed.svg()).doesNotContain("#abcdef").contains("rx=\"8\"");
+        TestSupport.assertCompatibleSvg(firstMixed);
         TestSupport.assertCompatibleSvg(first.render("architecture\nservice a(alpha:a)[A]\n"));
 
         // Packs do not alter diagrams that do not use them.

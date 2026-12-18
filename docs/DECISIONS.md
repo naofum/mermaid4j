@@ -420,6 +420,14 @@
 - **影響**: `internal.icon` パッケージと `ArchitectureIconSpec` を追加し、`MermaidRenderer.Builder.iconPack`、`RenderContext`、`ArchitectureParser`、`ArchitectureLayout`、CLI の `--icon-pack` を更新する。`docs/SPEC.md` §3.2・§5.21・§11.5・§12.2・§15、`docs/SYNTAX.md` §21、`docs/ARCHITECTURE.md`、`docs/TODO.md`、`README.md`、`CHANGELOG.md` を更新する。既存の組み込みアイコンの描画とゴールデン SVG は変えない。
 - **制限**: 回転・反転、`<use>`、クリップパス、マスク、フィルター、外部参照、埋め込み画像は対応しない。未対応機能を含むアイコンは警告して一部を省略または単色近似するため、元の SVG と見た目が一致しない場合がある。アイコン素材のライセンス・商標（AWS などのブランドアイコンを含む）は利用者が確認する。
 
+## D-067 アイコンパックのサービスアイコンは枠を消して 64×64 px に拡大し、未解決時は枠付きの組み込み既定アイコンへフォールバックする（決定）
+
+- **決定**: サービスのアイコンが外部アイコンパック由来（`ArchitectureIconSpec.isBuiltin() == false`）の場合、サービスカードの枠矩形（角丸 8 px、`nodeFill` / `nodeStroke` の `RectNode`）を描かず、`IconGraphic.render` でアイコンを `SERVICE_BOX` と同じ `64×64 px` の `boxRect` いっぱいにアスペクト比を保って中央揃えで描く。名称は従来どおり `boxRect.bottom() + 4 px` に中央揃えで置き、フットプリント・ポート・ルーティングの障害物は `boxRect` のまま変更しない。グループヘッダーの外部アイコンはヘッダーに枠がないため従来の `18×18 px` のままとする。
+- **フォールバック**: 外部参照 `prefix:name` の `prefix` が `RenderContext.iconPacks()` に存在しない場合、またはパックに `name` が存在しない場合は、宣言の行・列を持つ `ICON_FALLBACK` 警告を出し、グループは組み込み `cloud`、サービスは組み込み `server` へフォールバックする。フォールバックした既定アイコンは通常の組み込みアイコンとして、サービスでは `64×64 px` の枠と中央 `32×32 px` のアイコンで描画する。形式不正な参照、未知の組み込みアイコン名、見つかったアイコンの不正な SVG ボディは引き続き行・列付きの `MermaidParseException` にする。
+- **理由**: AWS などのアイコンパック素材は背景込みの正方形ロゴが多く、既存の枠と中央 32 px 表示ではロゴが小さく枠が二重に見える。枠を消して 64 px に拡大すると素材をそのまま活かせる。アイコンが見つからない場合に描画全体を止めず、枠付きの既定アイコンで図を読めるようにし、組み込みの見た目を維持する。
+- **影響**: `ArchitectureParser` のアイコン解決、`ArchitectureLayout.renderNode`、`WarningCodes`、`ArchitectureIconPackTest` / `ArchitectureIconPackRenderingTest`、`docs/SPEC.md` §5.21・§12.2、`docs/SYNTAX.md` §21、`docs/ARCHITECTURE.md` §6.20、`docs/TODO.md`、`README.md`、`CHANGELOG.md` を更新する。既存の組み込みアイコンとゴールデン `architecture-basic.svg` は変えない。
+- **代替**: 未登録パック・不在アイコンを従来どおり構文エラーにする案。ユーザーが指定したフォールバック要件に反し、アイコンパックの一部不足で図全体が描けなくなるため却下。枠の線だけを消して背景矩形を残す案。透明背景のロゴでは背景色が残り、素材の見た目を活かせないため却下。
+
 ## D-028 Sequence P1 の背景・ライフサイクル・矢印は入力の P0 出力を変えずに追加する（決定）
 
 - **決定**: `box` と `rect` の背景は、どちらも存在する場合だけ既存のフレーム・ライフラインより背面に挿入する。`box` のタイトル帯はタイトルがある場合だけ確保し、`box` は参加者宣言のみを内包する。`create` は直後のメッセージの送信先に限り、生成位置に参加者ボックスを描き、そのメッセージはボックスの端で止める。`destroy` はライフラインを X 印で終端し、下端ヘッダーと後の参照をなくす。`autonumber` の開始値・増分は小数 2 桁までの有限値とし、`BigDecimal` で計算して末尾 0 を除いた文字列で表示する。`rect` / `box` の色は `ColorParser` の安全な許可範囲だけを使う。

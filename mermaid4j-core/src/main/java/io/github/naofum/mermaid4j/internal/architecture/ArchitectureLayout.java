@@ -934,11 +934,16 @@ public final class ArchitectureLayout {
             }
             List<SceneNode> nodes = new ArrayList<>();
             Rect box = item.boxRect;
-            nodes.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), SERVICE_RADIUS,
-                    nodeFill, nodeStroke));
-            Rect iconBox = new Rect(box.centerX() - SERVICE_ICON / 2.0, box.centerY() - SERVICE_ICON / 2.0,
-                    SERVICE_ICON, SERVICE_ICON);
-            appendIcon(nodes, item.node.icon(), iconBox, palette.nodeStroke());
+            boolean externalIcon = item.node.icon() != null && !item.node.icon().isBuiltin();
+            if (externalIcon) {
+                appendIcon(nodes, item.node.icon(), box, palette.nodeStroke());
+            } else {
+                nodes.add(RectNode.rounded(box.x(), box.y(), box.width(), box.height(), SERVICE_RADIUS,
+                        nodeFill, nodeStroke));
+                Rect iconBox = new Rect(box.centerX() - SERVICE_ICON / 2.0, box.centerY() - SERVICE_ICON / 2.0,
+                        SERVICE_ICON, SERVICE_ICON);
+                appendIcon(nodes, item.node.icon(), iconBox, palette.nodeStroke());
+            }
             double labelTop = box.bottom() + SERVICE_LABEL_GAP;
             nodes.add(TextNode.fromBlock(box.centerX(), labelTop, Anchor.MIDDLE, item.titleBlock,
                     baseFont, fontFamily, nodeText));

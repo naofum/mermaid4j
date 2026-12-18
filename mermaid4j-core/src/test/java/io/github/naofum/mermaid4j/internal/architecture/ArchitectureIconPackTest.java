@@ -28,6 +28,7 @@ import io.github.naofum.mermaid4j.internal.icon.IconPack;
 import io.github.naofum.mermaid4j.internal.icon.IconifyJsonParser;
 import io.github.naofum.mermaid4j.internal.preprocess.PreprocessedSource;
 import io.github.naofum.mermaid4j.internal.preprocess.SourcePreprocessor;
+import io.github.naofum.mermaid4j.internal.scene.Anchor;
 import io.github.naofum.mermaid4j.internal.scene.DiagramLayout;
 import io.github.naofum.mermaid4j.internal.scene.Group;
 import io.github.naofum.mermaid4j.internal.scene.PathNode;
@@ -56,7 +57,7 @@ class ArchitectureIconPackTest {
               "width": 24,
               "height": 24,
               "icons": {
-                "box": {"body": "<rect x='4' y='4' width='16' height='16' fill='currentColor'/>"},
+                "box": {"body": "<rect x='0' y='0' width='24' height='24' fill='currentColor'/>"},
                 "colored": {"body": "<path d='M2 2h20v20H2z' fill='#ff0000' stroke='#00ff00' stroke-width='2'/>"},
                 "warn": {"body": "<path d='M2 2h20v20H2z' style='fill:red'/><use href='#x'/>"},
                 "broken": {"body": "<path d='M0 0 L'/>"}
@@ -123,14 +124,43 @@ class ArchitectureIconPackTest {
     }
 
     @Test
-    void parserReportsUnknownMalformedAndBrokenIconsWithLines() {
+    void parserFallsBackForUnknownPacksAndIconsAndRejectsBrokenDefinitions() {
         Map<String, IconPack> packs = Map.of("demo", IconifyJsonParser.parse(PACK));
-        assertParseError("architecture\nservice a(demo:missing)[A]\n", packs, 2,
-                "Unknown architecture icon 'missing' in icon pack 'demo'");
-        assertParseError("architecture\nservice a(other:box)[A]\n", packs, 2,
-                "Unknown architecture icon pack: other");
-        assertParseError("architecture\nservice a(demo:box)[A]\n", Map.of(), 2,
-                "Unknown architecture icon pack: demo");
+        List<RenderWarning> warnings = new ArrayList<>();
+        RenderContext ctx = ctx(warnings, packs);
+        ArchitectureModel model = parse("""
+                architecture
+                service a(other:box)[A]
+                group g(demo:missing)[G]
+                """, ctx);
+        ArchitectureNode fallbackService = model.nodes().get(0);
+        assertThat(fallbackService.icon().isBuiltin()).isTrue();
+        assertThat(fallbackService.icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
+        assertThat(fallbackService.icon().reference()).isEqualTo("server");
+        ArchitectureGroup fallbackGroup = model.groups().get(0);
+        assertThat(fallbackGroup.icon().isBuiltin()).isTrue();
+        assertThat(fallbackGroup.icon().builtin()).isEqualTo(ArchitectureIcon.CLOUD);
+        assertThat(warnings).hasSize(2);
+        assertThat(warnings.get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(warnings.get(0).line()).isEqualTo(2);
+        assertThat(warnings.get(0).column()).isEqualTo(1);
+        assertThat(warnings.get(0).message())
+                .isEqualTo("Unknown architecture icon pack: other; using default server icon");
+        assertThat(warnings.get(1).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(warnings.get(1).line()).isEqualTo(3);
+        assertThat(warnings.get(1).column()).isEqualTo(1);
+        assertThat(warnings.get(1).message())
+                .isEqualTo("Unknown architecture icon 'missing' in icon pack 'demo'; using default cloud icon");
+
+        List<RenderWarning> emptyWarnings = new ArrayList<>();
+        ArchitectureModel unloaded = parse("architecture\nservice a(demo:box)[A]\n", ctx(emptyWarnings, Map.of()));
+        assertThat(unloaded.nodes().get(0).icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
+        assertThat(emptyWarnings).hasSize(1);
+        assertThat(emptyWarnings.get(0).code()).isEqualTo(WarningCodes.ICON_FALLBACK);
+        assertThat(emptyWarnings.get(0).line()).isEqualTo(2);
+        assertThat(emptyWarnings.get(0).message())
+                .isEqualTo("Unknown architecture icon pack: demo; using default server icon");
+
         for (String raw : List.of("demo:", ":box", "demo:bo:x", "demo:bad/name", "demo:box*")) {
             assertParseError("architecture\nservice a(" + raw + ")[A]\n", packs, 2,
                     "Invalid architecture icon reference");
@@ -173,7 +203,7 @@ class ArchitectureIconPackTest {
     }
 
     @Test
-    void layoutDrawsExternalIconsInsideCardsAndGroupHeaders() {
+    void layoutDrawsFramelessEnlargedExternalServiceIconsAndHeaderIcons() {
         IconPack pack = IconifyJsonParser.parse(PACK);
         List<RenderWarning> warnings = new ArrayList<>();
         RenderContext ctx = ctx(warnings, Map.of("demo", pack));
@@ -188,8 +218,9 @@ class ArchitectureIconPackTest {
 
         ThemePalette palette = Themes.of(Theme.DEFAULT);
         List<RectNode> cards = new ArrayList<>();
-        List<PathNode> cardIcons = new ArrayList<>();
         List<PathNode> headerIcons = new ArrayList<>();
+        List<PathNode> serviceIcons = new ArrayList<>();
+        List<TextNode> serviceLabels = new ArrayList<>();
         Rect groupContainer = null;
         for (SceneNode node : layout.nodes()) {
             if (!(node instanceof Group group)) {
@@ -198,7 +229,7 @@ class ArchitectureIconPackTest {
             RectNode card = null;
             RectNode container = null;
             PathNode path = null;
-            boolean hasText = false;
+            TextNode text = null;
             for (SceneNode child : group.children()) {
                 if (child instanceof RectNode rect) {
                     if (rect.rx() == 8.0 && rect.ry() == 8.0) {
@@ -208,66 +239,152 @@ class ArchitectureIconPackTest {
                     }
                 } else if (child instanceof PathNode pathNode) {
                     path = pathNode;
-                } else if (child instanceof TextNode) {
-                    hasText = true;
+                } else if (child instanceof TextNode textNode) {
+                    text = textNode;
                 }
             }
             if (card != null) {
                 cards.add(card);
-                if (path != null) {
-                    cardIcons.add(path);
-                }
             } else if (container != null) {
                 groupContainer = new Rect(container.x(), container.y(), container.width(), container.height());
-            } else if (hasText && path != null) {
-                headerIcons.add(path);
+            } else if (path != null && text != null) {
+                SceneBounds.Bounds bounds = SceneBounds.ofPath(path.path());
+                if (bounds.width() <= 18.0 + 1e-6) {
+                    headerIcons.add(path);
+                } else {
+                    serviceIcons.add(path);
+                    serviceLabels.add(text);
+                }
             }
         }
-        assertThat(cards).hasSize(2);
-        assertThat(cardIcons).hasSize(2);
+        assertThat(cards).as("external service icons have no frame").isEmpty();
         assertThat(headerIcons).hasSize(1);
+        assertThat(serviceIcons).hasSize(2);
+        assertThat(serviceLabels).hasSize(2);
         assertThat(groupContainer).isNotNull();
 
         PathNode headerIcon = headerIcons.get(0);
         assertThat(headerIcon.fill().color().hex()).isEqualTo(palette.clusterStroke().hex());
         assertThat(headerIcon.stroke()).isNull();
         SceneBounds.Bounds headerBounds = SceneBounds.ofPath(headerIcon.path());
-        assertThat(headerBounds.width()).isCloseTo(12.0, offset(1e-6));
-        assertThat(headerBounds.height()).isCloseTo(12.0, offset(1e-6));
+        assertThat(headerBounds.width()).isCloseTo(18.0, offset(1e-6));
+        assertThat(headerBounds.height()).isCloseTo(18.0, offset(1e-6));
         assertThat(headerBounds.minX()).isGreaterThanOrEqualTo(groupContainer.x() - 1e-6);
         assertThat(headerBounds.minY()).isGreaterThanOrEqualTo(groupContainer.y() - 1e-6);
         assertThat(headerBounds.maxX()).isLessThanOrEqualTo(groupContainer.right() + 1e-6);
         assertThat(headerBounds.maxY()).isLessThanOrEqualTo(groupContainer.bottom() + 1e-6);
 
-        PathNode boxIcon = cardIcons.stream()
+        PathNode boxIcon = serviceIcons.stream()
                 .filter(p -> p.fill() != null && p.fill().color().hex().equals(palette.nodeStroke().hex()))
                 .findFirst().orElseThrow();
-        PathNode coloredIcon = cardIcons.stream()
+        PathNode coloredIcon = serviceIcons.stream()
                 .filter(p -> p.fill() != null && p.fill().color().hex().equals("#ff0000"))
                 .findFirst().orElseThrow();
         assertThat(boxIcon.stroke()).isNull();
         SceneBounds.Bounds boxBounds = SceneBounds.ofPath(boxIcon.path());
-        assertThat(boxBounds.width()).isCloseTo(16.0 / 24.0 * 32.0, offset(1e-6));
-        assertThat(boxBounds.height()).isCloseTo(16.0 / 24.0 * 32.0, offset(1e-6));
+        assertThat(boxBounds.width()).isCloseTo(64.0, offset(1e-6));
+        assertThat(boxBounds.height()).isCloseTo(64.0, offset(1e-6));
         assertThat(coloredIcon.stroke()).isNotNull();
         assertThat(coloredIcon.stroke().color().hex()).isEqualTo("#00ff00");
-        assertThat(coloredIcon.stroke().width()).isCloseTo(2.0 * (32.0 / 24.0), offset(1e-6));
+        assertThat(coloredIcon.stroke().width()).isCloseTo(2.0 * (64.0 / 24.0), offset(1e-6));
         SceneBounds.Bounds coloredBounds = SceneBounds.ofPath(coloredIcon.path());
-        assertThat(coloredBounds.width()).isCloseTo(20.0 / 24.0 * 32.0, offset(1e-6));
-        assertThat(coloredBounds.height()).isCloseTo(20.0 / 24.0 * 32.0, offset(1e-6));
+        assertThat(coloredBounds.width()).isCloseTo(20.0 / 24.0 * 64.0, offset(1e-6));
+        assertThat(coloredBounds.height()).isCloseTo(20.0 / 24.0 * 64.0, offset(1e-6));
 
-        for (PathNode icon : cardIcons) {
+        for (PathNode icon : serviceIcons) {
             SceneBounds.Bounds bounds = SceneBounds.ofPath(icon.path());
             double centerX = (bounds.minX() + bounds.maxX()) / 2.0;
             double centerY = (bounds.minY() + bounds.maxY()) / 2.0;
-            RectNode matchingCard = cards.stream()
-                    .filter(card -> Math.abs(centerX - (card.x() + card.width() / 2.0)) < 1e-6
-                            && Math.abs(centerY - (card.y() + card.height() / 2.0)) < 1e-6)
+            TextNode label = serviceLabels.stream()
+                    .filter(text -> Math.abs(text.anchorX() - centerX) < 1e-6)
                     .findFirst().orElseThrow();
-            assertThat(bounds.minX()).isGreaterThanOrEqualTo(matchingCard.x() - 1e-6);
-            assertThat(bounds.minY()).isGreaterThanOrEqualTo(matchingCard.y() - 1e-6);
-            assertThat(bounds.maxX()).isLessThanOrEqualTo(matchingCard.x() + matchingCard.width() + 1e-6);
-            assertThat(bounds.maxY()).isLessThanOrEqualTo(matchingCard.y() + matchingCard.height() + 1e-6);
+            assertThat(label.anchor()).isEqualTo(Anchor.MIDDLE);
+            assertThat(label.lines().get(0).baselineY()).isGreaterThan(centerY + 32.0);
+            assertThat(bounds.width()).isLessThanOrEqualTo(64.0 + 1e-6);
+            assertThat(bounds.height()).isLessThanOrEqualTo(64.0 + 1e-6);
         }
+    }
+
+    @Test
+    void layoutKeepsFramesForFallbackDefaultIcons() {
+        IconPack pack = IconifyJsonParser.parse(PACK);
+        List<RenderWarning> warnings = new ArrayList<>();
+        RenderContext ctx = ctx(warnings, Map.of("demo", pack));
+        ArchitectureModel model = parse("""
+                architecture
+                group g(demo:missing)[G]
+                service a(other:icon)[A] in g
+                """, ctx);
+        assertThat(model.groups().get(0).icon().builtin()).isEqualTo(ArchitectureIcon.CLOUD);
+        assertThat(model.nodes().get(0).icon().builtin()).isEqualTo(ArchitectureIcon.SERVER);
+        assertThat(warnings).extracting(RenderWarning::code)
+                .containsExactly(WarningCodes.ICON_FALLBACK, WarningCodes.ICON_FALLBACK);
+
+        DiagramLayout layout = ArchitectureLayout.layout(model, ctx);
+        ThemePalette palette = Themes.of(Theme.DEFAULT);
+        List<RectNode> cards = new ArrayList<>();
+        List<PathNode> headerIcons = new ArrayList<>();
+        Rect groupContainer = null;
+        List<SceneNode> serviceIconNodes = new ArrayList<>();
+        for (SceneNode node : layout.nodes()) {
+            if (!(node instanceof Group group)) {
+                continue;
+            }
+            RectNode card = null;
+            RectNode container = null;
+            PathNode headerPath = null;
+            boolean hasText = false;
+            for (SceneNode child : group.children()) {
+                if (child instanceof RectNode rect) {
+                    if (rect.rx() == 8.0 && rect.ry() == 8.0) {
+                        card = rect;
+                    } else if (rect.rx() == 10.0 && rect.ry() == 10.0) {
+                        container = rect;
+                    }
+                } else if (child instanceof PathNode path) {
+                    headerPath = path;
+                } else if (child instanceof TextNode) {
+                    hasText = true;
+                }
+            }
+            if (card != null) {
+                cards.add(card);
+                for (SceneNode child : group.children()) {
+                    if (child != card && !(child instanceof TextNode)) {
+                        serviceIconNodes.add(child);
+                    }
+                }
+            } else if (container != null) {
+                groupContainer = new Rect(container.x(), container.y(), container.width(), container.height());
+            } else if (hasText && headerPath != null) {
+                headerIcons.add(headerPath);
+            }
+        }
+        assertThat(cards).hasSize(1);
+        assertThat(headerIcons).hasSize(1);
+        assertThat(groupContainer).isNotNull();
+        RectNode card = cards.get(0);
+        assertThat(card.width()).isCloseTo(64.0, offset(1e-6));
+        assertThat(card.height()).isCloseTo(64.0, offset(1e-6));
+        assertThat(card.fill().color().hex()).isEqualTo(palette.nodeFill().hex());
+        assertThat(card.stroke().color().hex()).isEqualTo(palette.nodeStroke().hex());
+        assertThat(serviceIconNodes).isNotEmpty();
+        SceneBounds.Bounds iconBounds = SceneBounds.ofAll(serviceIconNodes);
+        assertThat(iconBounds.width()).isLessThanOrEqualTo(32.0 + 1e-6);
+        assertThat(iconBounds.height()).isLessThanOrEqualTo(32.0 + 1e-6);
+        assertThat(iconBounds.minX()).isGreaterThanOrEqualTo(card.x() - 1e-6);
+        assertThat(iconBounds.minY()).isGreaterThanOrEqualTo(card.y() - 1e-6);
+        assertThat(iconBounds.maxX()).isLessThanOrEqualTo(card.x() + card.width() + 1e-6);
+        assertThat(iconBounds.maxY()).isLessThanOrEqualTo(card.y() + card.height() + 1e-6);
+
+        PathNode headerIcon = headerIcons.get(0);
+        assertThat(headerIcon.fill().color().hex()).isEqualTo(palette.clusterStroke().hex());
+        SceneBounds.Bounds headerBounds = SceneBounds.ofPath(headerIcon.path());
+        assertThat(headerBounds.width()).isLessThanOrEqualTo(18.0 + 1e-6);
+        assertThat(headerBounds.height()).isLessThanOrEqualTo(18.0 + 1e-6);
+        assertThat(headerBounds.minX()).isGreaterThanOrEqualTo(groupContainer.x() - 1e-6);
+        assertThat(headerBounds.minY()).isGreaterThanOrEqualTo(groupContainer.y() - 1e-6);
+        assertThat(headerBounds.maxX()).isLessThanOrEqualTo(groupContainer.right() + 1e-6);
+        assertThat(headerBounds.maxY()).isLessThanOrEqualTo(groupContainer.bottom() + 1e-6);
     }
 }

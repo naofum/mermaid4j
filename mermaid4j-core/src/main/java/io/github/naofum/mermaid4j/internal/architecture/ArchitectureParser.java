@@ -151,7 +151,7 @@ public final class ArchitectureParser {
             c.skipSpaces();
             ArchitectureIconSpec icon = null;
             if (!c.eof() && c.peek() == '(') {
-                icon = c.readIcon();
+                icon = c.readIcon(group ? ArchitectureIcon.CLOUD : ArchitectureIcon.SERVER);
                 c.skipSpaces();
             }
             String title = id;
@@ -408,7 +408,7 @@ public final class ArchitectureParser {
             return id;
         }
 
-        ArchitectureIconSpec readIcon() {
+        ArchitectureIconSpec readIcon(ArchitectureIcon defaultIcon) {
             pos++;
             int close = text.indexOf(')', pos);
             if (close < 0) {
@@ -435,13 +435,19 @@ public final class ArchitectureParser {
             if (!IconifyJsonParser.isValidPrefix(prefix) || !IconifyJsonParser.isValidIconName(name)) {
                 throw fail("Invalid architecture icon reference: " + raw);
             }
+            String fallbackName = defaultIcon.name().toLowerCase(Locale.ROOT);
             IconPack pack = ctx.iconPacks().get(prefix);
             if (pack == null) {
-                throw fail("Unknown architecture icon pack: " + prefix);
+                ctx.warnings().add(new RenderWarning(WarningCodes.ICON_FALLBACK, line, column,
+                        "Unknown architecture icon pack: " + prefix + "; using default " + fallbackName + " icon"));
+                return ArchitectureIconSpec.ofBuiltin(defaultIcon);
             }
             IconDefinition definition = pack.icon(name);
             if (definition == null) {
-                throw fail("Unknown architecture icon '" + name + "' in icon pack '" + prefix + "'");
+                ctx.warnings().add(new RenderWarning(WarningCodes.ICON_FALLBACK, line, column,
+                        "Unknown architecture icon '" + name + "' in icon pack '" + prefix
+                                + "'; using default " + fallbackName + " icon"));
+                return ArchitectureIconSpec.ofBuiltin(defaultIcon);
             }
             IconGraphic graphic;
             try {

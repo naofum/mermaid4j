@@ -478,6 +478,7 @@
 | [x] | B-18 | Architecture 図の第 2 段階として辺の向きに応じた配置と障害物回避を実装する | 辺の `T/B/L/R` ヒントから列・行の同値グループと順序制約を作る格子配置、名称下余白 16 px・グループ内容間隔 16 px、全サービスの枠・名称・ジャンクション・グループヘッダー・端点を含まないグループ境界を 4 px クリアランスで避ける再帰的直角ルーティングを実装した（D-064）。辺の向き配置・障害物回避のテストを追加し、`architecture-basic.svg` を更新した（core 356 テスト） |
 | [x] | B-19 | Architecture 図のサービス名称を枠の下 4 px に近づけ、障害物扱いしない | サービスの名称下余白を 4 px に縮小し、名称矩形をルーティングの障害物から除外した。名称は辺より後に描画されて線の上に重なることをテストとゴールデンで確認した（D-065） |
 | [x] | B-20 | Architecture 図でローカル Iconify JSON アイコンパックを使えるようにする | `Builder.iconPack(String)`、CLI `--icon-pack <file>`（複数回指定可）、`prefix:name` 参照、`IconifyJsonParser`・`IconSvgParser`・`IconGraphic` による安全な SVG ボディ変換（図形・パス・円弧・変換・色・`currentColor`・エイリアス・`viewBox`）、`ICON_UNSUPPORTED` 警告、行・列付きエラーを実装した（D-066）。`IconifyJsonParserTest`（5 件）、`IconSvgParserTest`（7 件）、`ArchitectureIconPackTest`（4 件）、`ArchitectureIconPackRenderingTest`（4 件）と `CliTest` の 2 件を追加し、`verify` 成功（core 376 テスト、アダプター 6 テスト、CLI 12 テスト）。仕様・ドキュメントを更新し、サードパーティのアイコンデータは同梱していない |
+| [x] | B-21 | アイコンパックのサービスアイコンを枠なし・64×64 px 表示にし、未解決時は枠付きの既定アイコンへフォールバックする | 外部アイコンを使うサービスの枠矩形を消してアイコンを `64×64 px` に拡大し、未登録パック・不在アイコンは `ICON_FALLBACK` 警告を出して組み込み `cloud` / `server` の枠付き既定アイコンへフォールバックした（D-067）。`ArchitectureIconPackTest` を 5 件に更新し、`ArchitectureIconPackRenderingTest` でフォールバックと枠の有無を検証、`verify` 成功（core 377 テスト、アダプター 6 テスト、CLI 12 テスト） |
 
 ## 更新ルール
 

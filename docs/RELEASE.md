@@ -2,7 +2,7 @@
 
 > **注記（0.3.0〜0.19.0）**: `0.3.0`・`0.4.0`・`0.5.0`・`0.6.0`・`0.7.0`・`0.8.0`・`0.9.0`・`0.10.0`・`0.11.0`・`0.12.0`・`0.13.0`・`0.14.0`・`0.15.0`・`0.16.0`・`0.17.0`・`0.18.0`・`0.19.0` は Maven Central への公開をスキップし、バージョン確定・タグ付け・GitHub Release のみ行いました。Maven Central の最新公開版は `0.2.0` です（D-027 / D-029 / D-032 / D-034 / D-036 / D-038 / D-040 / D-042 / D-044 / D-046 / D-048 / D-050 / D-053 / D-055 / D-057 / D-059 / D-061）。以下の手順は Central 公開を行う将来のリリース向けです。
 
-Maven Central（Sonatype Central Portal）への公開手順です。`mermaid4j` は `io.github.naofum.mermaid4j` 配下の 2 モジュール（`mermaid4j-core`、`mermaid4j-md2doc4j`）を公開します。
+Maven Central（Sonatype Central Portal）への公開手順です。`mermaid4j` は `io.github.naofum.mermaid4j` 配下の 3 モジュール（`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli`）を公開します。
 
 ## 1. 前提
 
@@ -72,7 +72,7 @@ Remove-Item Env:MAVEN_GPG_PASSPHRASE
 ## 4. Central Portal での公開
 
 1. https://central.sonatype.com の **Deployments** を開く。
-2. deployment 名 `mermaid4j 0.2.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
+2. deployment 名 `mermaid4j 0.2.0` の内容（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` の `.jar`、`-sources.jar`、`-javadoc.jar`、`.pom`、`.asc`）を確認する。`.asc` が付いていることが署名済みの証拠になる。
 3. 問題がなければ **Publish** を押す。内容に誤りがあれば **Drop** して修正版を再アップロードする（Maven Central では公開後の削除・上書きはできない）。
 4. 数分〜数十分後に Maven Central の下記 URL で成果物が見えることを確認する。
    - https://repo.maven.apache.org/maven2/io/github/naofum/mermaid4j/mermaid4j-core/0.2.0/

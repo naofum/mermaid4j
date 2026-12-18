@@ -11,15 +11,19 @@ mermaid4j/
 │  └─ io.github.naofum.mermaid4j
 │       ├─ (公開 API)               MermaidRenderer, MermaidDiagram, Theme, ...
 │       └─ internal/                前処理、パーサー、レイアウト、シーングラフ、SVG、PNG
-└─ mermaid4j-md2doc4j/             md2doc4j 用 DiagramRenderer アダプター
-   └─ io.github.naofum.mermaid4j.md2doc4j
-        └─ Mermaid4jDiagramRenderer
+├─ mermaid4j-md2doc4j/             md2doc4j 用 DiagramRenderer アダプター
+│  └─ io.github.naofum.mermaid4j.md2doc4j
+│       └─ Mermaid4jDiagramRenderer
+└─ mermaid4j-cli/                  コマンドライン（core のみに依存）
+   └─ io.github.naofum.mermaid4j.cli
+        ├─ Main                    公開エントリーポイント
+        └─ Cli, CliArguments       引数解析・変換・入出力（パッケージプライベート）
 ```
 
 - groupId は `io.github.naofum.mermaid4j`。親 artifactId は `mermaid4j-parent`。
-- `Automatic-Module-Name` は core が `io.github.naofum.mermaid4j.core`、アダプターが `io.github.naofum.mermaid4j.md2doc4j`。
-- 将来 CLI が必要になれば `mermaid4j-cli` を追加する。v0.1 には含めない。
-- `mermaid4j-core` は `java.desktop` 以外の JDK 外依存を持たない。`mermaid4j-md2doc4j` は core と `io.github.naofum.md2doc4j:md2doc4j-core` にだけ依存する。
+- `Automatic-Module-Name` は core が `io.github.naofum.mermaid4j.core`、アダプターが `io.github.naofum.mermaid4j.md2doc4j`、CLI が `io.github.naofum.mermaid4j.cli`。
+- `mermaid4j-core` は `java.desktop` 以外の JDK 外依存を持たない。`mermaid4j-md2doc4j` は core と `io.github.naofum.md2doc4j:md2doc4j-core` にだけ依存する。`mermaid4j-cli` は core だけに依存し、picocli などのサードパーティ依存を持たない。
+- `mermaid4j-cli` の jar は `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定し、core をクラスパスに含めて実行する。
 - テスト依存は JUnit Jupiter と AssertJ（test スコープのみ）。
 
 ## 2. パッケージ構成
@@ -69,6 +73,7 @@ io.github.naofum.mermaid4j
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
+- `mermaid4j-cli` は `io.github.naofum.mermaid4j.cli` に公開の `Main` と、パッケージプライベートの `Cli`（実行・入出力）・`CliArguments`（引数解析・検証）を置く。CLI から core の公開 API だけを呼び、internal には依存しない。
 - 依存方向は `Pipeline → 各図種 → (text, layout, scene, style, geom)`、`scene → svg / raster` の一方向とする。図種同士は互いに依存しない。共通処理だけを `common` / `geom` に置く。
 - 図種ハンドラーは internal の固定レジストリで管理する。公開拡張 SPI は v0.1 では設けない。
 
@@ -514,10 +519,11 @@ Mermaid ソース（String）
 | 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey / XY Chart / Radar / Treemap / Block / Architecture / Packet / Kanban レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、XY Chart の縦横 2 方向・軸写像・棒の非重複とクリップ・値目盛り・カテゴリラベルの間引きと非重複・凡例・キャンバス内包、Radar の同心グリッド・軸角度・クランプした値と頂点半径の比例・凡例の非重複・キャンバス内包、Treemap の値比例面積・兄弟の非重複と被覆・親子の内包・ラベルのはみ出し禁止・キャンバス内包、Block の列幅・行折り返し・space 消費・複合ブロックの再帰配置と内包・ヘッダーと子の非重複・12 形状・辺の等分ポート・外向きスタブ・矢印と経路短縮・リンクラベルの非重複とキャンバス内包、Architecture のグループ入れ子の内包・同一スコープ項目の非重複・ヘッダーと内容の非重複・5 種アイコンの描画・指定辺ポートの等分・ジャンクション円周固定ポート・グループ境界端点・両端矢印と経路短縮・キャンバス内包、Packet の 32 ビット行グリッド・ビット番号とセグメントの非重複・行分割セグメントの比例幅・フィールド色・収容時のみ描くラベル・隙間の空きビット・キャンバス内包、Kanban の固定列幅・列とカードの非重複・列内包・タイトル／区切り線とカードの非重複・説明／メタデータの矩形内包・折り返し・CJK・キャンバス内包、各方向と決定性 |
 | 統合 | `Mermaid4jDiagramRenderer` | ServiceLoader、オプション、例外ラップ、キャッシュキー、22 図種の同時描画 |
 | 統合 | md2doc4j | Markdown → docx。`word/media` の PNG と SVG、画像サイズ、レンダラーのみのクラスパス |
+| 統合 | `mermaid4j-cli` | 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・フォント・背景オプション、警告出力、I/O 失敗、終了コード 0 / 1 / 2、ヘルプ・バージョン表示 |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
 - スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic` の 25 件）。更新時は差分を目視確認してからコミットする。
-- v0.19 のテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 開発版では CLI のテスト 10 件を追加した（`CliTest`、一時ディレクトリで引数・SVG / PNG 変換・オプション・警告・エラー・終了コードを検証）。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成
@@ -527,6 +533,7 @@ Mermaid ソース（String）
 - `mvn verify` でコンパイル、単体・統合テスト、ライセンスヘッダー検査を実行する。Javadoc 生成は通常ビルドでも確認できるようにする。
 - 現時点では通常ビルド（`verify`）までを整備している。GPG 署名と Maven Central 公開設定を含むリリースプロファイルは公開準備時に追加する（座標とリポジトリ設定は md2doc4j のリリース手順に合わせる）。
 - `mermaid4j-md2doc4j` の md2doc4j バージョンはプロパティ `md2doc4j.version` で管理し、現在は公開済みの `0.3.1` に固定している。
+- `mermaid4j-cli` は `maven-jar-plugin` で `Main-Class`・`Automatic-Module-Name`・`Implementation-Version` をマニフェストに設定する。`--version` は `Implementation-Version` を読み、取得できなければ `dev` を表示する。
 - CI（`.github/workflows/build.yml`）は Windows と Linux の Java 17 で `./mvnw -B verify -Djava.awt.headless=true` を実行する。
 
 ## 13. 図種を追加する手順
@@ -539,3 +546,12 @@ Mermaid ソース（String）
 6. [TODO.md](TODO.md) のタスクを更新する。
 
 公開 API や他モジュールに影響する変更は、先に設計判断を記録してから実装します。
+
+## 14. CLI（`mermaid4j-cli`）
+
+- `Main.main` は `Cli.run(args, System.out, System.err)` を呼び、終了コードが 0 以外のときだけ `System.exit` する。テストは `Cli.run(args, PrintStream, PrintStream)` を直接呼び、一時ディレクトリでファイル入出力を検証する。
+- `CliArguments.parse` は JDK 標準ライブラリだけで逐次走査する。長いオプションは `--name=value` と `--name value`、短い `-o` は `-o value`、`--` 以降は位置引数として扱う。未知・重複・値欠落・余分な位置引数・標準入出力 `-` を `UsageException` にする。数値はロケール非依存の正規表現と `Double.parseDouble` で検証し、有限値と範囲を確認する。テーマ名と出力拡張子は大文字小文字を区別しない。
+- 出力形式は拡張子（`.svg` / `.png`）で決める。`--scale` は PNG のときだけ受理し、省略時は 1.0。SVG に指定すると利用法エラーにする。
+- 実行時は、指定されたオプションだけを `MermaidRenderer.Builder` に渡してレンダラーを組み立てる（未指定項目はソース内設定に従う）。入力を UTF-8 で読み、`render` と（PNG なら）`png(scale)` を成功させてから出力ファイルを 1 回で書く。描画失敗時に既存の出力ファイルを壊さない。
+- 終了コードは成功 0、I/O または描画失敗 1、利用法エラー 2。成功時は標準出力に何も出さず、警告を出現順に標準エラーへ出す。利用法エラーは `error: <message>` を標準エラーへ出す。`--help` / `--version` は標準出力へ出して 0 で終了する。
+- 引数解析に picocli などの外部依存は使わない（D-062）。CLI のテストは `CliTest` で、実際の `MermaidRenderer` と一時ディレクトリを使い、SVG / PNG の内容と寸法、オプションの反映、警告・エラー出力、終了コードを検証する。

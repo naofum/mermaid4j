@@ -1,0 +1,173 @@
+/*
+ * Copyright 2026 Naofumi Fukue
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.naofum.mermaid4j.cli;
+
+import io.github.naofum.mermaid4j.MermaidDiagram;
+import io.github.naofum.mermaid4j.MermaidException;
+import io.github.naofum.mermaid4j.MermaidRenderer;
+import io.github.naofum.mermaid4j.RenderWarning;
+
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+
+/**
+ * CLI の実行処理。引数解析、描画、ファイル入出力、警告・エラー出力を担当する。
+ */
+final class Cli {
+
+    static final int EXIT_OK = 0;
+    static final int EXIT_ERROR = 1;
+    static final int EXIT_USAGE = 2;
+
+    private static final String HELP_TEXT = """
+            Usage: mermaid4j [options] <input>
+
+            Render a Mermaid diagram from a UTF-8 file to SVG or PNG.
+
+            Options:
+              -o, --output <file>       Output file; .svg or .png selects the format (required)
+                  --scale <factor>      PNG scale factor from 0.25 to 4.0 (default: 1.0, PNG only)
+                  --theme <name>        Theme: default, neutral, forest, or dark
+                  --font-family <list>  CSS font-family list
+                  --font-size <px>      Base font size from 6 to 72
+                  --background <color>  Background color: #rrggbb or transparent
+              -h, --help                Show this help and exit
+                  --version             Show the version and exit
+            """;
+
+    private Cli() {
+    }
+
+    static int run(String[] args, PrintStream out, PrintStream err) {
+        CliArguments.Parsed parsed;
+        try {
+            parsed = CliArguments.parse(args);
+        } catch (CliArguments.UsageException e) {
+            error(err, e.getMessage());
+            return EXIT_USAGE;
+        }
+
+        if (parsed.action() == CliArguments.Action.HELP) {
+            out.print(HELP_TEXT);
+            out.flush();
+            return EXIT_OK;
+        }
+        if (parsed.action() == CliArguments.Action.VERSION) {
+            out.println(version());
+            out.flush();
+            return EXIT_OK;
+        }
+
+        CliArguments.Options options = parsed.options();
+        MermaidRenderer renderer;
+        try {
+            renderer = buildRenderer(options);
+        } catch (CliArguments.UsageException e) {
+            error(err, e.getMessage());
+            return EXIT_USAGE;
+        }
+        return execute(options, renderer, err);
+    }
+
+    private static MermaidRenderer buildRenderer(CliArguments.Options options) throws CliArguments.UsageException {
+        MermaidRenderer.Builder builder = MermaidRenderer.builder();
+        if (options.theme() != null) {
+            builder.theme(options.theme());
+        }
+        if (options.fontFamily() != null) {
+            try {
+                builder.fontFamily(options.fontFamily());
+            } catch (IllegalArgumentException e) {
+                throw new CliArguments.UsageException("Invalid value for --font-family: " + e.getMessage());
+            }
+        }
+        if (options.fontSize() != null) {
+            builder.fontSize(options.fontSize());
+        }
+        if (options.background() != null) {
+            try {
+                builder.backgroundColor(options.background());
+            } catch (IllegalArgumentException e) {
+                throw new CliArguments.UsageException("Invalid value for --background: " + e.getMessage());
+            }
+        }
+        return builder.build();
+    }
+
+    private static int execute(CliArguments.Options options, MermaidRenderer renderer, PrintStream err) {
+        String source;
+        try {
+            source = Files.readString(Path.of(options.input()), StandardCharsets.UTF_8);
+        } catch (IOException | InvalidPathException e) {
+            error(err, "Failed to read input file '" + options.input() + "': " + detail(e));
+            return EXIT_ERROR;
+        }
+
+        MermaidDiagram diagram;
+        byte[] outputBytes;
+        try {
+            diagram = renderer.render(source);
+            if (options.format() == CliArguments.Format.PNG) {
+                outputBytes = diagram.png(options.scale());
+            } else {
+                outputBytes = diagram.svg().getBytes(StandardCharsets.UTF_8);
+            }
+        } catch (MermaidException e) {
+            error(err, "Failed to render '" + options.input() + "': " + e.getMessage());
+            return EXIT_ERROR;
+        }
+
+        try {
+            Files.write(Path.of(options.output()), outputBytes);
+        } catch (IOException | InvalidPathException e) {
+            error(err, "Failed to write output file '" + options.output() + "': " + detail(e));
+            return EXIT_ERROR;
+        }
+
+        for (RenderWarning warning : diagram.warnings()) {
+            printWarning(err, warning);
+        }
+        err.flush();
+        return EXIT_OK;
+    }
+
+    static String version() {
+        String implementationVersion = Main.class.getPackage().getImplementationVersion();
+        return "mermaid4j-cli " + (implementationVersion == null || implementationVersion.isBlank()
+                ? "dev" : implementationVersion);
+    }
+
+    private static void printWarning(PrintStream err, RenderWarning warning) {
+        String location = warning.line() > 0 || warning.column() > 0
+                ? " (line " + warning.line() + ", column " + warning.column() + ")"
+                : "";
+        err.println("warning: " + warning.code() + location + ": " + warning.message());
+    }
+
+    private static void error(PrintStream err, String message) {
+        err.println("error: " + message);
+        err.flush();
+    }
+
+    private static String detail(Exception e) {
+        String message = e.getMessage();
+        return message == null || message.isBlank() ? e.getClass().getSimpleName() : message;
+    }
+}

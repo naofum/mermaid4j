@@ -1,11 +1,11 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0-SNAPSHOT` 開発版）では CLI モジュール `mermaid4j-cli` を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.19.0`（直前の確定版は `0.18.0`）
-- 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`
+- 対象バージョン: `0.20.0-SNAPSHOT`（直前の確定版は `0.19.0`）
+- 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli`
 - 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`、`block` / `block-beta`、`architecture` / `architecture-beta`、`packet` / `packet-beta`、`kanban` / `kanban-beta`
 - 将来の図種（`flowchart-elk` など）は §14 で概要のみ示す
 
@@ -1116,6 +1116,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 - `mermaid4j-core` のコンパイル・実行時依存はゼロ（JDK 以外に依存しない）。
 - `mermaid4j-md2doc4j` の実行時依存は `mermaid4j-core` と `md2doc4j-core` のみ。
+- `mermaid4j-cli` の実行時依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存を持たない。
 - テスト依存（JUnit Jupiter、AssertJ）は配布物に含めない。
 - すべてのソースファイルに Apache-2.0 のヘッダーを付ける。ライセンス検査を `mvn verify` に含める。
 - EPL / LGPL など Apache-2.0 と非互換なコードを実行時に含めない。ELK は使わない。
@@ -1251,6 +1252,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
 - **統合テスト**: `md2doc4j` で 22 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
+- **CLI テスト**: 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・フォント・背景オプション、警告の標準エラー出力、I/O 失敗、構文エラー・未対応図種、終了コード 0 / 1 / 2、ヘルプ・バージョン表示を一時ディレクトリで確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1297,6 +1299,65 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | `0.17.0` | Architecture 図 | `architecture` / `architecture-beta`、group / service / junction、組み込みアイコン 5 種、`in` による入れ子、`T/B/L/R` 辺・矢印・`{group}` 指定の辺 |
 | `0.18.0` | Packet 図 | `packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、タイトル、32 ビット行グリッド、ビット番号、行分割セグメントとラベル |
 | `0.19.0` | Kanban 図 | `kanban` / `kanban-beta`、列とタスクのインデント階層、メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード |
+| `0.20.0` | CLI | `mermaid4j-cli`、単一の Mermaid ファイルから SVG / PNG への変換、テーマ・フォント・背景・PNG 倍率オプション、終了コードと警告出力 |
 | 以降 | その他 | `flowchart-elk` など |
 
 各図種を追加する前に、[SYNTAX.md](SYNTAX.md) と本仕様の該当節を更新し、P0/P1 を確定します。
+
+## 15. CLI（`mermaid4j-cli`、v0.20）
+
+### 15.1 モジュールとエントリーポイント
+
+- モジュール: `mermaid4j-cli`（`Automatic-Module-Name`: `io.github.naofum.mermaid4j.cli`）
+- 公開クラス: `io.github.naofum.mermaid4j.cli.Main`（`public static void main(String[] args)`）。jar の `Main-Class` に設定する。
+- 依存: `mermaid4j-core` のみ。picocli などのサードパーティ依存や外部プロセスは使わない。
+- 引数解析・実行クラス（`Cli`、`CliArguments`）はパッケージプライベートとする。
+
+### 15.2 コマンド形式
+
+```text
+mermaid4j [options] <input>
+```
+
+- `<input>` は必須で、UTF-8 の Mermaid 図ファイル（拡張子は問わない。`.mmd` を想定）。
+- `-o, --output <file>` は必須。拡張子（大文字小文字を区別しない）が `.svg` なら SVG、`.png` なら PNG を出力する。
+- 出力先は既存ファイルなら上書きし、親ディレクトリは作成しない。
+- オプションは入力ファイルの前後どちらに書いてもよい。値を取る長いオプションは `--name value` または `--name=value` で指定できる。`-o` は `-o value` のみ。`--` 以降は位置引数として扱う。
+- 標準入力・標準出力（`-`）は対象外で、指定すると利用法エラーにする。
+- 同じオプションの重複指定、未知のオプション、値の欠落、余分な位置引数は利用法エラーにする。
+
+| オプション | 値 | 既定 | 意味 |
+|---|---|---|---|
+| `-o`, `--output <file>` | パス | なし（必須） | 出力ファイル。拡張子で形式を決める |
+| `--theme <name>` | `default` / `neutral` / `forest` / `dark`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用 |
+| `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証 |
+| `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ |
+| `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色 |
+| `--scale <factor>` | 0.25〜4.0 の数値 | `1.0` | PNG の倍率。SVG に指定すると利用法エラー |
+| `-h`, `--help` | — | — | 使い方を標準出力へ出して終了コード 0 |
+| `--version` | — | — | `mermaid4j-cli <version>` を標準出力へ出して終了コード 0 |
+
+- オプションを指定しない項目はビルダーに渡さず、ソース内設定（Front Matter / init）と既定値に従う。
+- 数値はロケール非依存の 10 進表記（有限値）だけを受け付ける。`NaN`、`Infinity`、Java の数値接尾辞などは利用法エラーにする。
+- `--help` / `--version` は先頭から順に解析し、最初に出現した時点で残りを無視して成功終了する。
+
+### 15.3 変換・出力・終了コード
+
+1. 引数を解析・検証し、`MermaidRenderer` を組み立てる。フォントファミリ・背景色の検証は core のビルダーと同じ規則で、不正なら利用法エラーにする。
+2. `<input>` を UTF-8 で読み込む。読み込み失敗は終了コード 1。
+3. `MermaidRenderer.render` を呼び、SVG は `MermaidDiagram.svg()` を UTF-8 バイト列で、PNG は `MermaidDiagram.png(scale)` のバイト列を得る。構文エラー・未対応図種・描画失敗は終了コード 1。出力ファイルは描画が成功した場合だけ書き出す（既存ファイルも失敗時は変更しない）。
+4. 出力ファイルへ書き出す。書き出し失敗は終了コード 1。
+5. 変換成功時、警告を `MermaidDiagram.warnings()` の順に標準エラー出力へ出す。位置が特定できる警告は `warning: <CODE> (line <L>, column <C>): <message>`、位置が 0 の警告は `warning: <CODE>: <message>` とする。警告があっても終了コードは 0。
+6. 成功時に標準出力へは何も出さない。エラーは `error: <message>` を標準エラー出力へ出す。メッセージは英語。
+
+| 終了コード | 意味 |
+|---|---|
+| 0 | 成功（警告を含む。`--help` / `--version` も成功） |
+| 1 | 入力・出力ファイルの I/O 失敗、構文エラー、未対応図種、描画・PNG 生成失敗 |
+| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、拡張子不正、`--scale` と SVG の併用など） |
+
+### 15.4 制限
+
+- 単一ファイル変換のみ。複数ファイルの一括変換、再帰探索、監視モード、stdin / stdout パイプは対象外。
+- 出力形式は拡張子で決まり、`--format` はない。フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。
+- CLI の jar は `mermaid4j-core` をクラスパスに含めて実行する（core を同梱した単一実行可能 jar は作らない）。

@@ -1,5 +1,27 @@
 # 変更履歴
 
+## 0.20.0-SNAPSHOT（開発中・未公開）
+
+`0.20.0-SNAPSHOT` で CLI モジュール `mermaid4j-cli` を追加しました。
+
+### 追加
+
+- `mermaid4j-cli`
+  - `mermaid4j <input.mmd> -o <output.svg|output.png>` の単一ファイル変換コマンド
+  - 入力は UTF-8 の Mermaid ファイル、出力形式は拡張子（`.svg` / `.png`、大文字小文字を区別しない）で選択
+  - オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--scale`（PNG のみ、0.25〜4.0、既定 1.0）、`-h` / `--help`、`--version`
+  - 未指定の項目はソース内設定に従う。警告は標準エラー出力へ出し、終了コードは成功 0・描画 / I/O 失敗 1・利用法エラー 2
+  - 依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存は使わない。jar の `Main-Class` に `io.github.naofum.mermaid4j.cli.Main` を設定
+- テスト・ドキュメント
+  - CLI 10 テスト（`CliTest`）。既存の core 353 テスト、アダプター 6 テストは変更なし
+  - `docs/SPEC.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/PERFORMANCE.md`、`docs/TODO.md`、`docs/PLAN.md`、`docs/RELEASE.md`、`README.md` を更新
+
+### 既知の制限
+
+- CLI は単一ファイル変換のみです。複数ファイルの一括変換、stdin / stdout パイプ、監視モード、`timeout` / `idPrefix` オプションは対象外です。
+- 出力形式は拡張子で決まり、`--format` はありません。`--scale` は PNG 専用で、SVG に指定すると利用法エラーになります。
+- CLI の jar は `mermaid4j-core` をクラスパスに含めて実行します（core を同梱した単一実行可能 jar は作りません）。
+
 ## 0.19.0（2026-12-18）
 
 Kanban 図を追加し、主要 22 図種に対応しました。

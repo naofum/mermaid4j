@@ -439,6 +439,21 @@
 - **テスト・確認**: `KanbanRenderingTest`（4 件）、`KanbanParserTest`（3 件）、`KanbanLayoutTest`（4 件）を追加し、`RenderingRobustnessTest` を 22 図種・132 並列描画・4 テーマへ、`PublicApiTest` を 22 図種へ、`Mermaid4jDiagramRendererTest` を 22 図種の生成・docx 統合へ更新した。`kanban-basic.svg` を追加（計 25 件）。`verify` 成功（core 353 テスト、アダプター 6 テスト）。Gallery で `kanban` の生成を確認し、`docs/PERFORMANCE.md` に Kanban（render 2.23 ms、2 倍 PNG 36.8 ms、920×288）と jar サイズ（core 約 878 KiB）を追記した。
 - **M21-05 完了**: バージョンを `0.19.0` に確定し、README / SPEC / SYNTAX / ARCHITECTURE / PERFORMANCE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.19.0` は Kanban 図を含み、Maven Central への公開をスキップし（DECISIONS D-061）、タグ `0.19.0` と GitHub Release で確定した。Maven Central の最新公開版は `0.2.0` のまま。次の開発版は `0.20.0-SNAPSHOT`。
 
+## M22 CLI（v0.20）
+
+| 完了 | ID | タスク | 依存 | 完了条件 |
+|---|---|---|---|---|
+| [x] | M22-01 | CLI の仕様を追記する | M21-05 | `mermaid4j-cli` の引数、入出力、オプション、終了コード、警告出力、picocli を使わない方針、テスト方針を SPEC / ARCHITECTURE / DECISIONS に定義する |
+| [x] | M22-02 | CLI モジュールとコマンドを実装する | M22-01 | 親 POM に `mermaid4j-cli` を追加し、core のみに依存させ、`Main`・引数解析・SVG / PNG 変換・オプション検証・警告・エラー出力・終了コード・jar の `Main-Class` を実装する |
+| [x] | M22-03 | CLI のテスト・ドキュメントを更新する | M22-02 | 正常系・オプション・エラー・警告・終了コード・PNG 倍率のテストを追加し、README / CHANGELOG / SPEC / ARCHITECTURE / PLAN / PERFORMANCE / TODO を更新して `verify` が通る |
+| [ ] | M22-04 | v0.20.0 を確定してリリースする | M22-03 | バージョン・タグ・GitHub Release を確定する（Maven Central 公開の要否はユーザーの指示に従う） |
+
+### 進捗メモ（2026-12-18、CLI）
+
+- **仕様**: `docs/SPEC.md` §15・§11.2・§13.1 に `mermaid4j-cli` のコマンド形式、オプション、終了コード、警告・エラー出力、制限を追記し、`docs/ARCHITECTURE.md` §1・§11・§14 にモジュール構成と処理フローを追記し、`docs/DECISIONS.md` に D-062 を記録した。
+- **実装**: 親 POM に `mermaid4j-cli` を追加。`Main`（公開エントリーポイント）、`CliArguments`（picocli を使わない自前の引数解析・検証）、`Cli`（描画・ファイル入出力・警告・エラー・終了コード）、`maven-jar-plugin` の `Main-Class` / `Automatic-Module-Name` を実装した。コマンドは `mermaid4j <input.mmd> -o <output.svg|output.png>` で、`--theme` / `--font-family` / `--font-size` / `--background` / `--scale` / `--help` / `--version` に対応する。
+- **テスト・確認**: `CliTest`（10 件）を追加し、SVG / PNG 変換、PNG 倍率、オプションの反映、警告の標準エラー出力、構文エラー・未対応図種、I/O 失敗、利用法エラー、ヘルプ・バージョン表示、終了コード 0 / 1 / 2 を一時ディレクトリで検証した。`verify` 成功（core 353 テスト、アダプター 6 テスト、CLI 10 テスト）。`docs/PERFORMANCE.md` に CLI の jar サイズとテスト数を追記した。
+
 ## バックログ（v0.4 以降）
 
 | 完了 | ID | タスク | 内容・完了条件 |
@@ -455,7 +470,7 @@
 | [x] | B-10 | C4 図（`C4Context` など）を追加する | 人、システム、コンテナ、コンポーネント、関係、境界、仕様とテスト |
 | [x] | B-11 | データ・グラフ系の図を追加する | `sankey-beta` は M14（v0.13）、`xychart-beta` は M15（v0.14）、`radar-beta` は M16、`treemap-beta` は M17（v0.15）。 |
 | [x] | B-12 | ブロック・アーキテクチャ系の図を追加する | `block-beta` は M18 で実装（v0.16）。`architecture-beta` / `architecture` は M19 で実装（v0.17）。`packet-beta` / `packet` は M20 で実装（v0.18）。`kanban` / `kanban-beta` は M21 で実装（v0.19）。B-12 の対象図種をすべて実装した |
-| [ ] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | `.mmd` ファイルを SVG / PNG に変換する最小コマンド。picocli を使うかは別途判断する |
+| [x] | B-13 | CLI モジュール `mermaid4j-cli` を追加する | M22 で実装（v0.20）。`.mmd` ファイルを SVG / PNG に変換する単一ファイルコマンド。picocli は使わず core のみに依存する自前の引数解析にした |
 | [ ] | B-14 | md2doc4j のソース対応フォールバックを提案・実装する | 未対応図種のときに別レンダラーへ委譲できる SPI 拡張を md2doc4j 側で検討し、実現したらアダプターの優先度を再評価する |
 | [ ] | B-15 | テーマと設定の拡張を検討する | `base` テーマ、`themeVariables` の安全なサブセット、折り返し幅の API オプション追加などを需要に応じて行う |
 | [ ] | B-16 | 性能・品質の継続改善を行う | 計測に基づくレイアウト改善、ラベル衝突削減、SVG サイズ削減、テストカバレッジ向上 |

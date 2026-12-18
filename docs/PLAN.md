@@ -2,7 +2,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成する Apache-2.0 ライブラリの計画です。
 
-> **進捗（2026-12-18）**: v0.2.0 を Maven Central に公開し、v0.3.0〜0.19.0 を確定しました（`0.3.0`〜`0.19.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M21 の全タスクが完了しています。次はバックログと次期開発版（`0.20.0-SNAPSHOT`）です。
+> **進捗（2026-12-18）**: v0.2.0 を Maven Central に公開し、v0.3.0〜0.19.0 を確定しました（`0.3.0`〜`0.19.0` は Maven Central への公開をスキップし、GitHub Release / タグで配布）。M0〜M21 の全タスクが完了しています。次期 `0.20.0-SNAPSHOT` では M22（CLI モジュール `mermaid4j-cli` の追加）を実装済みです（v0.20.0 確定待ち）。
 
 ## 1. 目的
 
@@ -38,14 +38,14 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 - ELK レイアウト、Batik、Node.js、外部コマンド、ネットワークアクセス
 - 完全な YAML / JavaScript 設定の解釈
 - 公開 AST や独自図種を追加するための拡張 SPI
-- CLI（必要になった時点で別モジュールとして追加）
+- CLI のバッチ変換、stdin / stdout パイプ、監視モード（v0.20 の CLI は単一ファイル変換のみ）
 
 ## 3. 確定した方針
 
 | 項目 | 決定 |
 |---|---|
 | 座標 | `groupId=io.github.naofum.mermaid4j`、ルートパッケージ `io.github.naofum.mermaid4j` |
-| モジュール | `mermaid4j-core`、`mermaid4j-md2doc4j`（将来 `mermaid4j-cli` を追加可） |
+| モジュール | `mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` |
 | Java | Java 17（全モジュール） |
 | v0.1 の図種 | `flowchart`、`sequenceDiagram`、`pie` |
 | レイアウト | 自前実装。階層グラフレイアウトを共通化し、図種ごとの専用レイアウトを併用 |
@@ -80,7 +80,8 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を生成す
 | `0.17.0` | M19 | Architecture 図 | `architecture` / `architecture-beta`、group / service / junction、アイコン 5 種、入れ子グループ、`T/B/L/R` 辺・矢印・`{group}` 指定の辺が描画できる |
 | `0.18.0` | M20 | Packet 図 | `packet` / `packet-beta`、`title`、ビット範囲・単一ビット・`+COUNT`、32 ビット行グリッド、ビット番号、行分割セグメントとラベルが描画できる |
 | `0.19.0` | M21 | Kanban 図 | `kanban` / `kanban-beta`、列・タスクのインデント階層、任意 ID、メタデータ 3 キー、固定列幅ボードとタスクカードが描画できる |
-| 以降 | バックログ | その他の図種、P1 構文、CLI、md2doc4j のソース対応フォールバック | 利用頻度と要望に応じて個別に仕様化する |
+| `0.20.0` | M22 | CLI | `mermaid4j-cli` が単一の Mermaid ファイルを SVG / PNG に変換でき、引数検証・終了コード・警告出力がテストされている |
+| 以降 | バックログ | その他の図種、P1 構文、md2doc4j のソース対応フォールバック | 利用頻度と要望に応じて個別に仕様化する |
 
 バージョン番号は `0.x` の間、公開 API の変更を許容します。ただし変更時は [DECISIONS.md](DECISIONS.md) とリリースノートに記録します。
 

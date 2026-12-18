@@ -2,9 +2,9 @@
 
 Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を出力するライブラリです。JavaScript エンジン、Node.js、ブラウザ、外部コマンド、Batik は使いません。Apache License 2.0 で公開します。
 
-> **状態**: v0.19.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.19.0` で配布しています（`0.18.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。
+> **状態**: v0.19.0 は 2026-12-18 に確定しました。主要 22 図種（`flowchart` / `sequenceDiagram` / `pie` / `classDiagram` / `stateDiagram-v2` / `erDiagram` / `gantt` / `mindmap` / `journey` / `gitGraph` / `timeline` / `quadrantChart` / `requirementDiagram` / C4 図 / Sankey 図 / XY Chart / Radar 図 / Treemap 図 / Block 図 / Architecture 図 / Packet 図 / Kanban 図）に対応し、`flowchart` の P1 構文・入れ子サブグラフ、`sequenceDiagram` の P1 構文、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図、Sankey 図、XY Chart、Radar 図、Treemap 図、Block 図、Architecture 図、Packet 図、Kanban 図を追加しています。Maven Central への公開は行わず GitHub Release / タグ `0.19.0` で配布しています（`0.18.0`〜`0.3.0` も同様に GitHub Release / タグ配布）。v0.2.0 は Maven Central で公開中です（2026-12-17 公開）。現在の開発版 `0.20.0-SNAPSHOT` では CLI モジュール `mermaid4j-cli` を追加しています。
 
-## 特徴（v0.19）
+## 特徴（v0.20 開発版）
 
 - **Pure Java**: Java 17 以降。`mermaid4j-core` の実行時依存はゼロ（JDK の `java.desktop` のみ使用）
 - **SVG 出力**: Word 2016 以降や Batik で扱いやすい SVG 1.1 寄りのマークアップ。`foreignObject`、スクリプト、`style` 属性、CSS 変数、フィルター、SVG マーカーを使わない
@@ -33,6 +33,7 @@ Mermaid 図を **Java だけで** 解析・レイアウトし、SVG と PNG を�
   - Packet 図（`packet` / `packet-beta`、ビット範囲・単一ビット・`+COUNT`、`title`、32 ビット行グリッド、ビット番号、行分割セグメントと `pieColors` 配色、収容時のみ描くラベル）
   - Kanban 図（`kanban` / `kanban-beta`、2 階層インデントの列・タスク、任意 ID、`@{...}` メタデータ（assigned / ticket / priority）、固定列幅ボード、タスクカード）
 - **md2doc4j 連携**: `mermaid4j-md2doc4j` が `DiagramRenderer` 実装（名前 `mermaid4j`）を提供し、2 倍解像度の PNG と SVG を docx に埋め込む
+- **CLI**: `mermaid4j-cli` が単一の Mermaid ファイル（`.mmd`）を SVG / PNG に変換する。テーマ・フォント・背景・PNG 倍率を指定でき、警告は標準エラー出力、結果は終了コードで返す（picocli などの追加依存なし）
 - **安全で決定的**: ネットワーク・ファイルアクセスなし。ラベルは常にエスケープし、同じ入力からは同じ SVG を生成
 - **軽量・高速**: core の jar は v0.19.0 で約 878 KiB（v0.18.0 は約 861 KiB、v0.17.0 は約 849 KiB、v0.16.0 は約 809 KiB、v0.15.0 は約 763 KiB、v0.14.0 は約 722 KiB、v0.13.0 は約 694 KiB、v0.12.0 は約 675 KiB、v0.11.0 は約 632 KiB、v0.10.0 は約 599 KiB、v0.9.0 は約 578 KiB、v0.8.0 は約 558 KiB、v0.7.0 は約 534 KiB、v0.6.0 は約 519 KiB、v0.5.0 は約 497 KiB、v0.4.0 は約 470 KiB、v0.3.0 は約 453 KiB、v0.2.0 は約 410 KiB、v0.1.0 は約 298 KiB）。暖機後の描画は 10 要素規模で約 1〜5 ms（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 
@@ -59,6 +60,8 @@ md2doc4j の描画エンジンとして使う場合は `mermaid4j-md2doc4j` を�
   <version>0.2.0</version>
 </dependency>
 ```
+
+v0.20 開発版の CLI は `mermaid4j-cli` モジュールとしてビルドします（依存は `mermaid4j-core` のみで、Maven Central にはまだ公開していません）。
 
 ## 使い方
 
@@ -88,6 +91,22 @@ List<RenderWarning> warnings = diagram.warnings();
 
 `MermaidRenderer` と `MermaidDiagram` は不変かつスレッドセーフです。
 
+### CLI で使う
+
+`mermaid4j-cli` は単一の Mermaid ファイルを SVG / PNG に変換します。
+
+```powershell
+.\mvnw.cmd -q -pl mermaid4j-cli -am -DskipTests package
+$cp = "mermaid4j-cli\target\mermaid4j-cli-0.20.0-SNAPSHOT.jar;mermaid4j-core\target\mermaid4j-core-0.20.0-SNAPSHOT.jar"
+java -cp $cp io.github.naofum.mermaid4j.cli.Main diagram.mmd -o diagram.svg
+java -cp $cp io.github.naofum.mermaid4j.cli.Main diagram.mmd -o diagram.png --scale 2 --theme dark
+```
+
+- Linux / macOS ではクラスパスの区切りに `:` を使います。
+- 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
+- オプション: `--theme`（default / neutral / forest / dark）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
+- 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。
+
 ### md2doc4j で使う
 
 描画エンジンを `mermaid4j` として明示します。
@@ -96,7 +115,7 @@ List<RenderWarning> warnings = diagram.warnings();
 - Maven プラグイン: `-Dmd2doc4j.diagramRenderer=mermaid4j`（または `<diagramRenderer>mermaid4j</diagramRenderer>`）
 - Java API: `Md2Docx.builder().diagramRenderer("mermaid4j").build()`
 
-現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.19 では 22 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
+現在のアダプター優先度は 50（`mmdc` の 10 より高く、`graaljs` の 100 より低い）です。v0.20 開発版でも 22 図種に対応しますが、Mermaid の未対応図種が残るため優先度は 50 のままです（[DECISIONS.md](docs/DECISIONS.md) の D-026）。`md2doc4j-mermaid-graaljs` と同居する場合は `graaljs` が自動選択されるため、`graaljs` を外すか明示指定してください。未対応図種への自動フォールバックは行いません。詳細は [docs/SPEC.md](docs/SPEC.md) の「md2doc4j アダプター」を参照してください。
 
 ## ビルド
 
@@ -114,8 +133,9 @@ Java 17 以上と Maven Wrapper を使います。
 - ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.19）
+## 既知の制限（v0.20 開発版）
 
+- CLI は単一ファイル変換のみです。stdin / stdout パイプ、複数ファイルの一括変換、監視モードは未対応です。出力形式は拡張子で決まり、`--scale` は PNG 専用、`--timeout` / `--idPrefix` は提供しません。
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、Sankey 図（`sankey-beta` / `sankey`）、XY Chart（`xychart` / `xychart-beta`）、Radar 図（`radar` / `radar-beta`）、Treemap 図（`treemap` / `treemap-beta`）、Block 図（`block` / `block-beta`）、Architecture 図（`architecture` / `architecture-beta`）、Packet 図（`packet` / `packet-beta`）、Kanban 図（`kanban` / `kanban-beta`）です。`flowchart-elk` などは `UnsupportedDiagramException` になります。
 - フローチャートの生 HTML ラベル、`<b>` などのインライン書式タグ、アイコン、`@{ shape: ... }` の新図形構文、collapsible subgraph は未対応です（`click` ライブラリ指定は警告して無視）。Markdown 文字列は太字・斜体・改行・折り返しの範囲に対応し、表やリンクなどは対象外です。
 - シーケンス図のセミコロンで区切った複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラーになります）。`link` / `links` は警告して無視します。
@@ -144,7 +164,7 @@ Java 17 以上と Maven Wrapper を使います。
 | 文書 | 内容 |
 |---|---|
 | [docs/PLAN.md](docs/PLAN.md) | 目的、スコープ、リリース計画、リスク |
-| [docs/SPEC.md](docs/SPEC.md) | 機能・非機能仕様、公開 API、SVG/PNG、アダプター仕様、受入基準 |
+| [docs/SPEC.md](docs/SPEC.md) | 機能・非機能仕様、公開 API、SVG/PNG、CLI、アダプター仕様、受入基準 |
 | [docs/SYNTAX.md](docs/SYNTAX.md) | 対応する Mermaid 構文の範囲（P0/P1/P2） |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | モジュール、パッケージ、パイプライン、レイアウト、テスト設計 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 設計判断の記録 |

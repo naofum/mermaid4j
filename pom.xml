@@ -38,6 +38,7 @@
     <modules>
         <module>mermaid4j-core</module>
         <module>mermaid4j-md2doc4j</module>
+        <module>mermaid4j-cli</module>
     </modules>
 
     <properties>

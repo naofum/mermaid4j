@@ -4,7 +4,7 @@
 
 Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を出力する Apache-2.0 ライブラリです。`md2doc4j` の Mermaid 描画エンジン（GraalJS 版）を置き換えることを目標にしています。
 
-- 座標: `io.github.naofum.mermaid4j`。モジュールは `mermaid4j-core` と `mermaid4j-md2doc4j`
+- 座標: `io.github.naofum.mermaid4j`。モジュールは `mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli`
 - Java 17。`mermaid4j-core` のコンパイル・実行時依存はゼロ（JDK の `java.desktop` のみ）
 - v0.1 の実装・テスト済み（M0〜M2-14）。残タスクと進捗は [docs/TODO.md](docs/TODO.md) を参照する
 
@@ -20,8 +20,8 @@ Mermaid 図を Pure Java で解析・レイアウトし、SVG / PNG を出力す
 
 - ライセンスは Apache-2.0。Java ソースには `license-header.txt` のヘッダーを付ける。新規 Java ファイルは `mvn license:format`（導入後）で追加し、`mvn verify` の検査を通す。
 - JavaScript エンジン、mermaid.js、Batik、ELK（EPL-2.0）、Node.js、ブラウザ、外部プロセスを実行時・テスト実行時に使わない。テスト依存は JUnit Jupiter と AssertJ のみ（test スコープ）。
-- `mermaid4j-core` にコンパイル・実行時依存を追加しない。`mermaid4j-md2doc4j` の依存は core と `md2doc4j-core` だけにする。
-- 公開 API は `io.github.naofum.mermaid4j` のファサード・結果・列挙・警告・例外に限る。AST、レイアウト、シーングラフ、テキスト計測器は `internal` に置き、公開型に含めない。
+- `mermaid4j-core` にコンパイル・実行時依存を追加しない。`mermaid4j-md2doc4j` の依存は core と `md2doc4j-core` だけにする。`mermaid4j-cli` の依存は core だけにし、picocli などのサードパーティ依存を追加しない。
+- 公開 API は `io.github.naofum.mermaid4j` のファサード・結果・列挙・警告・例外に限る（CLI は `io.github.naofum.mermaid4j.cli.Main` のみ公開する）。AST、レイアウト、シーングラフ、テキスト計測器は `internal` に置き、公開型に含めない。
 - Mermaid の JS コードやアセットをコピーしない。テストフィクスチャは自作する。dagre などのコードを翻訳した場合は帰属表示を追加する。
 - 仕様を変える・新しい構文や図種を実装する場合は、先に `docs/SPEC.md`、`docs/SYNTAX.md`、必要なら `docs/DECISIONS.md` を更新する。
 - 作業後は `docs/TODO.md` の該当タスクを更新する。未対応の P1 構文を黙って解釈しない（行・列付きで失敗させる）。未知の設定や安全でない指定は警告して無視する。

@@ -459,7 +459,7 @@
 
 - **機能**: バックログの B-15（D-069〜D-071: `redux` / `redux-dark`、`wrappingWidth` API、`base` テーマと `themeVariables` の安全な色サブセット）と B-22（D-072: 決定的な `handDrawn` ルック、`flowchart` / `class` / `state` / `er` / `sequence`）を実装した。
 - **テスト**: `verify` 成功（core 392 テスト、アダプター 6 テスト、CLI 15 テスト）。ゴールデン SVG は既存 25 件を維持し、`flowchart-handdrawn` / `sequence-handdrawn` の 2 件を追加した。
-- **リリース**: バージョンを `0.21.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-073）。タグ `0.21.0` と GitHub Release を作成し、次の開発版を `0.22.0-SNAPSHOT` とする。
+- **リリース**: バージョンを `0.21.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-073、deployment `457340c6-d84b-4e53-a4d4-51204a47a2af`、2026-12-18）。`repo.maven.apache.org` で各 0.21.0 成果物を確認し、空のローカルリポジトリから 4 成果物を取得して core の SVG / PNG 描画、md2doc4j アダプターの PNG / SVG 描画、CLI の `Main` による SVG 変換をスモークテストした。タグ `0.21.0` と GitHub Release を作成し、次の開発版を `0.22.0-SNAPSHOT` とする。
 
 ## バックログ（v0.4 以降）
 

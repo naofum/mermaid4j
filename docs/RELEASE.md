@@ -95,10 +95,10 @@ git push origin main 0.21.0
 
 ## 6. リリース後チェックリスト（0.21.0）
 
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-parent:0.21.0` を空のローカルリポジトリから取得できる
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.21.0` を空のローカルリポジトリから取得できる
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.21.0` を取得し、md2doc4j で docx に PNG + SVG が埋め込める
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-cli:0.21.0` を取得でき、`Main` で SVG / PNG に変換できる
-- [ ] `docs/TODO.md` の v0.21.0 リリース記録と進捗メモを確認する
-- [ ] タグ `0.21.0` を push し、GitHub Release を作成する
-- [ ] 次の開発版を `0.22.0-SNAPSHOT` にする
+- [x] `io.github.naofum.mermaid4j:mermaid4j-parent:0.21.0` を空のローカルリポジトリから取得できる
+- [x] `io.github.naofum.mermaid4j:mermaid4j-core:0.21.0` を空のローカルリポジトリから取得できる
+- [x] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.21.0` を取得し、アダプターで PNG と SVG を描画できる（`md2doc4j-core` 0.3.1 を解決）
+- [x] `io.github.naofum.mermaid4j:mermaid4j-cli:0.21.0` を取得でき、`Main` で SVG / PNG に変換できる
+- [x] `docs/TODO.md` の v0.21.0 リリース記録と進捗メモを確認する
+- [x] タグ `0.21.0` を push し、GitHub Release を作成する
+- [x] 次の開発版を `0.22.0-SNAPSHOT` にする

@@ -30,6 +30,17 @@ public class UnsupportedDiagramException extends MermaidException {
     }
 
     /**
+     * 任意のメッセージで例外を生成する。
+     *
+     * @param diagramKeyword 検出した図種のキーワード
+     * @param message        メッセージ（英語）
+     */
+    public UnsupportedDiagramException(String diagramKeyword, String message) {
+        super(message);
+        this.diagramKeyword = diagramKeyword;
+    }
+
+    /**
      * 検出した図種のキーワード。
      *
      * @return 図種キーワード

@@ -9,8 +9,8 @@ mermaid4j/
 ├─ pom.xml                         親 POM（mermaid4j-parent、Java 17）
 ├─ mermaid4j-core/                 描画ライブラリ本体。実行時依存なし
 │  └─ io.github.naofum.mermaid4j
-│       ├─ (公開 API)               MermaidRenderer, MermaidDiagram, Theme, ...
-│       └─ internal/                前処理、パーサー、レイアウト、シーングラフ、SVG、PNG
+│       ├─ (公開 API)               MermaidRenderer, MermaidDiagram, AsciiDiagram, AsciiOptions, Theme, ...
+│       └─ internal/                前処理、パーサー、レイアウト、シーングラフ、SVG、PNG、ASCII
 ├─ mermaid4j-md2doc4j/             md2doc4j 用 DiagramRenderer アダプター
 │  └─ io.github.naofum.mermaid4j.md2doc4j
 │       └─ Mermaid4jDiagramRenderer
@@ -31,8 +31,10 @@ mermaid4j/
 ```text
 io.github.naofum.mermaid4j
 ├─ MermaidRenderer              公開ファサード
-├─ MermaidDiagram               公開結果
-├─ Theme, DiagramType           公開列挙
+├─ MermaidDiagram               公開結果（SVG / PNG）
+├─ AsciiDiagram                 公開結果（ASCII テキスト）
+├─ AsciiOptions                 公開オプション（Builder 付き）
+├─ Theme, DiagramType, AsciiCharset  公開列挙
 ├─ RenderWarning                公開レコード
 ├─ MermaidException             公開例外階層
 └─ internal
@@ -70,7 +72,8 @@ io.github.naofum.mermaid4j
    ├─ architecture              ArchitectureIcon、ArchitectureIconSpec、ArchitectureSide、ArchitectureGroup、ArchitectureNode、ArchitectureEdge、ArchitectureModel、ArchitectureParser、ArchitectureLayout、ArchitectureRouter
    ├─ icon                      IconifyJsonParser、IconPack、IconDefinition、IconGraphic、IconSvgParser、IconPathData、IconShape、IconPaint、IconParseException
    ├─ packet                    PacketField、PacketModel、PacketParser、PacketLayout
-   └─ kanban                    KanbanMetadata、KanbanTask、KanbanColumn、KanbanModel、KanbanParser、KanbanLayout
+   ├─ kanban                    KanbanMetadata、KanbanTask、KanbanColumn、KanbanModel、KanbanParser、KanbanLayout
+   └─ ascii                     DisplayWidth、TextCanvas、SequenceAsciiLayout、FlowchartAsciiLayout
 ```
 
 - `internal` 配下は予告なく変更する。公開 API から internal の型を引数・戻り値・例外に含めない。
@@ -109,6 +112,27 @@ Mermaid ソース（String）
   ├─▶ [6a] SvgWriter  → SVG 文字列（MermaidDiagram が保持）
   └─▶ [6b] PngWriter  → PNG バイト列（MermaidDiagram.png(scale) で遅延実行）
 ```
+
+ASCII テキスト出力（`MermaidRenderer.renderAscii`）は同じ前処理・設定解決・図種判定とパーサーを使いますが、px レイアウトとシーングラフは作らず、`AwtTextMeasurer` も生成しません。
+
+```text
+Mermaid ソース（String）
+  │
+  ▼
+[1] SourcePreprocessor → [2] RenderConfig 解決 + RenderContext（measurer は null） → [3] DiagramDetector
+  │
+  ▼
+[4] flowchart / sequenceDiagram のパーサー → 確定モデル（構文エラーは行・列付き）
+  │
+  ▼
+[5] FlowchartAsciiLayout / SequenceAsciiLayout（文字セル専用レイアウト）
+      DisplayWidth で表示幅を計算し、TextCanvas に文字・罫線を描く
+  │
+  ▼
+AsciiDiagram（テキスト、図種、警告）
+```
+
+対象外の図種は `UnsupportedDiagramException`（ASCII 未対応のメッセージ）にします。
 
 図種別処理は `MermaidPipeline` の `switch` で呼び分けます（FlowchartParser / FlowchartLayout、SequenceParser / SequenceLayout、PieParser / PieLayout、ClassParser / ClassLayout、StateParser / StateLayout、ErParser / ErLayout、GanttParser / GanttLayout、MindmapParser / MindmapLayout、JourneyParser / JourneyLayout、GitGraphParser / GitGraphLayout、TimelineParser / TimelineLayout、QuadrantParser / QuadrantLayout、RequirementParser / RequirementLayout、C4Parser / C4Layout、SankeyParser / SankeyLayout、XychartParser / XychartLayout、RadarParser / RadarLayout、TreemapParser / TreemapLayout、BlockParser / BlockLayout、ArchitectureParser / ArchitectureLayout、PacketParser / PacketLayout、KanbanParser / KanbanLayout）。公開拡張 SPI は設けません。
 
@@ -493,11 +517,20 @@ Mermaid ソース（String）
 - 座標変換は `Graphics2D.scale(scale, scale)` で行い、線幅も一緒に拡大されるようにする。
 - `ImageIO.write(image, "png", out)` の戻り値を確認し、失敗時は `MermaidRenderException` を投げる。一時ファイルは使わない。
 
+### 8.3 ASCII テキスト出力
+
+- `DisplayWidth` はコードポイントごとに表示幅を返す。ASCII・罫線・通常の記号は 1、CJK・全角・絵文字の範囲は 2、結合文字（Mn/Me）・書式文字（Cf、ZWJ など）・制御文字は 0 とする。テーブルを二分探索し、外部ライブラリやロケールに依存しない。
+- `TextCanvas` は等幅セルの可変グリッド。セルは空・1 セル文字・2 セル文字の先頭と継続・罫線（接続方向の 4 ビットマスクと線種）を保持する。罫線はマスクを OR して `┌┐└┘├┤┬┴┼` へ合成し、ASCII では角・分岐を `+`、直線を線種別の `- . = | #` にする。文字が入ったセルへの罫線は文字を壊さず、空白セルだけを線に置き換える。全角文字の上書きや `clearRect` では対になる 2 セル目も消す。行末の空白を除いて文字列化し、最終行にも改行を付ける。
+- `SequenceAsciiLayout` は参加者名・メッセージ（`autonumber` 接頭辞を含む）・ノート・ブロック見出し/区切り・`box` タイトルを `LabelNormalizer` で正規化し、表示幅から名前枠幅（奇数のセル幅にそろえて中心列を整数にする）と列間隔を決定する。メッセージラベルの幅、自己メッセージの右側ラベル、ノートの配置から不足する列間隔を反復的に広げ、その後に縦方向のイベント（ラベル行・矢印行・ノート枠・ブロック枠と区切り・アクティベーション区間・生成/破棄位置）をレイアウトして `TextCanvas` へ描く。ブロックの入れ子深さに応じて枠の左右余白をずらし、`box` の枠はそれを外側に置く。アクティベーションはライフラインを太線で上書きし、未アクティブ時の `deactivate` は `ACTIVATION_IGNORED` 警告にする。`rect` は無視する。
+- `FlowchartAsciiLayout` は 1) ラベル正規化（`FlowRichLabel.plainLines` で Markdown 装飾を除去）とノード寸法・ポート数決定、2) DFS による後退エッジ反転・最長パスによる層割り当て（`minLength` を反映）、3) 層間のダミー項目による長いエッジの分割、重心法による層内順序、4) 層ごとの表示幅と中央揃え（サブグラフがある場合は開始側揃え）、5) ノード辺のポート位置決定（エッジ数に応じた最小寸法と等間隔配置）、6) 層間ギャップのレーン・ラベル行/列・サブグラフ枠の余白計算、7) 主軸方向の層座標とサブグラフ枠、8) 全体の外接範囲とシフト、を行ってから `TextCanvas` へ描く。エッジは流入側/流出側の辺に追加したアームと、層間の縦断・横断レーンを `TextCanvas` の罫線合成でつなぐ。後退エッジと自己ループも同じレーン・ポートの仕組みで描き、不可視エッジは経路とポートを作らない。サブグラフの枠はノード外接矩形からタイトル行・余白を足し、入れ子では親が子を包む。`FlowRichLabel` の `isMarkdown` / `unwrapEdgeLabel` / `plainLines` は ASCII からも再利用するため public にしている（internal パッケージ内）。
+- どちらのレイアウトも AWT や `TextMeasurer` を使わず、`RenderContext.checkDeadline()` を走査ループで呼んでタイムアウトと割り込みに従う。オプションの `AsciiCharset` は `TextCanvas` と矢印・端点記号の選択だけに使う。
+
 ## 9. 公開 API の実装
 
 - `MermaidRenderer` は不変な解決済み設定（API 明示値の有無を含む）とキャッシュだけを持ち、`render` のたびに `RenderContext` を作る。`Builder` は `theme` / `fontFamily` / `fontSize` / `wrappingWidth` / `look` / `backgroundColor` / `idPrefix` / `timeout` / `iconPack` を保持し、`RenderConfig.resolve` が API 明示値 > ソース内設定 > 既定値の順で解決する（`wrappingWidth` は `0` または `40`〜`2000`、`look` は `classic` / `handDrawn`）。テーマは API > ソース > 既定で決めた後に、ソース内 `themeVariables` を適用した解決済み `ThemePalette` を `RenderConfig` に保持する。`backgroundColor` 未指定時はパレットの `background` を使う。
 - `MermaidDiagram` は SVG 文字列、論理寸法、図種、警告、シーングラフ、レンダラーへの参照（フォント解決と描画用）を不変に保持する。`png(scale)` はシーングラフとキャッシュ済みフォント解決結果だけを使い、新しい可変状態をローカルに作る。
 - `MermaidRenderer.render` は同じパッケージの `MermaidPipeline` に処理を委譲し、`MermaidPipeline` が内部の前処理・設定解決・図種判定・パーサー・レイアウト・シーン合成・SVG 生成を順に呼ぶ。`look` が `handDrawn` で対応図種なら、シーン合成後に `HandDrawnScene.apply` で共有シーンを変換してから SVG を書き、PNG 用にも同じシーンを保持する。未対応図種では `CONFIG_VALUE_IGNORED` 警告を追加して `classic` のまま出力する。
+- `MermaidRenderer.renderAscii` は同じ `MermaidPipeline.renderAscii` に委譲し、前処理・設定解決・図種判定の後に `flowchart` / `sequenceDiagram` のパーサーだけを呼んで ASCII レイアウトへ渡す。`RenderContext` には `TextMeasurer` を渡さず（`null`）、フォントフォールバック警告を出さない。対象外の図種は `UnsupportedDiagramException` に ASCII 用のメッセージを渡して送出し、`InternalParseException` は SVG / PNG と同じく `MermaidParseException` に変換する。`AsciiOptions` は `AsciiCharset` だけを保持し、既定値は `UNICODE`。
 - 公開境界で内部例外を変換する。
   - `InternalParseException`（内部）→ `MermaidParseException`（行・列を引き継ぐ）
   - 既知の未対応図種 → `UnsupportedDiagramException`（`DiagramDetector` から直接送出）
@@ -521,6 +554,8 @@ Mermaid ソース（String）
 | 単体 | テキスト計測・折り返し | `StubTextMeasurer` で決定的に検証。AWT 実装はヘッドレスでスモーク |
 | 単体 | 階層レイアウト、専用レイアウト | 小さなグラフの期待配置、不変条件、固定シードのランダムグラフ |
 | スナップショット | 全 22 図種の主要構文、テーマ、CJK、スタイル | `StubTextMeasurer` で生成した SVG をゴールデンと比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| スナップショット | ASCII テキスト出力（flowchart / sequenceDiagram、両文字集合） | `AsciiSnapshotTest` が `src/test/resources/golden/ascii/*.txt` と比較。`-Dmermaid4j.snapshot.update=true` で更新 |
+| 単体 | 表示幅計算と文字キャンバス | `DisplayWidthTest`（半角・CJK・結合文字・絵文字・制御文字）、`TextCanvasTest`（罫線合成・全角・ASCII 文字集合・上書き・消去） |
 | 互換性 | SVG 出力 | DOM パース、許可要素・属性、禁止機能、ID 一意性、`width`/`height`/`viewBox`、XML 特殊文字 |
 | ラスター | `PngWriter` | PNG シグネチャ、寸法、倍率、背景、単純図形の画素、ヘッドレス |
 | 不変条件 | Class / State / ER / Gantt / Mindmap / Journey / GitGraph / Timeline / QuadrantChart / RequirementDiagram / C4 / Sankey / XY Chart / Radar / Treemap / Block / Architecture / Packet / Kanban レイアウト | クラス枠・エンティティ枠の非重複、入れ子複合状態の内包、ノート位置、基数記号がエンティティ枠外にあること、Gantt のバー・マイルストーン・依存端点・キャンバス内包、Mindmap の非重複・左右分離・副木の縦整列・エッジ端点・キャンバス内包、Journey のカード非重複・折り返し行・スコア点・キャンバス内包、GitGraph の図形・ラベル・タグ・ブランチラベルの非重複、ブランチごとのレーン・時間順、3 方向とキャンバス内包、決定的 ID、Timeline の期間カード・イベントカード・セクション帯の非重複、LR の列順・TD の行順・セクション帯の内包・折り返し・キャンバス内包、QuadrantChart の象限非重複とプロット被覆・0〜1 座標の点位置・軸ラベルと象限ラベルの配置・折り返しと自動拡張・点のスタイル優先順位・キャンバス内包、RequirementDiagram のノード非重複・4 方向の順序・ポートの辺上配置と重複エッジ分散・対象辺の矢印・関係ラベルとノード／ラベルの非重複・キャンバス内包、C4 の要素カードと境界枠の非重複・入れ子境界の内包・行折り返し・同一辺ポート分散・両方向矢印・ラベルの非重複・キャンバス内包、Sankey の層順・ノード高とリボン太さの比例・帯の辺上配置と重複なし・ラベルの非重複・キャンバス内包、XY Chart の縦横 2 方向・軸写像・棒の非重複とクリップ・値目盛り・カテゴリラベルの間引きと非重複・凡例・キャンバス内包、Radar の同心グリッド・軸角度・クランプした値と頂点半径の比例・凡例の非重複・キャンバス内包、Treemap の値比例面積・兄弟の非重複と被覆・親子の内包・ラベルのはみ出し禁止・キャンバス内包、Block の列幅・行折り返し・space 消費・複合ブロックの再帰配置と内包・ヘッダーと子の非重複・12 形状・辺の等分ポート・外向きスタブ・矢印と経路短縮・リンクラベルの非重複とキャンバス内包、Architecture のグループ入れ子の内包・同一スコープ項目の非重複・ヘッダーと内容の非重複・5 種アイコンの描画・指定辺ポートの等分・ジャンクション円周固定ポート・グループ境界端点・両端矢印と経路短縮・キャンバス内包、Packet の 32 ビット行グリッド・ビット番号とセグメントの非重複・行分割セグメントの比例幅・フィールド色・収容時のみ描くラベル・隙間の空きビット・キャンバス内包、Kanban の固定列幅・列とカードの非重複・列内包・タイトル／区切り線とカードの非重複・説明／メタデータの矩形内包・折り返し・CJK・キャンバス内包、各方向と決定性 |
@@ -529,8 +564,8 @@ Mermaid ソース（String）
 | 統合 | `mermaid4j-cli` | 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・ルック・フォント・背景・アイコンパックファイルオプション、警告出力、I/O 失敗、終了コード 0 / 1 / 2、ヘルプ・バージョン表示 |
 | 品質 | スレッドセーフティ、決定性、性能、上限 | 並列描画の一致、反復性能、期限切れ、上限超過 |
 
-- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic`、`flowchart-handdrawn`、`sequence-handdrawn` の 27 件）。更新時は差分を目視確認してからコミットする。
-- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 13 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。手書き風ルックは `HandDrawnRenderingTest` 5 件（5 図種への適用、矢印先端・マーカー・アクター像の保持、設定・API 優先順位、未対応図種の警告、テーマ色・PNG）とゴールデン 2 件、CLI の `--look` 検証で確認する。v0.21.0 開発版ではモノクロテーマ `redux` / `redux-dark` のテスト 3 件（`ReduxThemeTest`）を追加し、`RenderingRobustnessTest` を全テーマ（現在 7 テーマ）・22 図種の描画と redux テーマのグレースケール検証へ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加した。続いて `wrappingWidth` API の折り返し反映・上書き・マインドマップ適用のテストを追加し、`base` テーマと `themeVariables` のテスト 6 件（`BaseThemeTest`）と CLI の `base` テーマ検証、`handDrawn` のテスト 5 件と CLI の `--look` 検証を追加した。現在は core 392 件、アダプター 6 件、CLI 15 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
+- スナップショットは `src/test/resources/golden/<name>.svg` に置く（`flowchart-basic`、`flowchart-subgraph-style`、`flowchart-p1`、`sequence-advanced`、`sequence-p1`、`mindmap-basic`、`journey-basic`、`gitgraph-basic`、`timeline-basic`、`quadrant-basic`、`requirement-basic`、`c4-basic`、`sankey-basic`、`xychart-basic`、`radar-basic`、`treemap-basic`、`block-basic`、`architecture-basic`、`packet-basic`、`kanban-basic`、`pie-showdata`、`class-basic`、`state-basic`、`er-basic`、`gantt-basic`、`flowchart-handdrawn`、`sequence-handdrawn` の 27 件）。ASCII のゴールデンは `src/test/resources/golden/ascii/<name>.txt` に置く（`flowchart-basic`、`flowchart-subgraphs-lr`、`flowchart-styles-ascii`、`sequence-basic`、`sequence-blocks`、`sequence-create-box-ascii` の 6 件）。更新時は差分を目視確認してからコミットする。
+- v0.19 までのテストは core 353 件、アダプター 6 件。既存 21 図種の回帰テストに、Kanban の 2 ヘッダー、2 階層インデント、列 3 形式・タスク 2 形式、任意 ID と重複許容、メタデータ 3 キー・引用符・エスケープ・priority 正規化、行中 `%%` コメント、固定列幅ボード・最大列高揃え・カードの折り返し・HTML 警告 3 件・CJK・空列・タブ、P1 のスタイル・`click`・`accTitle` エラー、未知設定、上限、異常系テストを追加している。v0.20 では Architecture のテストを更新して 3 件追加し（`ArchitectureLayoutTest` の全 16 辺の組み合わせの直交ルーティング検証、辺の向きに応じた格子配置、障害物回避）、アイコンパックのテスト 21 件を追加した（`IconifyJsonParserTest` 5 件、`IconSvgParserTest` 7 件、`ArchitectureIconPackTest` 5 件、`ArchitectureIconPackRenderingTest` 4 件）。CLI は `CliTest` 13 件で、一時ディレクトリで引数・SVG / PNG 変換・オプション・アイコンパックファイル・警告・エラー・終了コードを検証する。手書き風ルックは `HandDrawnRenderingTest` 5 件（5 図種への適用、矢印先端・マーカー・アクター像の保持、設定・API 優先順位、未対応図種の警告、テーマ色・PNG）とゴールデン 2 件、CLI の `--look` 検証で確認する。v0.21.0 開発版ではモノクロテーマ `redux` / `redux-dark` のテスト 3 件（`ReduxThemeTest`）を追加し、`RenderingRobustnessTest` を全テーマ（現在 7 テーマ）・22 図種の描画と redux テーマのグレースケール検証へ拡張、`CliTest` とアダプターテストに redux テーマの検証を追加した。続いて `wrappingWidth` API の折り返し反映・上書き・マインドマップ適用のテストを追加し、`base` テーマと `themeVariables` のテスト 6 件（`BaseThemeTest`）と CLI の `base` テーマ検証、`handDrawn` のテスト 5 件と CLI の `--look` 検証を追加した。v0.22.0 開発版では ASCII テキスト出力の単体・機能・ゴールデン・CLI テストを追加し、現在は core 415 件、アダプター 6 件、CLI 19 件。目視確認はビルド外の一時プログラムやギャラリーで PNG / SVG を生成して行い、配布物やテスト必須手順には含めない。
 - md2doc4j 統合テストは `md2doc4j-core` にのみ依存し、GraalJS や Batik をテストクラスパスにも入れない。
 
 ## 12. ビルド構成
@@ -557,9 +592,9 @@ Mermaid ソース（String）
 ## 14. CLI（`mermaid4j-cli`）
 
 - `Main.main` は `Cli.run(args, System.out, System.err)` を呼び、終了コードが 0 以外のときだけ `System.exit` する。テストは `Cli.run(args, PrintStream, PrintStream)` を直接呼び、一時ディレクトリでファイル入出力を検証する。
-- `CliArguments.parse` は JDK 標準ライブラリだけで逐次走査する。長いオプションは `--name=value` と `--name value`、短い `-o` は `-o value`、`--` 以降は位置引数として扱う。未知・重複・値欠落・余分な位置引数・標準入出力 `-` を `UsageException` にする。数値はロケール非依存の正規表現と `Double.parseDouble` で検証し、有限値と範囲を確認する。テーマ名と出力拡張子は大文字小文字を区別しない。
-- 出力形式は拡張子（`.svg` / `.png`）で決める。`--scale` は PNG のときだけ受理し、省略時は 1.0。SVG に指定すると利用法エラーにする。
-- 実行時は、指定されたオプションだけを `MermaidRenderer.Builder` に渡してレンダラーを組み立てる（未指定項目はソース内設定に従う）。`--icon-pack` は指定順に UTF-8 で読み込み、`Builder.iconPack` に渡す。ファイル読み込み失敗やパック内容の不正・`prefix` 重複は終了コード 1、空の値や値欠落は利用法エラー 2 にする。入力を UTF-8 で読み、`render` と（PNG なら）`png(scale)` を成功させてから出力ファイルを 1 回で書く。描画失敗時に既存の出力ファイルを壊さない。
-- 終了コードは成功 0、I/O または描画失敗 1、利用法エラー 2。成功時は標準出力に何も出さず、警告を出現順に標準エラーへ出す。利用法エラーは `error: <message>` を標準エラーへ出す。`--help` / `--version` は標準出力へ出して 0 で終了する。
+- `CliArguments.parse` は JDK 標準ライブラリだけで逐次走査する。長いオプションは `--name=value` と `--name value`、短い `-o` は `-o value`、`--` 以降は位置引数として扱う。未知・重複・値欠落・余分な位置引数・標準入力 `-` を `UsageException` にする。数値はロケール非依存の正規表現と `Double.parseDouble` で検証し、有限値と範囲を確認する。テーマ名・`--charset`・出力拡張子は大文字小文字を区別しない。
+- 出力形式は拡張子（`.svg` / `.png` / `.txt`）または `-o -`（ASCII の標準出力）で決める。`--scale` は PNG のときだけ受理し、省略時は 1.0。PNG 以外に指定すると利用法エラーにする。`--charset` は ASCII のときだけ受理し、省略時は `UNICODE`。`.txt` / `-o -` では `--theme` / `--look` / `--font-family` / `--font-size` / `--background` / `--icon-pack` を利用法エラーにする。
+- 実行時は、指定されたオプションだけを `MermaidRenderer.Builder` に渡してレンダラーを組み立てる（未指定項目はソース内設定に従う）。`--icon-pack` は指定順に UTF-8 で読み込み、`Builder.iconPack` に渡す。ファイル読み込み失敗やパック内容の不正・`prefix` 重複は終了コード 1、空の値や値欠落は利用法エラー 2 にする。入力を UTF-8 で読み、`render`（または `renderAscii`）と（PNG なら）`png(scale)` を成功させてから出力ファイルまたは標準出力へ 1 回で書く。描画失敗時に既存の出力ファイルを壊さない。
+- 終了コードは成功 0、I/O または描画失敗 1、利用法エラー 2。成功時は `-o -` 以外では標準出力に何も出さず、警告を出現順に標準エラーへ出す。利用法エラーは `error: <message>` を標準エラーへ出す。`--help` / `--version` は標準出力へ出して 0 で終了する。
 - 引数解析に picocli などの外部依存は使わない（D-062）。CLI のテストは `CliTest` で、実際の `MermaidRenderer` と一時ディレクトリを使い、SVG / PNG の内容と寸法、オプションの反映、警告・エラー出力、終了コードを検証する。
 - リポジトリ直下の `mermaid4j.bat` は、スクリプトの場所から `mermaid4j-cli\target` と `mermaid4j-core\target` の main jar（`-sources` / `-javadoc` を除く最新のもの）を探し、`JAVA_HOME` があればその `java.exe`、なければ `PATH` の `java` で `-Djava.awt.headless=true` を付けて `Main` を起動する。jar がない場合はビルドコマンドを表示して終了コード 1 を返す。Linux / macOS では同じ jar を `java -cp` で直接実行する。

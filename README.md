@@ -107,6 +107,22 @@ List<RenderWarning> warnings = diagram.warnings();
 
 手書き風に描く場合は Front Matter の `config.look` または init の `look` に `handDrawn` を指定するか、`MermaidRenderer.builder().look(Look.HAND_DRAWN)` を使います（例: `---\nconfig:\n  look: handDrawn\n---\nflowchart LR\n  A --> B`）。対象は `flowchart` / `classDiagram` / `stateDiagram` / `erDiagram` / `sequenceDiagram` で、他の図種では警告して通常の `classic` で描画します。詳細は [docs/SPEC.md](docs/SPEC.md) §9.5 を参照してください。
 
+README や設計書のコードブロック、ターミナル確認用に ASCII テキスト（等幅プレーンテキスト）で描画することもできます（開発版 `0.22.0-SNAPSHOT` で追加、`flowchart` / `graph` と `sequenceDiagram` に対応）。
+
+```java
+String source = """
+        flowchart LR
+          A[開始] --> B{判定}
+          B -->|Yes| C[完了]
+        """;
+AsciiDiagram diagram = renderer.renderAscii(source);
+String unicodeText = diagram.text(); // Unicode 罫線
+AsciiDiagram asciiDiagram = renderer.renderAscii(source,
+        AsciiOptions.builder().charset(AsciiCharset.ASCII).build()); // 罫線・矢印を ASCII に
+```
+
+AWT のフォント計測やテーマ色を使わないため、環境に依存しない決定的な出力になります。詳細と制限は [docs/SPEC.md](docs/SPEC.md) §8.3 を参照してください。
+
 Architecture 図でローカルの Iconify JSON アイコンパックを使う場合、JSON ファイルを文字列として読み、`iconPack` に渡します。図では `prefix:name` で参照します。
 
 ```java
@@ -129,19 +145,22 @@ MermaidDiagram d = withIcons.render("""
 
 ### CLI で使う
 
-`mermaid4j-cli` は単一の Mermaid ファイルを SVG / PNG に変換します。
+`mermaid4j-cli` は単一の Mermaid ファイルを SVG / PNG / ASCII テキストに変換します。
 
 ```powershell
 # リポジトリからビルドして実行
 .\mvnw.cmd -q -pl mermaid4j-cli -am -DskipTests package
 .\mermaid4j.bat diagram.mmd -o diagram.svg
 .\mermaid4j.bat diagram.mmd -o diagram.png --scale 2 --theme dark
+.\mermaid4j.bat diagram.mmd -o diagram.txt
+.\mermaid4j.bat diagram.mmd -o diagram.txt --charset ascii
+.\mermaid4j.bat diagram.mmd -o - --charset ascii
 ```
 
 - `mermaid4j.bat` はリポジトリ直下のランチャーで、`mermaid4j-cli\target` と `mermaid4j-core\target` のビルド済み jar を自動検出して CLI を実行します（先にビルドしてください）。`JAVA_HOME` が設定されていればその `java.exe` を使います。
 - Linux / macOS では同じ jar を `java -cp` で実行します（クラスパスの区切りは `:`）。
-- 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png`）で決まります。
-- オプション: `--theme`（default / neutral / forest / dark / redux / redux-dark / base）、`--look`（classic / handDrawn）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。
+- 入力は UTF-8、出力形式は出力ファイルの拡張子（`.svg` / `.png` / `.txt`）で決まります。`-o -` は ASCII テキストを標準出力へ出します（対応図種は `flowchart` / `graph` と `sequenceDiagram` のみ）。
+- オプション: `--charset`（`unicode` / `ascii`、`.txt` と `-o -` のみ）、`--theme`（default / neutral / forest / dark / redux / redux-dark / base）、`--look`（classic / handDrawn）、`--font-family`、`--font-size`（6〜72）、`--background`（`#rrggbb` / `transparent`）、`--icon-pack`（ローカル Iconify JSON ファイル、複数回指定可）、`--scale`（PNG のみ、0.25〜4.0、既定 `1.0`）、`-h` / `--help`、`--version`。ASCII 出力では描画専用オプション（`--theme` など）を指定すると利用法エラーになります。
 - 終了コードは成功 0、描画・I/O 失敗 1、引数誤り 2 です。警告は標準エラー出力へ出ます。詳細は [docs/SPEC.md](docs/SPEC.md) §15 を参照してください。
 
 ### md2doc4j で使う
@@ -167,12 +186,13 @@ Java 17 以上と Maven Wrapper を使います。
 ```
 
 - テストは `-Djava.awt.headless=true` で実行されます。
-- ゴールデン SVG の更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
+- ゴールデン SVG / ASCII テキストの更新: `.\mvnw.cmd -pl mermaid4j-core test -Dmermaid4j.snapshot.update=true`（差分を確認してからコミットしてください）
 - ライセンスヘッダーの整形: `.\mvnw.cmd license:format`
 
-## 既知の制限（v0.21.0）
+## 既知の制限（v0.21.0、ASCII は 0.22.0 開発版）
 
-- CLI は単一ファイル変換のみです。stdin / stdout パイプ、複数ファイルの一括変換、監視モードは未対応です。出力形式は拡張子で決まり、`--scale` は PNG 専用、`--timeout` / `--idPrefix` は提供しません。
+- CLI は単一ファイル変換のみです。stdin パイプ、複数ファイルの一括変換、監視モードは未対応です。出力形式は拡張子で決まり、`--scale` は PNG 専用、`--timeout` / `--idPrefix` は提供しません。標準出力は ASCII テキストの `-o -` だけに対応します。
+- ASCII テキスト出力（`renderAscii` / `.txt` / `-o -`）は `flowchart` / `graph` と `sequenceDiagram` のみ対応します。他の図種は `UnsupportedDiagramException` になります。形状は矩形（一部は角丸）に簡略化し、サブグラフの `direction` は無視、サブグラフ ID へのエッジは最初の内包ノードへ接続します。水平フローの複数行エッジラベルは空白で連結します。自動折り返しや幅上限はなく、長いラベルは線や枠の外へはみ出したり、横方向フローのサブグラフタイトルが隣接レイヤーと重なったりすることがあります。詳細は [docs/SPEC.md](docs/SPEC.md) §8.3 を参照してください。
 - 対応図種は `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram` / `classDiagram-v2`、`stateDiagram-v2` / `stateDiagram`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、Sankey 図（`sankey-beta` / `sankey`）、XY Chart（`xychart` / `xychart-beta`）、Radar 図（`radar` / `radar-beta`）、Treemap 図（`treemap` / `treemap-beta`）、Block 図（`block` / `block-beta`）、Architecture 図（`architecture` / `architecture-beta`）、Packet 図（`packet` / `packet-beta`）、Kanban 図（`kanban` / `kanban-beta`）です。`flowchart-elk` などは `UnsupportedDiagramException` になります。
 - フローチャートの生 HTML ラベル、`<b>` などのインライン書式タグ、アイコン、`@{ shape: ... }` の新図形構文、collapsible subgraph は未対応です（`click` ライブラリ指定は警告して無視）。Markdown 文字列は太字・斜体・改行・折り返しの範囲に対応し、表やリンクなどは対象外です。
 - シーケンス図のセミコロンで区切った複数文、半矢印・中央接続などの新しい矢印は未対応です（明示的な構文エラーになります）。`link` / `links` は警告して無視します。

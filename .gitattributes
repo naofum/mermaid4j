@@ -4,6 +4,7 @@ mvnw text eol=lf
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.svg text eol=lf
+mermaid4j-core/src/test/resources/golden/ascii/*.txt text eol=lf
 
 *.png binary
 *.jpg binary

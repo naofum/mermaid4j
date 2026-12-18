@@ -16,6 +16,8 @@
 package io.github.naofum.mermaid4j;
 
 import io.github.naofum.mermaid4j.Look;
+import io.github.naofum.mermaid4j.internal.ascii.FlowchartAsciiLayout;
+import io.github.naofum.mermaid4j.internal.ascii.SequenceAsciiLayout;
 import io.github.naofum.mermaid4j.internal.common.InternalParseException;
 import io.github.naofum.mermaid4j.internal.common.WarningCodes;
 import io.github.naofum.mermaid4j.internal.config.ApiOptions;
@@ -277,6 +279,65 @@ final class MermaidPipeline {
         } catch (InternalParseException e) {
             throw new MermaidParseException(e.line(), e.column(), e.getMessage());
         }
+    }
+
+    static AsciiDiagram renderAscii(MermaidRenderer renderer, String source, AsciiOptions options) {
+        long start = System.nanoTime();
+        long deadline = deadline(start, renderer.timeout());
+        try {
+            PreprocessedSource pre = SourcePreprocessor.process(source);
+            List<RenderWarning> warnings = new ArrayList<>(pre.warnings());
+            ApiOptions api = new ApiOptions(renderer.apiTheme(), renderer.apiFontFamily(), renderer.apiFontSize(),
+                    renderer.apiWrappingWidth(), renderer.apiLook(), renderer.apiBackgroundColor(), renderer.idPrefix(),
+                    renderer.timeout());
+            RenderConfig config = RenderConfig.resolve(pre, api, warnings);
+            RenderContext ctx = new RenderContext(config, null, warnings, deadline, renderer.iconPacks());
+            DiagramType type = DiagramDetector.detect(pre);
+            String text = switch (type) {
+                case FLOWCHART -> {
+                    FlowchartModel model = FlowchartParser.parse(pre, ctx);
+                    yield FlowchartAsciiLayout.render(model, pre.title(), options.charset(), ctx);
+                }
+                case SEQUENCE -> {
+                    SequenceModel model = SequenceParser.parse(pre, ctx);
+                    String title = model.title() != null ? model.title() : pre.title();
+                    yield SequenceAsciiLayout.render(model, title, options.charset(), ctx);
+                }
+                default -> throw new UnsupportedDiagramException(asciiKeyword(type),
+                        "Unsupported diagram type for ASCII output: " + asciiKeyword(type));
+            };
+            ctx.checkDeadline();
+            return new AsciiDiagram(text, type, List.copyOf(warnings));
+        } catch (InternalParseException e) {
+            throw new MermaidParseException(e.line(), e.column(), e.getMessage());
+        }
+    }
+
+    private static String asciiKeyword(DiagramType type) {
+        return switch (type) {
+            case FLOWCHART -> "flowchart";
+            case SEQUENCE -> "sequenceDiagram";
+            case PIE -> "pie";
+            case CLASS -> "classDiagram";
+            case STATE -> "stateDiagram";
+            case ER -> "erDiagram";
+            case GANTT -> "gantt";
+            case MINDMAP -> "mindmap";
+            case JOURNEY -> "journey";
+            case GITGRAPH -> "gitGraph";
+            case TIMELINE -> "timeline";
+            case QUADRANTCHART -> "quadrantChart";
+            case REQUIREMENT -> "requirementDiagram";
+            case C4 -> "C4";
+            case SANKEY -> "sankey-beta";
+            case XYCHART -> "xychart-beta";
+            case RADAR -> "radar-beta";
+            case TREEMAP -> "treemap-beta";
+            case BLOCK -> "block-beta";
+            case ARCHITECTURE -> "architecture-beta";
+            case PACKET -> "packet-beta";
+            case KANBAN -> "kanban-beta";
+        };
     }
 
     private static boolean supportsHandDrawn(DiagramType type) {

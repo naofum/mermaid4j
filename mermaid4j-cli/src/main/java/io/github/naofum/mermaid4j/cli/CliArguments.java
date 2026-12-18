@@ -15,6 +15,7 @@
  */
 package io.github.naofum.mermaid4j.cli;
 
+import io.github.naofum.mermaid4j.AsciiCharset;
 import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.Theme;
 
@@ -36,11 +37,13 @@ final class CliArguments {
 
     enum Format {
         SVG,
-        PNG
+        PNG,
+        ASCII
     }
 
     record Options(String input, String output, Format format, Theme theme, Look look, String fontFamily,
-                   Double fontSize, String background, double scale, List<String> iconPacks) {
+                   Double fontSize, String background, double scale, List<String> iconPacks,
+                   AsciiCharset asciiCharset) {
 
         Options {
             iconPacks = List.copyOf(iconPacks);
@@ -74,6 +77,7 @@ final class CliArguments {
         String fontSizeValue = null;
         String background = null;
         String scaleValue = null;
+        String charsetValue = null;
         List<String> iconPacks = new ArrayList<>();
         boolean optionsEnded = false;
 
@@ -181,6 +185,17 @@ final class CliArguments {
                             i++;
                         }
                     }
+                    case "--charset" -> {
+                        if (charsetValue != null) {
+                            throw duplicate("--charset");
+                        }
+                        if (inlineValue != null) {
+                            charsetValue = inlineValue;
+                        } else {
+                            charsetValue = requireNext(args, i, name);
+                            i++;
+                        }
+                    }
                     case "--help", "--version" -> throw new UsageException("Option " + name + " does not take a value");
                     default -> throw new UsageException("Unknown option: " + name);
                 }
@@ -217,22 +232,40 @@ final class CliArguments {
         if (input.equals("-")) {
             throw new UsageException("Input from standard input is not supported; specify a file path");
         }
-        if (output.equals("-")) {
-            throw new UsageException("Output to standard output is not supported; specify a file path");
-        }
 
         String lowerOutput = output.toLowerCase(Locale.ROOT);
         Format format;
-        if (lowerOutput.endsWith(".svg")) {
+        if (output.equals("-")) {
+            format = Format.ASCII;
+        } else if (lowerOutput.endsWith(".svg")) {
             format = Format.SVG;
         } else if (lowerOutput.endsWith(".png")) {
             format = Format.PNG;
+        } else if (lowerOutput.endsWith(".txt")) {
+            format = Format.ASCII;
         } else {
-            throw new UsageException("Output file must end with .svg or .png: " + output);
+            throw new UsageException("Output file must end with .svg, .png, or .txt (or be - for ASCII output): "
+                    + output);
+        }
+
+        AsciiCharset charset = null;
+        if (charsetValue != null) {
+            charset = switch (charsetValue.toLowerCase(Locale.ROOT)) {
+                case "unicode" -> AsciiCharset.UNICODE;
+                case "ascii" -> AsciiCharset.ASCII;
+                default -> throw new UsageException(
+                        "Invalid value for --charset: '" + charsetValue + "' (expected unicode or ascii)");
+            };
+        }
+        if (format != Format.ASCII && charset != null) {
+            throw new UsageException("Option --charset can only be used with ASCII text output (.txt or -)");
         }
 
         Theme theme = null;
         if (themeValue != null) {
+            if (format == Format.ASCII) {
+                throw new UsageException("Option --theme cannot be used with ASCII text output");
+            }
             theme = switch (themeValue.toLowerCase(Locale.ROOT)) {
                 case "default" -> Theme.DEFAULT;
                 case "neutral" -> Theme.NEUTRAL;
@@ -249,10 +282,28 @@ final class CliArguments {
 
         Look look = null;
         if (lookValue != null) {
+            if (format == Format.ASCII) {
+                throw new UsageException("Option --look cannot be used with ASCII text output");
+            }
             look = Look.fromName(lookValue);
             if (look == null) {
                 throw new UsageException(
                         "Invalid value for --look: '" + lookValue + "' (expected classic or handDrawn)");
+            }
+        }
+
+        if (format == Format.ASCII) {
+            if (fontFamily != null) {
+                throw new UsageException("Option --font-family cannot be used with ASCII text output");
+            }
+            if (fontSizeValue != null) {
+                throw new UsageException("Option --font-size cannot be used with ASCII text output");
+            }
+            if (background != null) {
+                throw new UsageException("Option --background cannot be used with ASCII text output");
+            }
+            if (!iconPacks.isEmpty()) {
+                throw new UsageException("Option --icon-pack cannot be used with ASCII text output");
             }
         }
 
@@ -277,7 +328,8 @@ final class CliArguments {
         }
 
         return new Parsed(Action.RENDER,
-                new Options(input, output, format, theme, look, fontFamily, fontSize, background, scale, iconPacks));
+                new Options(input, output, format, theme, look, fontFamily, fontSize, background, scale, iconPacks,
+                        charset == null ? AsciiCharset.UNICODE : charset));
     }
 
     private static String requireNext(String[] args, int index, String name) throws UsageException {

@@ -15,6 +15,8 @@
  */
 package io.github.naofum.mermaid4j.cli;
 
+import io.github.naofum.mermaid4j.AsciiDiagram;
+import io.github.naofum.mermaid4j.AsciiOptions;
 import io.github.naofum.mermaid4j.MermaidDiagram;
 import io.github.naofum.mermaid4j.MermaidException;
 import io.github.naofum.mermaid4j.MermaidRenderer;
@@ -26,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * CLI の実行処理。引数解析、描画、ファイル入出力、警告・エラー出力を担当する。
@@ -39,17 +42,19 @@ final class Cli {
     private static final String HELP_TEXT = """
             Usage: mermaid4j [options] <input>
 
-            Render a Mermaid diagram from a UTF-8 file to SVG or PNG.
+            Render a Mermaid diagram from a UTF-8 file to SVG, PNG, or ASCII text.
 
             Options:
-              -o, --output <file>       Output file; .svg or .png selects the format (required)
+              -o, --output <file>       Output file; .svg, .png, or .txt selects the format,
+                                        or - for ASCII text to standard output (required)
+                  --charset <name>      ASCII drawing glyphs: unicode or ascii (default: unicode, .txt or - only)
                   --scale <factor>      PNG scale factor from 0.25 to 4.0 (default: 1.0, PNG only)
-                  --theme <name>        Theme: default, neutral, forest, dark, redux, redux-dark, or base
-                  --look <name>         Look: classic or handDrawn
-                  --font-family <list>  CSS font-family list
-                  --font-size <px>      Base font size from 6 to 72
-                  --background <color>  Background color: #rrggbb or transparent
-                  --icon-pack <file>    Local Iconify JSON icon pack file (repeatable)
+                  --theme <name>        Theme: default, neutral, forest, dark, redux, redux-dark, or base (SVG/PNG only)
+                  --look <name>         Look: classic or handDrawn (SVG/PNG only)
+                  --font-family <list>  CSS font-family list (SVG/PNG only)
+                  --font-size <px>      Base font size from 6 to 72 (SVG/PNG only)
+                  --background <color>  Background color: #rrggbb or transparent (SVG/PNG only)
+                  --icon-pack <file>    Local Iconify JSON icon pack file (SVG/PNG only, repeatable)
               -h, --help                Show this help and exit
                   --version             Show the version and exit
             """;
@@ -88,7 +93,7 @@ final class Cli {
             error(err, e.getMessage());
             return EXIT_ERROR;
         }
-        return execute(options, renderer, err);
+        return execute(options, renderer, out, err);
     }
 
     private static MermaidRenderer buildRenderer(CliArguments.Options options)
@@ -142,7 +147,8 @@ final class Cli {
         }
     }
 
-    private static int execute(CliArguments.Options options, MermaidRenderer renderer, PrintStream err) {
+    private static int execute(CliArguments.Options options, MermaidRenderer renderer, PrintStream out,
+                               PrintStream err) {
         String source;
         try {
             source = Files.readString(Path.of(options.input()), StandardCharsets.UTF_8);
@@ -151,28 +157,41 @@ final class Cli {
             return EXIT_ERROR;
         }
 
-        MermaidDiagram diagram;
         byte[] outputBytes;
+        List<RenderWarning> warnings;
         try {
-            diagram = renderer.render(source);
-            if (options.format() == CliArguments.Format.PNG) {
-                outputBytes = diagram.png(options.scale());
+            if (options.format() == CliArguments.Format.ASCII) {
+                AsciiDiagram diagram = renderer.renderAscii(source,
+                        AsciiOptions.builder().charset(options.asciiCharset()).build());
+                outputBytes = diagram.text().getBytes(StandardCharsets.UTF_8);
+                warnings = diagram.warnings();
             } else {
-                outputBytes = diagram.svg().getBytes(StandardCharsets.UTF_8);
+                MermaidDiagram diagram = renderer.render(source);
+                if (options.format() == CliArguments.Format.PNG) {
+                    outputBytes = diagram.png(options.scale());
+                } else {
+                    outputBytes = diagram.svg().getBytes(StandardCharsets.UTF_8);
+                }
+                warnings = diagram.warnings();
             }
         } catch (MermaidException e) {
             error(err, "Failed to render '" + options.input() + "': " + e.getMessage());
             return EXIT_ERROR;
         }
 
-        try {
-            Files.write(Path.of(options.output()), outputBytes);
-        } catch (IOException | InvalidPathException e) {
-            error(err, "Failed to write output file '" + options.output() + "': " + detail(e));
-            return EXIT_ERROR;
+        if (options.output().equals("-")) {
+            out.write(outputBytes, 0, outputBytes.length);
+            out.flush();
+        } else {
+            try {
+                Files.write(Path.of(options.output()), outputBytes);
+            } catch (IOException | InvalidPathException e) {
+                error(err, "Failed to write output file '" + options.output() + "': " + detail(e));
+                return EXIT_ERROR;
+            }
         }
 
-        for (RenderWarning warning : diagram.warnings()) {
+        for (RenderWarning warning : warnings) {
             printWarning(err, warning);
         }
         err.flush();

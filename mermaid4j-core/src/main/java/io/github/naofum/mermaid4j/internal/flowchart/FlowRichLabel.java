@@ -23,6 +23,7 @@ import io.github.naofum.mermaid4j.internal.scene.Fill;
 import io.github.naofum.mermaid4j.internal.scene.SceneNode;
 import io.github.naofum.mermaid4j.internal.scene.TextNode;
 import io.github.naofum.mermaid4j.internal.text.EntityCodes;
+import io.github.naofum.mermaid4j.internal.text.ResolvedFont;
 import io.github.naofum.mermaid4j.internal.text.FontSpec;
 import io.github.naofum.mermaid4j.internal.text.TextMeasurer;
 import io.github.naofum.mermaid4j.internal.text.TextMetrics;
@@ -34,7 +35,7 @@ import java.util.regex.Pattern;
 /**
  * Markdown 文字列（{@code "`...`"}）の限定パーサーと描画。太字・斜体を行内の断片として扱う。
  */
-final class FlowRichLabel {
+public final class FlowRichLabel {
 
     private static final Pattern BR = Pattern.compile("(?i)<\\s*br\\s*/?\\s*>");
     private static final Pattern TAG = Pattern.compile("(?i)<\\s*/?\\s*[a-zA-Z][^>]*>");
@@ -66,12 +67,51 @@ final class FlowRichLabel {
     }
 
     /** ラベル全体が Markdown 文字列（バッククォート囲み）か。 */
-    static boolean isMarkdown(String raw) {
+    public static boolean isMarkdown(String raw) {
         return raw != null && raw.length() >= 2 && raw.charAt(0) == '`' && raw.charAt(raw.length() - 1) == '`';
     }
 
+    /**
+     * Markdown 文字列の中身（バッククォートを除いた文字列）をプレーンテキストの行へ変換する。
+     *
+     * <p>ASCII テキスト出力で太字・斜体の装飾を落とし、改行とエンティティコードを既存の
+     * フローチャート描画と同じ規則で処理するために使う。</p>
+     *
+     * @param content バッククォートを除いた Markdown 文字列
+     * @param line    行番号（警告用、0 可）
+     * @param column  列番号（警告用、0 可）
+     * @param warnings 警告の追加先
+     * @return 行ごとのプレーンテキスト（最低 1 行）
+     */
+    public static List<String> plainLines(String content, int line, int column, List<RenderWarning> warnings) {
+        TextMeasurer zero = new TextMeasurer() {
+            @Override
+            public TextMetrics measure(FontSpec font, String text) {
+                return new TextMetrics(0, 0, 0, 0);
+            }
+
+            @Override
+            public ResolvedFont resolve(FontSpec font) {
+                throw new UnsupportedOperationException("resolve is not used for plain text");
+            }
+        };
+        FlowRichLabel label = parse(content, line, column, warnings, zero, new FontSpec(1, false, false), 0);
+        List<String> result = new ArrayList<>();
+        for (Line l : label.lines) {
+            StringBuilder sb = new StringBuilder();
+            for (Run run : l.runs()) {
+                sb.append(run.text());
+            }
+            result.add(sb.toString());
+        }
+        if (result.isEmpty()) {
+            result.add("");
+        }
+        return result;
+    }
+
     /** エッジラベルが二重引用符付きの Markdown 文字列なら外側の引用符を外す。 */
-    static String unwrapEdgeLabel(String raw) {
+    public static String unwrapEdgeLabel(String raw) {
         if (raw == null) {
             return null;
         }

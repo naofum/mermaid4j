@@ -98,6 +98,40 @@ public final class MermaidRenderer {
     }
 
     /**
+     * Mermaid ソースを ASCII テキスト（等幅のプレーンテキスト）として描画する。
+     *
+     * <p>対応図種は {@code flowchart} / {@code graph} と {@code sequenceDiagram} だけである。
+     * 罫線と矢印には Unicode の罫線文字を使う。テーマやフォントなどの描画オプションは無視する。</p>
+     *
+     * @param source Mermaid ソース
+     * @return テキスト描画結果（テキスト、図種、警告）
+     * @throws NullPointerException         source が null
+     * @throws MermaidParseException        構文エラーまたは未対応の構文
+     * @throws UnsupportedDiagramException  ASCII 出力に対応していない図種
+     * @throws MermaidRenderException       タイムアウト、資源上限超過など
+     */
+    public AsciiDiagram renderAscii(String source) {
+        return renderAscii(source, AsciiOptions.defaults());
+    }
+
+    /**
+     * Mermaid ソースを ASCII テキスト（等幅のプレーンテキスト）として描画する。
+     *
+     * @param source  Mermaid ソース
+     * @param options 出力オプション（null 不可）
+     * @return テキスト描画結果（テキスト、図種、警告）
+     * @throws NullPointerException         source または options が null
+     * @throws MermaidParseException        構文エラーまたは未対応の構文
+     * @throws UnsupportedDiagramException  ASCII 出力に対応していない図種
+     * @throws MermaidRenderException       タイムアウト、資源上限超過など
+     */
+    public AsciiDiagram renderAscii(String source, AsciiOptions options) {
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(options, "options");
+        return MermaidPipeline.renderAscii(this, source, options);
+    }
+
+    /**
      * 対応している図種の不変セットを返す。
      *
      * @return 対応図種

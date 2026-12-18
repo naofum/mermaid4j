@@ -15,6 +15,8 @@
  */
 package io.github.naofum.mermaid4j.cli;
 
+import io.github.naofum.mermaid4j.AsciiCharset;
+import io.github.naofum.mermaid4j.AsciiOptions;
 import io.github.naofum.mermaid4j.Look;
 import io.github.naofum.mermaid4j.MermaidDiagram;
 import io.github.naofum.mermaid4j.MermaidRenderer;
@@ -197,10 +199,6 @@ class CliTest {
         assertThat(stdin.exitCode()).isEqualTo(2);
         assertThat(stdin.stderr()).contains("error: Input from standard input is not supported");
 
-        Result stdout = run(input.toString(), "-o", "-");
-        assertThat(stdout.exitCode()).isEqualTo(2);
-        assertThat(stdout.stderr()).contains("error: Output to standard output is not supported");
-
         assertThat(output).doesNotExist();
     }
 
@@ -236,11 +234,93 @@ class CliTest {
         assertThat(scaleOnSvg.stderr()).contains("Option --scale can only be used with PNG output");
         assertThat(svg).doesNotExist();
 
-        Path txt = dir.resolve("out.txt");
-        Result badExtension = run(input.toString(), "-o", txt.toString());
+        Path bad = dir.resolve("out.unknown");
+        Result badExtension = run(input.toString(), "-o", bad.toString());
         assertThat(badExtension.exitCode()).isEqualTo(2);
-        assertThat(badExtension.stderr()).contains("Output file must end with .svg or .png");
+        assertThat(badExtension.stderr()).contains("Output file must end with .svg, .png, or .txt");
+        assertThat(bad).doesNotExist();
+    }
+
+    @Test
+    void convertsMermaidFileToAsciiTextWithCharsetOption(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, SIMPLE_FLOW);
+        Path txt = dir.resolve("flow.txt");
+
+        Result unicode = run(input.toString(), "-o", txt.toString());
+        assertThat(unicode.exitCode()).isZero();
+        assertThat(unicode.stdout()).isEmpty();
+        assertThat(unicode.stderr()).isEmpty();
+        assertThat(Files.readString(txt, StandardCharsets.UTF_8))
+                .isEqualTo(MermaidRenderer.create().renderAscii(SIMPLE_FLOW).text());
+
+        Path ascii = dir.resolve("FLOW2.TXT");
+        Result asciiResult = run(input.toString(), "-o", ascii.toString(), "--charset=ascii");
+        assertThat(asciiResult.exitCode()).isZero();
+        assertThat(asciiResult.stderr()).isEmpty();
+        String expected = MermaidRenderer.create()
+                .renderAscii(SIMPLE_FLOW, AsciiOptions.builder().charset(AsciiCharset.ASCII).build())
+                .text();
+        assertThat(Files.readString(ascii, StandardCharsets.UTF_8)).isEqualTo(expected).contains("+", ">");
+    }
+
+    @Test
+    void writesAsciiToStdoutWithDashOutputAndWarningsToStderr(@TempDir Path dir) throws Exception {
+        String source = "flowchart LR\n  A --> B\n  click A \"https://example.com\"\n";
+        Path input = writeInput(dir, source);
+        String expected = MermaidRenderer.create()
+                .renderAscii(source, AsciiOptions.builder().charset(AsciiCharset.ASCII).build())
+                .text();
+
+        Result result = run(input.toString(), "-o", "-", "--charset", "ascii");
+
+        assertThat(result.exitCode()).isZero();
+        assertThat(result.stdout()).isEqualTo(expected);
+        assertThat(result.stderr()).contains("warning: DIRECTIVE_IGNORED");
+    }
+
+    @Test
+    void textOutputRejectsVisualOptionsAndInvalidCharset(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, SIMPLE_FLOW);
+        Path txt = dir.resolve("out.txt");
+
+        assertUsageError(input, txt, "--theme", "dark");
+        assertUsageError(input, txt, "--look", "handDrawn");
+        assertUsageError(input, txt, "--font-family", "sans-serif");
+        assertUsageError(input, txt, "--font-size", "16");
+        assertUsageError(input, txt, "--background", "#ffffff");
+        assertUsageError(input, txt, "--icon-pack", "missing.json");
+        Result scale = run(input.toString(), "-o", txt.toString(), "--scale", "2");
+        assertThat(scale.exitCode()).isEqualTo(2);
+        assertThat(scale.stderr()).contains("Option --scale can only be used with PNG output");
+
+        Result badCharset = run(input.toString(), "-o", txt.toString(), "--charset", "latin1");
+        assertThat(badCharset.exitCode()).isEqualTo(2);
+        assertThat(badCharset.stderr()).contains("Invalid value for --charset");
+        Result duplicate = run(input.toString(), "-o", txt.toString(), "--charset", "ascii", "--charset", "unicode");
+        assertThat(duplicate.exitCode()).isEqualTo(2);
+        assertThat(duplicate.stderr()).contains("Option --charset may only be specified once");
+
+        Path svg = dir.resolve("out.svg");
+        Result charsetOnSvg = run(input.toString(), "-o", svg.toString(), "--charset", "ascii");
+        assertThat(charsetOnSvg.exitCode()).isEqualTo(2);
+        assertThat(charsetOnSvg.stderr()).contains("Option --charset can only be used with ASCII text output");
+        assertThat(svg).doesNotExist();
         assertThat(txt).doesNotExist();
+    }
+
+    @Test
+    void asciiUnsupportedDiagramExitsOneAndKeepsExistingOutput(@TempDir Path dir) throws Exception {
+        Path input = writeInput(dir, "pie\n  \"A\" : 1\n");
+        Path output = dir.resolve("pie.txt");
+        Files.writeString(output, "keep", StandardCharsets.UTF_8);
+
+        Result result = run(input.toString(), "-o", output.toString());
+
+        assertThat(result.exitCode()).isEqualTo(1);
+        assertThat(result.stdout()).isEmpty();
+        assertThat(result.stderr()).contains("error: Failed to render", "Unsupported diagram type for ASCII output",
+                "pie");
+        assertThat(Files.readString(output, StandardCharsets.UTF_8)).isEqualTo("keep");
     }
 
     @Test
@@ -413,7 +493,7 @@ class CliTest {
             assertThat(result.stderr()).isEmpty();
             assertThat(result.stdout())
                     .contains("Usage: mermaid4j [options] <input>")
-                    .contains("--output", "--scale", "--theme", "--look", "--font-family", "--font-size",
+                    .contains("--output", "--charset", "--scale", "--theme", "--look", "--font-family", "--font-size",
                             "--background", "--icon-pack", "--help", "--version");
         }
 

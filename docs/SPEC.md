@@ -1,10 +1,10 @@
 # mermaid4j 仕様
 
-この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0`）では CLI モジュール `mermaid4j-cli` を追加し、Architecture 図のローカル Iconify JSON アイコンパックに対応しています（`0.20.0` も Maven Central への公開をスキップしています）。v0.21（`0.21.0`）ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加し、`0.21.0` は Maven Central と GitHub Release / タグで公開しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
+この文書は `mermaid4j` の機能・非機能仕様です。v0.1 の仕様は `0.1.0`、v0.2 の仕様は `0.2.0` で公開しています。v0.3（`0.3.0`）では `gantt` を追加し、`0.3.0` は Maven Central への公開をスキップしています。v0.4（`0.4.0`）では `sequenceDiagram` の P1 構文を追加し、`0.4.0` も Maven Central への公開をスキップしています。v0.5（`0.5.0`）では `flowchart` の P1 構文と入れ子サブグラフを追加し、`0.5.0` も Maven Central への公開をスキップしています。v0.6（`0.6.0`）では `mindmap` を追加し、`0.6.0` も Maven Central への公開をスキップしています。v0.7（`0.7.0`）では `journey` を追加し、`0.7.0` も Maven Central への公開をスキップしています。v0.8（`0.8.0`）では `gitGraph` を追加し、`0.8.0` も Maven Central への公開をスキップしています。v0.9（`0.9.0`）では `timeline` を追加し、`0.9.0` も Maven Central への公開をスキップしています。v0.10（`0.10.0`）では `quadrantChart` を追加し、`0.10.0` も Maven Central への公開をスキップしています。v0.11（`0.11.0`）では `requirementDiagram` を追加し、`0.11.0` も Maven Central への公開をスキップしています。v0.12（`0.12.0`）では C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）を追加し、`0.12.0` も Maven Central への公開をスキップしています。v0.13（`0.13.0`）では Sankey 図（`sankey-beta` / `sankey`）を追加し、`0.13.0` も Maven Central への公開をスキップしています。v0.14（`0.14.0`）では XY Chart（`xychart` / `xychart-beta`）を追加し、`0.14.0` も Maven Central への公開をスキップしています。v0.15（`0.15.0`）では Radar 図（`radar` / `radar-beta`）と Treemap 図（`treemap` / `treemap-beta`）を追加し、`0.15.0` も Maven Central への公開をスキップしています。v0.16（`0.16.0`）では Block 図（`block` / `block-beta`）を追加し、`0.16.0` も Maven Central への公開をスキップしています。v0.17（`0.17.0`）では Architecture 図（`architecture` / `architecture-beta`）を追加し、`0.17.0` も Maven Central への公開をスキップしています。v0.18（`0.18.0`）では Packet 図（`packet` / `packet-beta`）を追加し、`0.18.0` も Maven Central への公開をスキップしています。v0.19（`0.19.0`）では Kanban 図（`kanban` / `kanban-beta`）を追加し、`0.19.0` も Maven Central への公開をスキップしています。v0.20（`0.20.0`）では CLI モジュール `mermaid4j-cli` を追加し、Architecture 図のローカル Iconify JSON アイコンパックに対応しています（`0.20.0` も Maven Central への公開をスキップしています）。v0.21（`0.21.0`）ではモノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加し、`0.21.0` は Maven Central と GitHub Release / タグで公開しています。v0.22（開発版）では `flowchart` / `sequenceDiagram` の ASCII テキスト出力（§8.3）を追加しています。構文の細目は [SYNTAX.md](SYNTAX.md)、内部構造は [ARCHITECTURE.md](ARCHITECTURE.md) を参照してください。
 
 ## 1. 適用範囲
 
-- 対象バージョン: `0.21.0`（直前の確定版は `0.20.0`）
+- 対象バージョン: `0.22.0`（開発版。直前の確定版は `0.21.0`）
 - 対象モジュール: `mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli`
 - 対象図種: `flowchart` / `graph`、`sequenceDiagram`、`pie`、`classDiagram`、`stateDiagram-v2`、`erDiagram`、`gantt`、`mindmap`、`journey`、`gitGraph`、`timeline`、`quadrantChart`、`requirementDiagram`、C4 図（`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`）、`sankey` / `sankey-beta`、`xychart` / `xychart-beta`、`radar` / `radar-beta`、`treemap` / `treemap-beta`、`block` / `block-beta`、`architecture` / `architecture-beta`、`packet` / `packet-beta`、`kanban` / `kanban-beta`
 - 将来の図種（`flowchart-elk` など）は §14 で概要のみ示す
@@ -33,6 +33,9 @@
 | `MermaidRenderer` | final class | 描画の入口。不変かつスレッドセーフ |
 | `MermaidRenderer.Builder` | static final class | オプションの指定と `MermaidRenderer` の生成 |
 | `MermaidDiagram` | final class | 描画結果。SVG、PNG 生成、論理サイズ、図種、警告を提供 |
+| `AsciiDiagram` | final class | ASCII テキスト出力の結果。テキスト、図種、警告を提供 |
+| `AsciiOptions` | final class | ASCII テキスト出力のオプション（`AsciiOptions.Builder` で生成） |
+| `AsciiCharset` | enum | `UNICODE`、`ASCII`（ASCII テキスト出力の罫線・矢印の文字集合） |
 | `Theme` | enum | `DEFAULT`、`NEUTRAL`、`FOREST`、`DARK`、`REDUX`、`REDUX_DARK`、`BASE` |
 | `Look` | enum | `CLASSIC`、`HAND_DRAWN`（設定名は `classic` / `handDrawn`） |
 | `DiagramType` | enum | `FLOWCHART`、`SEQUENCE`、`PIE`、`CLASS`、`STATE`、`ER`、`GANTT`、`MINDMAP`、`JOURNEY`、`GITGRAPH`、`TIMELINE`、`QUADRANTCHART`、`REQUIREMENT`、`C4`、`SANKEY`、`XYCHART`、`RADAR`、`TREEMAP`、`BLOCK`、`ARCHITECTURE`、`PACKET`、`KANBAN`。将来のバージョンで値が追加され得る |
@@ -50,6 +53,8 @@ public final class MermaidRenderer {
     public static Builder builder();
 
     public MermaidDiagram render(String source);
+    public AsciiDiagram renderAscii(String source);
+    public AsciiDiagram renderAscii(String source, AsciiOptions options);
     public Set<DiagramType> supportedTypes(); // 不変セット
 
     public static final class Builder {
@@ -69,7 +74,8 @@ public final class MermaidRenderer {
 
 - `create()` はすべて既定値のレンダラーを返す。
 - `render(source)` は `null` に対して `NullPointerException` を投げる。空文字や図種のない入力は `MermaidParseException` とする。
-- `MermaidRenderer` は不変かつスレッドセーフで、複数スレッドから同時に `render` を呼んでよい。
+- `renderAscii(source)` / `renderAscii(source, options)` は ASCII テキスト出力を行う（§8.3）。`source` または `options` が `null` なら `NullPointerException`。対応図種は `flowchart` / `graph` と `sequenceDiagram` だけで、それ以外の既知の図種は `UnsupportedDiagramException` とする。テーマ・ルック・フォント・折り返し幅・背景・ID 接頭辞・アイコンパックは無視し、AWT のフォント計測を行わない。
+- `MermaidRenderer` は不変かつスレッドセーフで、複数スレッドから同時に `render` / `renderAscii` を呼んでよい。
 - `Builder` はスレッドセーフであることを保証しない。`build()` 後の変更は生成済みレンダラーに影響しない。
 
 #### ビルダーオプション
@@ -107,6 +113,32 @@ public final class MermaidDiagram {
 - `png(scale)` の `scale` は 0.25 以上 4.0 以下の有限値。範囲外は `IllegalArgumentException`。PNG のピクセル寸法は `ceil(width * scale)` × `ceil(height * scale)`（最低 1）で、上限は §11.5。
 - `render` は PNG を生成しない。`png()` を呼んだときに初めてラスタライズする。
 - 生成に失敗した場合、`png()` は `MermaidRenderException` を投げる。
+
+### 3.4 `AsciiDiagram` / `AsciiOptions`
+
+```java
+public final class AsciiDiagram {
+    public String text();                  // 末尾が改行のプレーンテキスト
+    public DiagramType type();
+    public List<RenderWarning> warnings(); // 不変リスト
+}
+
+public final class AsciiOptions {
+    public static AsciiOptions defaults(); // 文字集合は UNICODE
+    public static Builder builder();
+    public AsciiCharset charset();
+    public static final class Builder {
+        public Builder charset(AsciiCharset charset); // null 不可（IllegalArgumentException）
+        public AsciiOptions build();
+    }
+}
+
+public enum AsciiCharset { UNICODE, ASCII }
+```
+
+- `AsciiDiagram` は不変かつスレッドセーフ。`text()` は行末の空白を含まず、最後の行も含めて改行で終わる。
+- `AsciiCharset` は罫線・矢印の文字だけを切り替える。ラベル文字列は UTF-8 のまま出力する。
+- `AsciiOptions.Builder.charset(null)` は `IllegalArgumentException` を投げる。
 
 ## 4. 入力前処理と設定
 
@@ -1025,6 +1057,42 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - ヘッドレスモードで動作し、`Toolkit` や GUI コンポーネントを初期化しない。
 - メタデータやタイムスタンプは埋め込まない。
 
+### 8.3 ASCII テキスト出力（v0.22 開発版）
+
+README・設計書のコードブロックやターミナル確認向けに、等幅のプレーンテキストで図を描画します。SVG / PNG のシーングラフや px レイアウトは使わず、文字セル専用のレイアウトで描きます。
+
+#### 対象図種と共通仕様
+
+- 対象は `flowchart` / `graph` と `sequenceDiagram` だけです。それ以外の既知の図種は `UnsupportedDiagramException`（メッセージは英語、`diagramKeyword()` は代表的なキーワード）にし、構文エラーは SVG / PNG と同じ `MermaidParseException` にします。図種ごとの上限とタイムアウトは共通です。
+- 出力は UTF-8 のプレーンテキスト。行末の空白を取り除き、最終行の末尾にも改行を付けます。空行は図の途中では保持します。
+- `AsciiCharset.UNICODE`（既定）は罫線に `┌─┐│└┘├┤┬┴┼`、線・矢印に `─│┄┊━┃▶◀▲▼○✕` などを使います。`AsciiCharset.ASCII` は罫線・線・矢印に ASCII 文字だけを使い、`+ - | = # . > < ^ v o x` のように描画します。ラベル（日本語・CJK・絵文字など）はどちらもそのまま出力します。
+- 表示幅は自前の `DisplayWidth` で計算します。半角は 1、CJK・全角・絵文字は 2、結合文字・書式文字（ZWJ を含む）・制御文字は 0 とし、制御文字は空白に置き換えます。ZWJ で連結した絵文字は構成要素ごとの幅を合計します（端末やフォントにより見た目が異なる場合があります）。
+- 全角文字は 2 セルを占有するため、罫線との交点や上書き時は残りのセルを消去して整列を壊しません。
+- AWT の `TextMeasurer` とフォント解決は使いません。フォント環境に依存せず決定的で、`FONT_FALLBACK` 警告も出しません。
+- `theme` / `look` / `fontFamily` / `fontSize` / `wrappingWidth` / `backgroundColor` / `idPrefix` / `iconPack` は無視します（ビルダーに設定してあっても結果は変わりません）。ソース内設定の解析は SVG / PNG と同じく行い、未知キーなどの警告は返します。`look: handDrawn` は無視し、未対応図種の警告も出しません。
+- タイトル（Front Matter の `title`、`sequenceDiagram` の `title` 行）は内容の幅に合わせて中央揃えし、空行を 1 行挟んで図を描きます。`accTitle` / `accDescr` は出力しません。
+- 長いラベルの自動折り返しや出力幅の上限はありません。必要ならソース中で `<br>` を使うか、図の向きを変えてください。
+
+#### flowchart の出力規則
+
+- ノードはラベル（`<br>` の複数行、Markdown 文字列の装飾除去、HTML タグ除去と警告、エンティティコード、CJK 幅）を内側に中央揃えした枠で描きます。`ROUND` / `STADIUM` / `CIRCLE` / `DOUBLE_CIRCLE` は角丸の枠（Unicode は `╭╮╰╯`、ASCII は `+`）、それ以外の形状は矩形に簡略化します。
+- 向きは `TB` / `TD` / `BT` / `LR` / `RL` に対応します。同じ層のノードは流れ方向の寸法を揃え、複数ある場合は中央揃え（サブグラフがある場合は開始側揃え）で配置します。独立した連結成分は同じ層に並びます。
+- エッジは実線 `─`、点線 `┄`、太線 `━`（ASCII は横 `-` / `.` / `=`、縦 `|` / `.` / `#`）で描き、始点・終点の印 `ARROW` / `CIRCLE` / `CROSS` を `▲▼◀▶` / `○` / `✕`（ASCII は `^ v < >` / `o` / `x`）で表します。不可視エッジ（`~~~`）は層の割り当てにだけ使い、線・ラベルは描きません。
+- ノードの辺には接続するエッジ数に応じたポートを等間隔に割り当て、エッジは離れた層の間の専用レーンとノード間の縦線を通る直交経路で描きます。自己ループは流出側の層間（最終層なら末尾の余白）に小さなループとして描きます。循環エッジは経路が複数レーンをまたぐため混み合う場合があります。
+- エッジラベルは垂直方向のフローでは矢印の上の専用行に、水平方向のフローではレーンの右側（流れに沿う区間）にインラインで置きます。水平方向では複数行ラベルを空白で連結します。ラベルが長い場合は枠やレーンの外へはみ出す場合があり、その際は図全体の幅や左余白が広がります。
+- サブグラフは内側のノードを囲む枠と上辺のタイトルで描き、入れ子に対応します。サブグラフ内の `direction` は無視して外側の向きを使います。サブグラフ ID を端点にしたエッジは、そのサブグラフ内で最初に宣言されたノードへ接続します。空のサブグラフは描きません。横方向フローでタイトルが長い場合は枠を右へ広げますが、隣接レイヤーと重なる場合があります。
+- `classDef` / `style` / `linkStyle` / `click` は描画に影響させません（構文解析時の警告はそのまま返します）。
+
+#### sequenceDiagram の出力規則
+
+- 参加者・アクターは上端と下端の名前枠で描き、中央の列にライフライン `│`（ASCII `|`）を通します。アクターと参加者は同じ枠で表します。`create` された参加者は生成メッセージの下に枠を描き、`destroy` された参加者は `✕`（ASCII `X`）でライフラインを終端し、下端の枠を描きません。
+- メッセージは実線 `─` / 点線 `┄`、終端 `ARROW` / `CROSS` / `OPEN` / なしを `▶◀` / `✕`（ASCII `x`）/ `)` `(` / 線のみで表します。双方向矢印は両端に矢印を描きます。自己メッセージは右側にループと上側のラベルで表します。中間の参加者のライフラインを横切るメッセージは交差を `┼`（ASCII `+`）で表します。
+- アクティベーションはライフラインを太線 `┃`（ASCII `#`）にして区間を示します。入れ子のアクティベーションは同じ列の太線を重ねて表します。未アクティブ時の非アクティブ化は SVG と同じく `ACTIVATION_IGNORED` 警告にします。
+- ノートは `left of` / `right of` / `over`（2 参加者指定は両方にまたがる幅）の枠と複数行ラベルで描き、内側のライフラインを消して描きます。ラベルのない行は空行として保持します。
+- ブロックは `loop` / `alt` / `opt` / `par` / `critical` / `break` の枠を描き、`else` / `and` / `option` の区切り線とラベルを入れ子でも描きます。`box` は参加者グループを囲む枠とタイトルを全体の高さにわたって描きます。`rect` は背景色の指定だけなので描画では無視します。
+- `autonumber` の番号は SVG と同じく最初の行の先頭に `番号. ` を付けます。タイトルは中央揃え、多重行ラベルは行ごとに中央揃えします。長いラベルは列間を広げて収めます。
+- テーマ・色・線幅・アクター像・背景は ASCII では表現しません。
+
 ## 9. テーマ・スタイル
 
 ### 9.1 テーマ
@@ -1205,6 +1273,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 ### 11.4 決定性・スレッドセーフティ
 
 - 同一バージョン・同一入力・同一オプション・同一フォント環境では、SVG 文字列をバイト単位で同一にする。PNG も同一環境・同一 JDK で同一バイト列を目標とする。
+- ASCII テキスト出力はフォント環境に依存せず、同一バージョン・同一入力・同一オプションで UTF-8 のバイト列を常に同一にする。
 - 出力順は出現順と明示的なタイブレーク（ID、出現インデックス）だけで決め、`HashMap` / `HashSet` の反復順や `Object.hashCode` に依存しない。
 - レンダラーと `MermaidDiagram` は複数スレッドから同時に使える。描画ごとの可変状態はコンテキスト内に閉じ込める。
 - フォント環境が異なると計測幅が変わり、座標や改行位置が変わることを許容する。SVG はテキストとフォント指定を保持するため、閲覧環境のフォントでも表示できる。
@@ -1275,7 +1344,7 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 | PNG ピクセル寸法 | 各辺 16,384 px、総ピクセル数 64,000,000 |
 | デフォルトタイムアウト | 30 秒（`timeout` で変更可） |
 
-- タイムアウトは `render` の開始から SVG 生成完了までに適用する。レイアウトや描画ループの安全なチェックポイントで期限を確認し、超過したら `MermaidRenderException` を投げる。
+- タイムアウトは `render` の開始から SVG 生成完了まで（`renderAscii` ではテキスト生成完了まで）に適用する。レイアウトや描画ループの安全なチェックポイントで期限を確認し、超過したら `MermaidRenderException` を投げる。
 - 割り込み（`Thread.interrupt`）を検出した場合も `MermaidRenderException` を投げ、割り込み状態を復元する。
 
 ### 11.6 性能目標
@@ -1296,10 +1365,10 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 
 | 例外 | 発生条件 |
 |---|---|
-| `NullPointerException` | `render(null)` など、API 契約で null が許されない引数 |
-| `IllegalArgumentException` | ビルダーの不正値、`png(scale)` の範囲外 |
-| `MermaidParseException` | 構文エラー、未閉鎖ブロック、不正な数値、図種が認識できない、v0.1 未対応の構文 |
-| `UnsupportedDiagramException` | 既知だが v0.1 で未対応の図種 |
+| `NullPointerException` | `render(null)`、`renderAscii(null)`、`renderAscii(source, null)` など、API 契約で null が許されない引数 |
+| `IllegalArgumentException` | ビルダーの不正値、`AsciiOptions.Builder.charset(null)`、`png(scale)` の範囲外 |
+| `MermaidParseException` | 構文エラー、未閉鎖ブロック、不正な数値、図種が認識できない、v0.1 未対応の構文（ASCII 出力でも同じ） |
+| `UnsupportedDiagramException` | 既知だが未対応の図種。ASCII 出力では `flowchart` / `graph` / `sequenceDiagram` 以外の図種 |
 | `MermaidRenderException` | タイムアウト、資源上限超過、キャンバス寸法超過、PNG 書き出し失敗 |
 
 - `MermaidParseException` のメッセージは英語で、`line N, column M: ...` の形で位置を含める。`line` / `column` は 1 始まり。
@@ -1332,10 +1401,11 @@ Front Matter、コメント、init ディレクティブを除いた最初の非
 - **構文テスト**: [SYNTAX.md](SYNTAX.md) の P0 構文を 1 項目以上カバーし、未対応構文・不正構文が失敗することを確認する。
 - **レイアウト不変条件テスト**: 図種ごとの不変条件（§5）を通常ケースと固定シードのランダム生成グラフで確認する。
 - **SVG スナップショット**: 固定メトリクスのダミー計測器を使い、ゴールデン SVG と比較する。更新はシステムプロパティ `-Dmermaid4j.snapshot.update=true` で行う。
+- **ASCII テスト**: `DisplayWidth`（半角・CJK・結合文字・絵文字・制御文字）と `TextCanvas`（罫線合成・全角の上書き・ASCII 文字集合・行末空白除去）の単体テスト、flowchart と sequenceDiagram の機能テスト、ゴールデンテキスト（`golden/ascii/*.txt`、`-Dmermaid4j.snapshot.update=true` で更新）、公開 API・例外・決定性のテストを置く。
 - **SVG 互換性検査**: XML パース、許可要素・属性の確認、禁止要素・属性・外部参照・イベント属性の不在、ID の一意性、`width`/`height`/`viewBox` の一致。
 - **PNG テスト**: ヘッドレス実行、倍率、寸法、背景色・透明、単純図形の画素、破線・パス・テキストのスモーク。
 - **統合テスト**: `md2doc4j` で 22 図種を含む Markdown を docx に変換し、PNG と SVG の埋め込みを確認する。
-- **CLI テスト**: 引数解析、SVG / PNG 変換、PNG 倍率、テーマ・フォント・背景・アイコンパックファイルオプション、警告の標準エラー出力、I/O 失敗、構文エラー・未対応図種、終了コード 0 / 1 / 2、ヘルプ・バージョン表示を一時ディレクトリで確認する。
+- **CLI テスト**: 引数解析、SVG / PNG / ASCII テキスト変換、PNG 倍率、テーマ・フォント・背景・アイコンパックファイルオプション、ASCII の `--charset` と標準出力、警告の標準エラー出力、I/O 失敗、構文エラー・未対応図種、終了コード 0 / 1 / 2、ヘルプ・バージョン表示を一時ディレクトリで確認する。
 - **決定性・スレッドセーフティ**: 同じ入力を複数回・並列に描画して SVG の一致を確認する。
 - **目視確認**: 開発用ギャラリー（`target/gallery`）に SVG/PNG を出力し、Word またはブラウザで確認する。テストの合否には使わない。
 
@@ -1405,22 +1475,23 @@ mermaid4j [options] <input>
 ```
 
 - `<input>` は必須で、UTF-8 の Mermaid 図ファイル（拡張子は問わない。`.mmd` を想定）。
-- `-o, --output <file>` は必須。拡張子（大文字小文字を区別しない）が `.svg` なら SVG、`.png` なら PNG を出力する。
-- 出力先は既存ファイルなら上書きし、親ディレクトリは作成しない。
+- `-o, --output <file>` は必須。拡張子（大文字小文字を区別しない）が `.svg` なら SVG、`.png` なら PNG、`.txt` なら ASCII テキスト（§8.3）を出力する。`-o -` は ASCII テキストを標準出力へ出す（SVG / PNG の標準出力は対象外）。
+- 出力先は既存ファイルなら上書きし、親ディレクトリは作成しない。`-o -` の場合はファイルを作らず UTF-8 のバイト列を標準出力へ書く。
 - オプションは入力ファイルの前後どちらに書いてもよい。値を取る長いオプションは `--name value` または `--name=value` で指定できる。`-o` は `-o value` のみ。`--` 以降は位置引数として扱う。
-- 標準入力・標準出力（`-`）は対象外で、指定すると利用法エラーにする。
+- 標準入力（`-`）は対象外で、指定すると利用法エラーにする。
 - 同じオプションの重複指定、未知のオプション、値の欠落、余分な位置引数は利用法エラーにする。ただし `--icon-pack` は複数回指定でき、指定順にパックを読み込む。
 
 | オプション | 値 | 既定 | 意味 |
 |---|---|---|---|
-| `-o`, `--output <file>` | パス | なし（必須） | 出力ファイル。拡張子で形式を決める |
-| `--theme <name>` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用 |
-| `--look <name>` | `classic` / `handDrawn`（大小無視） | ソース内設定に従う | API 明示ルックとして最優先で適用 |
-| `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証 |
-| `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ |
-| `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色 |
-| `--icon-pack <file>` | UTF-8 の Iconify JSON ファイルパス（複数回指定可） | なし | ローカルアイコンパックをビルダーの `iconPack` に登録する。値が空なら利用法エラー |
-| `--scale <factor>` | 0.25〜4.0 の数値 | `1.0` | PNG の倍率。SVG に指定すると利用法エラー |
+| `-o`, `--output <file>` | パスまたは `-` | なし（必須） | 出力ファイル。拡張子 `.svg` / `.png` / `.txt` で形式を決め、`-` は ASCII テキストを標準出力へ出す |
+| `--charset <name>` | `unicode` / `ascii`（大小無視） | `unicode` | ASCII テキストの罫線・矢印の文字集合。SVG / PNG や `.txt` 以外の出力に指定すると利用法エラー |
+| `--theme <name>` | `default` / `neutral` / `forest` / `dark` / `redux` / `redux-dark` / `base`（大小無視） | ソース内設定に従う | API 明示テーマとして最優先で適用（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--look <name>` | `classic` / `handDrawn`（大小無視） | ソース内設定に従う | API 明示ルックとして最優先で適用（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--font-family <list>` | CSS フォントファミリリスト | ソース内設定に従う | ビルダーの `fontFamily` と同じ検証（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--font-size <px>` | 6〜72 の数値 | ソース内設定に従う | 基本フォントサイズ（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--background <color>` | `#rrggbb` または `transparent` | ソース内設定に従う | キャンバス背景色（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--icon-pack <file>` | UTF-8 の Iconify JSON ファイルパス（複数回指定可） | なし | ローカルアイコンパックをビルダーの `iconPack` に登録する。値が空なら利用法エラー（SVG / PNG のみ。ASCII では利用法エラー） |
+| `--scale <factor>` | 0.25〜4.0 の数値 | `1.0` | PNG の倍率。PNG 以外に指定すると利用法エラー |
 | `-h`, `--help` | — | — | 使い方を標準出力へ出して終了コード 0 |
 | `--version` | — | — | `mermaid4j-cli <version>` を標準出力へ出して終了コード 0 |
 
@@ -1432,20 +1503,21 @@ mermaid4j [options] <input>
 
 1. 引数を解析・検証し、`MermaidRenderer` を組み立てる。フォントファミリ・背景色の検証は core のビルダーと同じ規則で、不正なら利用法エラーにする。指定された `--icon-pack` は順に UTF-8 で読み込み、ビルダーの `iconPack` に渡す。読み込み失敗は `error: Failed to read icon pack file '<path>': <detail>`、JSON・パック内容の不正や `prefix` 重複は `error: Failed to load icon pack '<path>': <detail>` を出して終了コード 1 にする（出力ファイルは作らない）。
 2. `<input>` を UTF-8 で読み込む。読み込み失敗は終了コード 1。
-3. `MermaidRenderer.render` を呼び、SVG は `MermaidDiagram.svg()` を UTF-8 バイト列で、PNG は `MermaidDiagram.png(scale)` のバイト列を得る。構文エラー・未対応図種・描画失敗は終了コード 1。出力ファイルは描画が成功した場合だけ書き出す（既存ファイルも失敗時は変更しない）。
-4. 出力ファイルへ書き出す。書き出し失敗は終了コード 1。
-5. 変換成功時、警告を `MermaidDiagram.warnings()` の順に標準エラー出力へ出す。位置が特定できる警告は `warning: <CODE> (line <L>, column <C>): <message>`、位置が 0 の警告は `warning: <CODE>: <message>` とする。警告があっても終了コードは 0。
-6. 成功時に標準出力へは何も出さない。エラーは `error: <message>` を標準エラー出力へ出す。メッセージは英語。
+3. `MermaidRenderer.render`（ASCII は `renderAscii`）を呼び、SVG は `MermaidDiagram.svg()` を UTF-8 バイト列で、PNG は `MermaidDiagram.png(scale)` のバイト列を、ASCII は `AsciiDiagram.text()` を UTF-8 バイト列で得る。構文エラー・未対応図種・描画失敗は終了コード 1。出力ファイルは描画が成功した場合だけ書き出す（既存ファイルも失敗時は変更しない）。
+4. 出力ファイルへ書き出す（`-o -` なら標準出力へ UTF-8 バイト列を書く）。書き出し失敗は終了コード 1。
+5. 変換成功時、警告を `MermaidDiagram` / `AsciiDiagram` の `warnings()` の順に標準エラー出力へ出す。位置が特定できる警告は `warning: <CODE> (line <L>, column <C>): <message>`、位置が 0 の警告は `warning: <CODE>: <message>` とする。警告があっても終了コードは 0。`-o -` でも警告は標準エラー出力へ出す。
+6. 成功時に `-o -` 以外では標準出力へは何も出さない。エラーは `error: <message>` を標準エラー出力へ出す。メッセージは英語。
 
 | 終了コード | 意味 |
 |---|---|
 | 0 | 成功（警告を含む。`--help` / `--version` も成功） |
 | 1 | 入力・出力ファイルやアイコンパックファイルの I/O 失敗、アイコンパックの内容不正・`prefix` 重複、構文エラー、未対応図種、描画・PNG 生成失敗 |
-| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、空の `--icon-pack`、`--look` の未対応値、拡張子不正、`--scale` と SVG の併用など） |
+| 2 | コマンドライン引数の誤り（欠落、未知、重複、値の不正、空の `--icon-pack`、`--look` の未対応値、`--charset` の未対応値、拡張子不正、`--scale` と PNG 以外の併用、ASCII 出力と描画専用オプションの併用など） |
 
 ### 15.4 制限
 
-- 単一ファイル変換のみ。複数ファイルの一括変換、再帰探索、監視モード、stdin / stdout パイプは対象外。
-- 出力形式は拡張子で決まり、`--format` はない。フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。折り返し幅は API の `wrappingWidth` またはソース内設定 `flowchart.wrappingWidth` で指定し、CLI オプションはない。
+- 単一ファイル変換のみ。複数ファイルの一括変換、再帰探索、監視モード、stdin パイプは対象外。標準出力は ASCII テキストの `-o -` だけに対応する。
+- 出力形式は拡張子（`.svg` / `.png` / `.txt`）または `-o -` で決まり、`--format` はない。ASCII は `flowchart` / `graph` / `sequenceDiagram` のみ対応し、他図種は終了コード 1 になる。
+- フォント埋め込み、`timeout` や `idPrefix` の CLI オプションはない。折り返し幅は API の `wrappingWidth` またはソース内設定 `flowchart.wrappingWidth` で指定し、CLI オプションはない。
 - アイコン素材は同梱しません。`--icon-pack` で読み込むファイルのライセンス・商標（AWS などのブランドアイコンを含む）は利用者の責任で確認してください。
 - CLI の jar は `mermaid4j-core` をクラスパスに含めて実行する（core を同梱した単一実行可能 jar は作らない）。

@@ -1,5 +1,29 @@
 # 変更履歴
 
+## 0.22.0（開発中）
+
+`flowchart` / `graph` と `sequenceDiagram` の ASCII テキスト出力を追加しました（未リリース）。
+
+### 追加
+
+- `mermaid4j-core`
+  - `MermaidRenderer.renderAscii(String)` / `renderAscii(String, AsciiOptions)`、`AsciiDiagram`（`text()` / `type()` / `warnings()`）、`AsciiOptions`（`Builder.charset`）、`AsciiCharset`（`UNICODE` / `ASCII`、既定 `UNICODE`）を追加
+  - AWT フォント計測を使わない文字セル専用レイアウト（`DisplayWidth`・`TextCanvas`・`SequenceAsciiLayout`・`FlowchartAsciiLayout`）を追加。CJK は 2 セル、結合文字・書式文字は 0 セルとして罫線と色・テーマ・手書きルックなしで決定的に描画
+  - `flowchart` は 4 方向（`TD` は `TB` の別名）、ノード・形状の矩形簡略化、分岐・合流・ラベル・複数行・Markdown 装飾除去・HTML 警告・点線/太線・端点記号・自己ループ・循環・最小長・サブグラフ（入れ子・横方向）・不可視エッジに対応
+  - `sequenceDiagram` は参加者・アクター、矢印 10 種、自己メッセージ、アクティベーション、ノート、`loop` / `alt` / `opt` / `par` / `critical` / `break` ブロックと区切り、`box`、`rect` 無視、`create` / `destroy`、`autonumber`、タイトル、CJK 幅に対応
+  - 未対応図種は ASCII 用メッセージの `UnsupportedDiagramException`。描画専用オプションは無視し、`FONT_FALLBACK` 警告を出さない
+- `mermaid4j-cli`
+  - 出力ファイル `.txt` で ASCII テキスト、`-o -` で ASCII テキストを標準出力（UTF-8）へ出力
+  - `--charset unicode|ascii` を追加。ASCII 出力で `--theme` / `--look` / `--font-family` / `--font-size` / `--background` / `--icon-pack` / `--scale` を指定すると利用法エラー（終了コード 2）
+- テスト・ドキュメント
+  - `DisplayWidthTest`（3 件）、`TextCanvasTest`（8 件）、`AsciiRenderingTest`（11 件）、`AsciiSnapshotTest`（ゴールデン 6 件）、`CliTest`（4 件追加）を追加（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）
+  - `docs/SPEC.md` §3・§8.3・§11〜§15、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`（D-074）、`docs/TODO.md`、`README.md` を更新
+
+### 既知の制限
+
+- ASCII は `flowchart` / `graph` と `sequenceDiagram` のみ。ノード形状は矩形（一部角丸）、サブグラフの `direction` は無視、サブグラフ ID へのエッジは最初の内包ノードへ接続
+- 自動折り返し・幅上限・色・手書き風ルックは非対応。水平フローの複数行エッジラベルは空白で連結する
+
 ## 0.21.0（2026-12-18）
 
 モノクロテーマ `redux` / `redux-dark`、`base` テーマと `themeVariables` の安全な色サブセット、`wrappingWidth` API オプション、手書き風ルック `handDrawn` を追加しました。

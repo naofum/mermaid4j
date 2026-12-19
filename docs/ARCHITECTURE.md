@@ -574,7 +574,7 @@ AsciiDiagram（テキスト、図種、警告）
 - 親 POM で Java 17、UTF-8、JUnit Jupiter、AssertJ、license-maven-plugin（ヘッダー検査・整形）、surefire、javadoc、sources を管理する。
 - `mvn verify` でコンパイル、単体・統合テスト、ライセンスヘッダー検査を実行する。Javadoc 生成は通常ビルドでも確認できるようにする。
 - 現時点では通常ビルド（`verify`）までを整備している。GPG 署名と Maven Central 公開設定を含むリリースプロファイルは公開準備時に追加する（座標とリポジトリ設定は md2doc4j のリリース手順に合わせる）。
-- `mermaid4j-md2doc4j` の md2doc4j バージョンはプロパティ `md2doc4j.version` で管理し、現在は公開済みの `0.3.1` に固定している。
+- `mermaid4j-md2doc4j` の md2doc4j バージョンはプロパティ `md2doc4j.version` で管理し、現在は公開済みの `0.3.2` に固定している。`0.3.2` は `poi-ooxml` 経由の `commons-codec` 1.19.0 を避けるため `commons-codec` 1.23.0 を直接依存に持つ（CVE-2026-119078 対応）。テストスコープの AssertJ は XXE 修正版の `3.27.7` を使う（CVE-2026-24400 対応）。
 - `mermaid4j-cli` は `maven-jar-plugin` で `Main-Class`・`Automatic-Module-Name`・`Implementation-Version` をマニフェストに設定する。`--version` は `Implementation-Version` を読み、取得できなければ `dev` を表示する。
 - CI（`.github/workflows/build.yml`）は Windows と Linux の Java 17 で `./mvnw -B verify -Djava.awt.headless=true` を実行する。
 

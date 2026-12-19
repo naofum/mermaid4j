@@ -19,6 +19,11 @@
   - `DisplayWidthTest`（3 件）、`TextCanvasTest`（8 件）、`AsciiRenderingTest`（11 件）、`AsciiSnapshotTest`（ゴールデン 6 件）、`CliTest`（4 件追加）を追加（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）
   - `docs/SPEC.md` §3・§8.3・§11〜§15、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`（D-074）、`docs/TODO.md`、`README.md` を更新
 
+### セキュリティ
+
+- `mermaid4j-md2doc4j` が依存する `md2doc4j-core` を `0.3.2` に更新。`poi-ooxml` 経由で `commons-codec` 1.19.0 が解決されていた問題を解消するため、`0.3.2` が直接依存する `commons-codec` 1.23.0 を解決する（CVE-2026-119078、CVSS 9.1）
+- テスト依存の AssertJ を `3.27.7` に更新（CVE-2026-24400、`isXmlEqualTo` の XXE、CVSS 8.2）。配布物には含まれない
+
 ### 既知の制限
 
 - ASCII は `flowchart` / `graph` と `sequenceDiagram` のみ。ノード形状は矩形（一部角丸）、サブグラフの `direction` は無視、サブグラフ ID へのエッジは最初の内包ノードへ接続

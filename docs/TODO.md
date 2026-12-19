@@ -475,6 +475,7 @@
 - **仕様**: `docs/SPEC.md` §3.1・§3.2・§3.4・§8.3・§11.4・§11.5・§12.1・§13.1・§15、`docs/ARCHITECTURE.md` §1・§2・§3・§8.3・§9・§11・§14、`docs/DECISIONS.md` D-074 を更新し、`README.md` / `CHANGELOG.md` に利用方法と変更を追記した。
 - **実装**: `mermaid4j-core` に `AsciiCharset`・`AsciiOptions`・`AsciiDiagram`・`MermaidRenderer.renderAscii` と `internal.ascii`（`DisplayWidth`、`TextCanvas`、`SequenceAsciiLayout`、`FlowchartAsciiLayout`）を追加した。`MermaidPipeline.renderAscii` は既存の前処理・設定解決・図種判定・パーサーを共有し、AWT テキスト計測器を生成しない。`UnsupportedDiagramException` に任意メッセージのコンストラクタを追加し、`FlowRichLabel` の `isMarkdown` / `unwrapEdgeLabel` / `plainLines` を内部公開した。`mermaid4j-cli` は `.txt` と `-o -` で ASCII を選び、`--charset unicode|ascii` を追加し、ASCII 出力では描画専用オプションを利用法エラーにする。
 - **テスト・確認**: `DisplayWidthTest` 3 件、`TextCanvasTest` 8 件、`AsciiRenderingTest` 11 件、`AsciiSnapshotTest` 1 件（ゴールデン 6 件: `flowchart-basic`、`flowchart-subgraphs-lr`、`flowchart-styles-ascii`、`sequence-basic`、`sequence-blocks`、`sequence-create-box-ascii`）、`CliTest` 4 件を追加。`verify` 成功（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）。
+- **依存・セキュリティ（2026-12-19、D-075）**: `md2doc4j-core` を `0.3.2` に上げて `commons-codec 1.23.0` を解決し（CVE-2026-119078）、AssertJ を `3.27.7` に上げた（CVE-2026-24400）。`verify` と依存ツリーを確認する。
 
 ## バックログ（v0.4 以降）
 

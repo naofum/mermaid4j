@@ -53,7 +53,7 @@ Maven Central から取得できる最新版は `0.21.0` です。`0.3.0`〜`0.2
 </dependency>
 ```
 
-md2doc4j の描画エンジンとして使う場合は `mermaid4j-md2doc4j` を追加します（`md2doc4j-core` 0.3.1 に依存）。
+md2doc4j の描画エンジンとして使う場合は `mermaid4j-md2doc4j` を追加します（`md2doc4j-core` 0.3.2 に依存）。
 
 ```xml
 <dependency>

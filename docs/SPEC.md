@@ -1258,9 +1258,9 @@ README・設計書のコードブロックやターミナル確認向けに、�
 ### 11.2 依存とライセンス
 
 - `mermaid4j-core` のコンパイル・実行時依存はゼロ（JDK 以外に依存しない）。
-- `mermaid4j-md2doc4j` の実行時依存は `mermaid4j-core` と `md2doc4j-core` のみ。
+- `mermaid4j-md2doc4j` の実行時依存は `mermaid4j-core` と `md2doc4j-core` のみ。`md2doc4j-core` は `0.3.2` に固定し、`poi-ooxml` 経由で持ち込まれる `commons-codec` 1.19.0 の代わりに直接依存の 1.23.0 を解決する（CVE-2026-119078 対応）。
 - `mermaid4j-cli` の実行時依存は `mermaid4j-core` のみで、picocli などのサードパーティ依存を持たない。
-- テスト依存（JUnit Jupiter、AssertJ）は配布物に含めない。
+- テスト依存（JUnit Jupiter、AssertJ 3.27.7）は test スコープのみで配布物に含めない。AssertJ は `isXmlEqualTo` の XXE 修正版を使う（CVE-2026-24400 対応）。
 - すべてのソースファイルに Apache-2.0 のヘッダーを付ける。ライセンス検査を `mvn verify` に含める。
 - EPL / LGPL など Apache-2.0 と非互換なコードを実行時に含めない。ELK は使わない。
 

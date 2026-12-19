@@ -95,10 +95,10 @@ git push origin main 0.22.0
 
 ## 6. リリース後チェックリスト（0.22.0）
 
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-parent:0.22.0` を空のローカルリポジトリから取得できる
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-core:0.22.0` を空のローカルリポジトリから取得できる
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.22.0` を取得し、アダプターで PNG と SVG を描画できる（`md2doc4j-core` 0.3.2 / `commons-codec` 1.23.0 を解決）
-- [ ] `io.github.naofum.mermaid4j:mermaid4j-cli:0.22.0` を取得でき、`Main` で SVG / PNG / ASCII テキストに変換できる
-- [ ] `docs/TODO.md` の v0.22.0 リリース記録と進捗メモを確認する
-- [ ] タグ `0.22.0` を push し、GitHub Release を作成する
-- [ ] 次の開発版を `0.23.0-SNAPSHOT` にする
+- [x] `io.github.naofum.mermaid4j:mermaid4j-parent:0.22.0` を空のローカルリポジトリから取得できる
+- [x] `io.github.naofum.mermaid4j:mermaid4j-core:0.22.0` を空のローカルリポジトリから取得できる
+- [x] `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.22.0` を取得し、アダプターで PNG と SVG を描画できる（`md2doc4j-core` 0.3.2 / `commons-codec` 1.23.0 を解決）
+- [x] `io.github.naofum.mermaid4j:mermaid4j-cli:0.22.0` を取得でき、`Main` で SVG / PNG / ASCII テキストに変換できる
+- [x] `docs/TODO.md` の v0.22.0 リリース記録と進捗メモを確認する
+- [x] タグ `0.22.0` を push し、GitHub Release を作成する
+- [x] 次の開発版を `0.23.0-SNAPSHOT` にする

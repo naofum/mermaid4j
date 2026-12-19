@@ -482,7 +482,7 @@
 
 - **機能・修正**: M23 の ASCII テキスト出力（D-074）とセキュリティ修正（D-075: `md2doc4j-core 0.3.2` / AssertJ 3.27.7）を `0.22.0` として確定した。
 - **テスト**: `verify` 成功（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）。ASCII ゴールデン 6 件を含むゴールデン ASCII/ SVG を確認した。
-- **リリース**: バージョンを `0.22.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-076）。タグ `0.22.0` と GitHub Release を作成する。
+- **リリース**: バージョンを `0.22.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-076、deployment `fac554d4-a04b-4fb4-b793-a66223150f41`、2026-12-19）。`repo.maven.apache.org` で各 0.22.0 成果物を確認し、空のローカルリポジトリから 4 成果物を取得して core の SVG / PNG / ASCII テキスト描画、md2doc4j アダプターの PNG / SVG 描画（`md2doc4j-core 0.3.2` / `commons-codec 1.23.0` 解決）、CLI の `Main` による SVG / PNG / ASCII 変換をスモークテストした。タグ `0.22.0` と GitHub Release を作成し、次の開発版を `0.23.0-SNAPSHOT` とする。
 
 ## バックログ（v0.4 以降）
 

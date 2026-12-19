@@ -461,14 +461,14 @@
 - **テスト**: `verify` 成功（core 392 テスト、アダプター 6 テスト、CLI 15 テスト）。ゴールデン SVG は既存 25 件を維持し、`flowchart-handdrawn` / `sequence-handdrawn` の 2 件を追加した。
 - **リリース**: バージョンを `0.21.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-073、deployment `457340c6-d84b-4e53-a4d4-51204a47a2af`、2026-12-18）。`repo.maven.apache.org` で各 0.21.0 成果物を確認し、空のローカルリポジトリから 4 成果物を取得して core の SVG / PNG 描画、md2doc4j アダプターの PNG / SVG 描画、CLI の `Main` による SVG 変換をスモークテストした。タグ `0.21.0` と GitHub Release を作成し、次の開発版を `0.22.0-SNAPSHOT` とする。
 
-## M23 ASCII テキスト出力（v0.22 開発版）
+## M23 ASCII テキスト出力・セキュリティ修正（v0.22）
 
 | 完了 | ID | タスク | 依存 | 完了条件 |
 |---|---|---|---|---|
 | [x] | M23-01 | ASCII テキスト出力の仕様を追記する | M22-04 | `MermaidRenderer.renderAscii`、`AsciiDiagram`、`AsciiOptions`、`AsciiCharset`、対象図種、文字セット、表示幅、各図種の出力規則と制限、CLI の `.txt` / `-o -` / `--charset` を SPEC / ARCHITECTURE / DECISIONS に定義する |
 | [x] | M23-02 | 文字グリッド基盤と公開 API・CLI を実装する | M23-01 | `DisplayWidth`、`TextCanvas`、`AsciiCharset`、`AsciiOptions`、`AsciiDiagram`、`renderAscii`、ASCII 用パイプライン、CLI の `.txt` / `-o -` / `--charset` と描画専用オプションの利用法エラーを実装する |
 | [x] | M23-03 | `sequenceDiagram` と `flowchart` の ASCII レイアウト・テスト・ドキュメントを更新する | M23-02 | 両図種の ASCII レイアウト、単体・機能・ゴールデンテキスト・CLI テスト、README / CHANGELOG / ARCHITECTURE / SPEC / TODO を更新し `verify` が通る |
-| [ ] | M23-04 | v0.22.0 を確定してリリースする | M23-03 | バージョン・タグ・GitHub Release（Maven Central 公開の要否はユーザーの指示に従う） |
+| [x] | M23-04 | v0.22.0 を確定し Maven Central へ公開する | M23-03 | バージョン・タグ・Maven Central・GitHub Release を確定する（D-076） |
 
 ### 進捗メモ（2026-12-18、ASCII テキスト出力）
 
@@ -476,6 +476,13 @@
 - **実装**: `mermaid4j-core` に `AsciiCharset`・`AsciiOptions`・`AsciiDiagram`・`MermaidRenderer.renderAscii` と `internal.ascii`（`DisplayWidth`、`TextCanvas`、`SequenceAsciiLayout`、`FlowchartAsciiLayout`）を追加した。`MermaidPipeline.renderAscii` は既存の前処理・設定解決・図種判定・パーサーを共有し、AWT テキスト計測器を生成しない。`UnsupportedDiagramException` に任意メッセージのコンストラクタを追加し、`FlowRichLabel` の `isMarkdown` / `unwrapEdgeLabel` / `plainLines` を内部公開した。`mermaid4j-cli` は `.txt` と `-o -` で ASCII を選び、`--charset unicode|ascii` を追加し、ASCII 出力では描画専用オプションを利用法エラーにする。
 - **テスト・確認**: `DisplayWidthTest` 3 件、`TextCanvasTest` 8 件、`AsciiRenderingTest` 11 件、`AsciiSnapshotTest` 1 件（ゴールデン 6 件: `flowchart-basic`、`flowchart-subgraphs-lr`、`flowchart-styles-ascii`、`sequence-basic`、`sequence-blocks`、`sequence-create-box-ascii`）、`CliTest` 4 件を追加。`verify` 成功（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）。
 - **依存・セキュリティ（2026-12-19、D-075）**: `md2doc4j-core` を `0.3.2` に上げて `commons-codec 1.23.0` を解決し（CVE-2026-119078）、AssertJ を `3.27.7` に上げた（CVE-2026-24400）。`verify` と依存ツリーを確認する。
+- **M23-04 完了**: バージョンを `0.22.0` に確定し、README / SPEC / ARCHITECTURE / CHANGELOG / PLAN / RELEASE / DECISIONS を更新した。`0.22.0` は ASCII テキスト出力と脆弱性修正を含み、Maven Central（D-076）と GitHub Release / タグで公開した。
+
+## v0.22.0 リリース（2026-12-19）
+
+- **機能・修正**: M23 の ASCII テキスト出力（D-074）とセキュリティ修正（D-075: `md2doc4j-core 0.3.2` / AssertJ 3.27.7）を `0.22.0` として確定した。
+- **テスト**: `verify` 成功（core 415 テスト、アダプター 6 テスト、CLI 19 テスト）。ASCII ゴールデン 6 件を含むゴールデン ASCII/ SVG を確認した。
+- **リリース**: バージョンを `0.22.0` に確定し、Maven Central（Sonatype Central Portal）へ `mermaid4j-parent` / `mermaid4j-core` / `mermaid4j-md2doc4j` / `mermaid4j-cli` を公開した（D-076）。タグ `0.22.0` と GitHub Release を作成する。
 
 ## バックログ（v0.4 以降）
 

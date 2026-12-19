@@ -1,8 +1,13 @@
 # 変更履歴
 
-## 0.22.0（開発中）
+## 0.22.0（2026-12-19）
 
-`flowchart` / `graph` と `sequenceDiagram` の ASCII テキスト出力を追加しました（未リリース）。
+`flowchart` / `graph` と `sequenceDiagram` の ASCII テキスト出力を追加し、依存関係の脆弱性を修正しました。
+
+- リポジトリ: https://github.com/naofum/mermaid4j
+- 配布: Maven Central / GitHub Release / タグ `0.22.0`（`mermaid4j-parent`、`mermaid4j-core`、`mermaid4j-md2doc4j`、`mermaid4j-cli` を公開）
+- Maven Central: `io.github.naofum.mermaid4j:mermaid4j-core:0.22.0` / `io.github.naofum.mermaid4j:mermaid4j-md2doc4j:0.22.0` / `io.github.naofum.mermaid4j:mermaid4j-cli:0.22.0`
+- 依存: `md2doc4j-core 0.3.2` は `commons-codec 1.23.0` を直接依存に持ち、`mermaid4j` の CVE-2026-119078 を解消します
 
 ### 追加
 
